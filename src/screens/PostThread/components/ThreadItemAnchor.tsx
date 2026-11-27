@@ -57,7 +57,7 @@ import {
   REPLY_LINE_WIDTH,
 } from '#/screens/PostThread/const'
 import {type ReaderSeam as ReaderSeamData} from '#/screens/PostThread/reader'
-import {atoms as a, tokens, useTheme} from '#/alf'
+import {atoms as a, tokens, useTheme, web} from '#/alf'
 import {Button} from '#/components/Button'
 import {DebugFieldDisplay} from '#/components/DebugFieldDisplay'
 import {CalendarClock_Stroke2_Corner0_Rounded as CalendarClockIcon} from '#/components/icons/Calendar'
@@ -81,6 +81,7 @@ import * as Prompt from '#/components/Prompt'
 import {PronounPill} from '#/components/PronounPill'
 import {RichText} from '#/components/RichText'
 import * as Skele from '#/components/Skeleton'
+import * as Tooltip from '#/components/Tooltip'
 import {Text} from '#/components/Typography'
 import {WhoCanReply} from '#/components/WhoCanReply'
 import {Features, useAnalytics} from '#/analytics'
@@ -711,6 +712,7 @@ function ExpandedPostDetails({
     date: 0,
     count: 0,
     reply: 0,
+    via: 0,
   })
   const hasCount = showViewCount && widths.count > 0
   const wrapCount =
@@ -722,6 +724,31 @@ function ExpandedPostDetails({
     widths.reply > 0 &&
     widths.available > 0 &&
     widths.date + widths.reply > widths.available
+
+  /*
+   * The via client is left out of the date's measured width and is capped
+   * to whatever room the reply setting and view count leave, so a long
+   * client name gets cut off rather than wrapping them onto a new line.
+   * Native layout snaps sizes to the pixel grid, so onLayout can report a
+   * fraction less than a sibling really takes; the spare point keeps that
+   * from wrapping the reply setting anyway. The via text gets its own cap
+   * too, rather than relying on flex shrinking alone.
+   */
+  const sameLineWidth = wrapReply
+    ? 0
+    : widths.reply + (hasCount && !wrapCount ? a.gap_md.gap + widths.count : 0)
+  const dateRowWidth =
+    widths.available > 0
+      ? Math.floor(widths.available - sameLineWidth) - 1
+      : undefined
+  const viaMaxWidth =
+    dateRowWidth !== undefined && widths.date > 0
+      ? Math.max(0, dateRowWidth - widths.date)
+      : undefined
+  const viaTruncated =
+    !!via &&
+    (via.length > VIA_MAX_LENGTH ||
+      (viaMaxWidth !== undefined && widths.via > viaMaxWidth))
 
   function measure(part: keyof typeof widths, width: number) {
     setWidths(prev => (prev[part] === width ? prev : {...prev, [part]: width}))
@@ -769,18 +796,49 @@ function ExpandedPostDetails({
             a.flex_row,
             a.align_center,
             wrapReply && {width: '100%'},
-            {maxWidth: '100%'},
+            {maxWidth: wrapReply ? '100%' : (dateRowWidth ?? '100%')},
           ]}>
           <Text
             onLayout={e => measure('date', e.nativeEvent.layout.width)}
             style={[
+              a.flex_shrink_0,
               a.text_sm,
               t.atoms.text_contrast_medium,
               {maxWidth: '100%'},
             ]}>
             {niceDate(i18n, post.indexedAt, 'dot separated')}
-            {showViaClient && via ? ` · ${truncateVia(via)}` : null}
           </Text>
+          {showViaClient && via ? (
+            <>
+              {/*
+               * Measures the via client's full width off-screen, to tell
+               * whether the visible copy is cut off.
+               */}
+              <View
+                pointerEvents="none"
+                aria-hidden
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                style={[
+                  a.absolute,
+                  a.flex_row,
+                  a.overflow_hidden,
+                  {width: 0, height: 0},
+                ]}>
+                <Text
+                  emoji
+                  onLayout={e => measure('via', e.nativeEvent.layout.width)}
+                  style={[a.absolute, a.text_sm, web({whiteSpace: 'nowrap'})]}>
+                  {viaLabel(via)}
+                </Text>
+              </View>
+              <ViaClient
+                via={via}
+                truncated={viaTruncated}
+                maxWidth={viaMaxWidth}
+              />
+            </>
+          ) : null}
         </View>
         {wrapCount && !wrapReply ? [reply, viewCount] : [viewCount, reply]}
       </View>
@@ -788,8 +846,73 @@ function ExpandedPostDetails({
   )
 }
 
-function truncateVia(via: string) {
-  return via.length > 24 ? `${via.slice(0, 23)}…` : via
+const VIA_MAX_LENGTH = 48
+
+/** Non-breaking spaces survive at the start of a line on web. */
+function viaLabel(via: string) {
+  const name =
+    via.length > VIA_MAX_LENGTH ? `${via.slice(0, VIA_MAX_LENGTH - 1)}…` : via
+  return `\u00a0·\u00a0${name}`
+}
+
+/**
+ * The client a post was made with. When it's cut off, pressing it shows the
+ * whole name in a tooltip, like the view count beside it.
+ */
+function ViaClient({
+  via,
+  truncated,
+  maxWidth,
+}: {
+  via: string
+  truncated: boolean
+  maxWidth?: number
+}) {
+  const t = useTheme()
+  const {t: l} = useLingui()
+  const [tooltipVisible, setTooltipVisible] = useState(false)
+  const textStyle = [a.text_sm, t.atoms.text_contrast_medium]
+
+  if (!truncated) {
+    return (
+      <Text
+        emoji
+        numberOfLines={1}
+        style={[a.flex_shrink, textStyle, {minWidth: 0, maxWidth}]}>
+        {viaLabel(via)}
+      </Text>
+    )
+  }
+
+  return (
+    <Tooltip.Outer
+      color="outlined"
+      maxWidth={272}
+      visible={tooltipVisible}
+      onVisibleChange={setTooltipVisible}>
+      <Tooltip.Target>
+        <Button
+          label={l({
+            message: `Posted via ${via}`,
+            comment: 'Accessibility label for the client a post was made with.',
+          })}
+          accessibilityHint={l`Shows the full client name`}
+          accessibilityState={{expanded: tooltipVisible}}
+          onPress={() => setTooltipVisible(!tooltipVisible)}
+          style={{maxWidth}}>
+          {({hovered}) => (
+            <Text
+              emoji
+              numberOfLines={1}
+              style={[textStyle, (hovered || tooltipVisible) && t.atoms.text]}>
+              {viaLabel(via)}
+            </Text>
+          )}
+        </Button>
+      </Tooltip.Target>
+      <Tooltip.BubbleText label={via}>{via}</Tooltip.BubbleText>
+    </Tooltip.Outer>
+  )
 }
 
 function BackdatedPostIndicator({post}: {post: app.bsky.feed.defs.PostView}) {
