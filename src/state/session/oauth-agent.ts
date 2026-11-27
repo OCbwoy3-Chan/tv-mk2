@@ -25,22 +25,32 @@ export async function oauthCreateAgent(session: OAuthSession) {
   return agent.prepare(account, gates, moderation)
 }
 
-const OAUTH_RESTORE_TIMEOUT_MS = 10_000
+/**
+ * Matches the SDK's own 30 s budget for reading a session. An expired token is
+ * refreshed under the browser session lock (identity re-resolution, then the
+ * token exchange), and a slow but healthy refresh that lost a shorter race
+ * booted the app logged out while it finished in the background.
+ */
+const OAUTH_RESTORE_TIMEOUT_MS = 30_000
+
+/** Bounds the account lookups made once the session is restored. */
+const OAUTH_REQUEST_TIMEOUT_MS = 10_000
 
 export async function oauthResumeSession(
   account: SessionAccount,
   refresh: boolean | 'auto' = 'auto',
 ) {
   let session: OAuthSession
+  let timer: ReturnType<typeof setTimeout> | undefined
   try {
     session = await Promise.race([
       restoreOAuthSession(account.did, refresh),
-      new Promise<never>((_, reject) =>
-        setTimeout(
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
           () => reject(new Error('OAuth session restore timed out')),
           OAUTH_RESTORE_TIMEOUT_MS,
-        ),
-      ),
+        )
+      }),
     ])
   } catch (e) {
     logger.error('oauthResumeSession: restore failed', {
@@ -48,6 +58,8 @@ export async function oauthResumeSession(
       error: e instanceof Error ? e.message : String(e),
     })
     throw e
+  } finally {
+    clearTimeout(timer)
   }
   const {scope} = await session.getTokenInfo(false)
   if (!hasOAuthAppViewScope(scope, readAppViewProxy())) {
@@ -78,7 +90,7 @@ export async function oauthAgentAndSessionToSessionAccount(
       new Promise<never>((_, reject) =>
         setTimeout(
           () => reject(new Error('getSession timed out')),
-          OAUTH_RESTORE_TIMEOUT_MS,
+          OAUTH_REQUEST_TIMEOUT_MS,
         ),
       ),
     ])
@@ -94,7 +106,7 @@ export async function oauthAgentAndSessionToSessionAccount(
       new Promise<never>((_, reject) =>
         setTimeout(
           () => reject(new Error('getTokenInfo timed out')),
-          OAUTH_RESTORE_TIMEOUT_MS,
+          OAUTH_REQUEST_TIMEOUT_MS,
         ),
       ),
     ])

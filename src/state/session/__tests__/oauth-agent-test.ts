@@ -27,7 +27,22 @@ jest.mock('../oauth-web-client', () => ({
   },
 }))
 
-import {OauthBskyAppAgent} from '../oauth-agent'
+const mockRestore = jest.fn<() => Promise<OAuthSession>>()
+jest.mock('../oauth-client-adapter', () => ({
+  createOAuthTransport: (session: OAuthSession) => ({
+    did: session.did,
+    fetchHandler: session.fetchHandler.bind(session),
+  }),
+  restoreOAuthSession: () => mockRestore(),
+}))
+
+jest.mock('../oauth-config', () => ({hasOAuthAppViewScope: () => true}))
+
+jest.mock('#/state/preferences/custom-appview-did', () => ({
+  readAppViewProxy: () => null,
+}))
+
+import {OauthBskyAppAgent, oauthResumeSession} from '../oauth-agent'
 
 function createOAuthSession(): OAuthSession {
   return {
@@ -77,5 +92,34 @@ describe('OauthBskyAppAgent', () => {
     expect(pdsAgent.proxy).toBeUndefined()
     expect(pdsAgent.serviceUrl.toString()).toBe('https://bsky.social/')
     expect(pdsAgent.dispatchUrl.toString()).toBe('https://alice.pds.example/')
+  })
+})
+
+describe('oauthResumeSession', () => {
+  it('waits out a slow token refresh instead of booting logged out', async () => {
+    mockRestore.mockReturnValueOnce(new Promise(() => {}))
+    jest.useFakeTimers()
+    try {
+      const resumed = oauthResumeSession({
+        did: 'did:plc:alice',
+        handle: 'alice.test',
+        service: 'https://bsky.social',
+        isOauthSession: true,
+      } as never)
+      let settled = false
+      resumed.then(
+        () => (settled = true),
+        () => (settled = true),
+      )
+      await jest.advanceTimersByTimeAsync(15_000)
+      expect(settled).toBe(false)
+      const rejected = expect(resumed).rejects.toThrow(
+        'OAuth session restore timed out',
+      )
+      await jest.advanceTimersByTimeAsync(15_000)
+      await rejected
+    } finally {
+      jest.useRealTimers()
+    }
   })
 })

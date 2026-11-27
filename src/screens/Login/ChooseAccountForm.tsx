@@ -59,7 +59,7 @@ export const ChooseAccountForm = ({
       } catch (err) {
         if (err instanceof Error && err.name === 'OAuthSessionBusyError') {
           setError(
-            l`Sign-in is taking too long. Another Witchsky tab or window may be using this account’s session. Close that view, then try again.`,
+            l`Sign-in is taking longer than usual. Witchsky may still be refreshing this account’s session, so try again in a moment. If this keeps happening, close any other Witchsky tabs or windows.`,
           )
           return
         }
