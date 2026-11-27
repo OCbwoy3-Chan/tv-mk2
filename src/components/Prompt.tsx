@@ -135,7 +135,40 @@ export function DescriptionText({
 }
 
 export function Actions({children}: {children: React.ReactNode}) {
-  return <View style={[a.w_full, a.gap_sm, a.justify_end]}>{children}</View>
+  return (
+    <View
+      style={[a.w_full, a.gap_sm, a.justify_end]}
+      onKeyDown={event =>
+        focusAdjacentAction(
+          event as unknown as React.KeyboardEvent<HTMLElement>,
+        )
+      }>
+      {children}
+    </View>
+  )
+}
+
+/**
+ * Lets the up and down arrow keys move focus between a prompt's stacked
+ * actions on web, wrapping around like the items of a dropdown menu.
+ */
+function focusAdjacentAction(event: React.KeyboardEvent<HTMLElement>) {
+  if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+
+  const actions = Array.from(
+    event.currentTarget.querySelectorAll<HTMLElement>(
+      'button, a[href], [role="button"], [role="link"]',
+    ),
+  ).filter(
+    action =>
+      action.tabIndex >= 0 && action.getAttribute('aria-disabled') !== 'true',
+  )
+  const index = actions.indexOf(document.activeElement as HTMLElement)
+  if (index === -1) return
+
+  event.preventDefault()
+  const offset = event.key === 'ArrowDown' ? 1 : -1
+  actions[(index + offset + actions.length) % actions.length]?.focus()
 }
 
 export function Content({children}: {children: React.ReactNode}) {
