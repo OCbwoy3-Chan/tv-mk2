@@ -18,7 +18,7 @@ import {useLingui} from '@lingui/react/macro'
 import {IMAGE_SIZE_CONFIG_POSTS} from '#/lib/constants'
 import {downloadAndResize} from '#/lib/media/manip'
 import {isUriImage} from '#/lib/media/util'
-import {formatMarkdownLinkDestination} from '#/lib/strings/markdown-links'
+import {maskPastedLink} from '#/lib/strings/masked-link-paste'
 import {getMentionAt, insertMentionAt} from '#/lib/strings/mention-manip'
 import {
   applyFacetSyntax,
@@ -67,6 +67,10 @@ export function TextInput({
   const {theme: t, fonts} = useAlf()
   const textInput = useRef<React.ComponentRef<typeof RNTextInput>>(null)
   const textInputSelection = useRef<Selection>({start: 0, end: 0})
+  /** The last non-empty selection, the text it was on, and when it ended. */
+  const selectedRange = useRef<
+    {selection: Selection; text: string; collapsedAt: number} | undefined
+  >(undefined)
   const theme = useTheme()
   const [autocompletePrefix, setAutocompletePrefix] = useState('')
   const prevLength = useRef(richtext.length)
@@ -87,48 +91,32 @@ export function TextInput({
     async (newText: string) => {
       const mayBePaste = newText.length > prevLength.current + 1
 
-      // Check if this is a paste over selected text with a URL
-      // NOTE: onChangeText happens before onSelectionChange, so textInputSelection.current
-      // still contains the selection from before the paste
+      // Pasted links go in without their tracking params
+      newText = untrackedInsertion(prevText.current, newText)
+
+      /*
+       * A link pasted over selected words becomes a masked link. Depending
+       * on the platform, the paste's selection events can arrive before its
+       * text change, collapsing the selection first, so the last selected
+       * range on this text is tried too if it was only just collapsed.
+       */
+      const lastRange = selectedRange.current
+      const ranges = [textInputSelection.current]
       if (
-        mayBePaste &&
-        textInputSelection.current.start !== textInputSelection.current.end
+        lastRange &&
+        lastRange.text === prevText.current &&
+        Date.now() - lastRange.collapsedAt < 1000
       ) {
-        const selectionStart = textInputSelection.current.start
-        const selectionEnd = textInputSelection.current.end
-        const selectedText = prevText.current.substring(
-          selectionStart,
-          selectionEnd,
-        )
-
-        // Calculate what was pasted
-        const beforeSelection = prevText.current.substring(0, selectionStart)
-        const afterSelection = prevText.current.substring(selectionEnd)
-        const expectedLength = beforeSelection.length + afterSelection.length
-        const pastedLength = newText.length - expectedLength
-
-        if (pastedLength > 0 && selectedText.length > 0) {
-          const pastedText = newText.substring(
-            selectionStart,
-            selectionStart + pastedLength,
-          )
-
-          // Check if pasted text is a URL
-          const urlPattern =
-            /^(?:(?:(?:https?|ftp):)?\/\/)?(?:\S+(?::\S*)?@)?(?:(?!(?:10|127)(?:\.\d{1,3}){3})(?!(?:169\.254|192\.168)(?:\.\d{1,3}){2})(?!172\.(?:1[6-9]|2\d|3[0-1])(?:\.\d{1,3}){2})(?:[1-9]\d?|1\d\d|2[01]\d|22[0-3])(?:\.(?:1?\d{1,2}|2[0-4]\d|25[0-5])){2}(?:\.(?:[1-9]\d?|1\d\d|2[0-4]\d|25[0-4]))|(?:(?:[a-z\u00a1-\uffff0-9]-*)*[a-z\u00a1-\uffff0-9]+)(?:\.(?:[a-z\u00a1-\uffff0-9]-*)*[a-z\u00a1-\uffff0-9]+)*(?:\.(?:[a-z\u00a1-\uffff]{2,})))(?::\d{2,5})?(?:[/?#]\S*)?$/i
-
-          if (urlPattern.test(pastedText.trim())) {
-            // Create markdown-style link: [selectedText](url)
-            const markdownLink = `[${selectedText}](${formatMarkdownLinkDestination(pastedText.trim())})`
-            newText = beforeSelection + markdownLink + afterSelection
-          }
+        ranges.push(lastRange.selection)
+      }
+      for (const range of ranges) {
+        const masked = maskPastedLink(prevText.current, newText, range)
+        if (masked !== newText) {
+          newText = masked
+          break
         }
       }
-
-      // Pasted links go in without their tracking params
-      if (mayBePaste) {
-        newText = untrackedInsertion(prevText.current, newText)
-      }
+      selectedRange.current = undefined
 
       const newRt = new RichText({text: newText})
       newRt.detectFacetsWithoutResolution()
@@ -207,7 +195,21 @@ export function TextInput({
   const onSelectionChange = useCallback(
     (evt: TextInputSelectionChangeEvent) => {
       // NOTE we track the input selection using a ref to avoid excessive renders -prf
-      textInputSelection.current = evt.nativeEvent.selection
+      const selection = evt.nativeEvent.selection
+      const previous = textInputSelection.current
+      if (selection.start !== selection.end) {
+        selectedRange.current = {
+          selection,
+          text: prevText.current,
+          collapsedAt: Infinity,
+        }
+      } else if (
+        previous.start !== previous.end &&
+        selectedRange.current?.collapsedAt === Infinity
+      ) {
+        selectedRange.current.collapsedAt = Date.now()
+      }
+      textInputSelection.current = selection
     },
     [textInputSelection],
   )
