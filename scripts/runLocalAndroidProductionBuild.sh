@@ -9,6 +9,8 @@ if [[ -z "${SENTRY_AUTH_TOKEN:-}" ]]; then
   export SENTRY_DISABLE_AUTO_UPLOAD=true
 fi
 
+# Release builds embed the JS, so a cached build would install stale code
+WITCHSKY_NO_BUILD_CACHE=1 \
 EXPO_PUBLIC_RELEASE_VERSION="$release_version" \
 EXPO_PUBLIC_BUNDLE_IDENTIFIER="$bundle_identifier" \
 EXPO_PUBLIC_BUNDLE_DATE="$bundle_date" \
