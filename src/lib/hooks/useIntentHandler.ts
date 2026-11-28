@@ -6,6 +6,7 @@ import {Referrer} from '@bsky.app/expo-bluesky-swiss-army'
 
 import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
 import {parseLinkingUrl} from '#/lib/parseLinkingUrl'
+import {untrackedText} from '#/lib/strings/trackers'
 import {CHAT_INVITE_CODE_REGEX} from '#/lib/strings/url-helpers'
 import {usePrefetchJoinLinkPreviews} from '#/state/queries/join-links'
 import {useSession} from '#/state/session'
@@ -169,6 +170,9 @@ export function useComposeIntent() {
     }) => {
       if (!hasSession) return
       closeAllActiveElements()
+
+      // Shared links go in without their tracking params
+      text = text && untrackedText(text)
 
       // Whenever a video URI is present, we don't support adding images right now.
       if (videoUri) {

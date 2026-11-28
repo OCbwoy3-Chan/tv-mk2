@@ -25,6 +25,7 @@ import {
   applyMarkdownLinkFacets,
   getFacetSyntaxRemovalIndices,
 } from '#/lib/strings/rich-text-manip'
+import {untrackedInsertion} from '#/lib/strings/trackers'
 import {useTheme} from '#/lib/ThemeContext'
 import {
   type LinkFacetMatch,
@@ -122,6 +123,11 @@ export function TextInput({
             newText = beforeSelection + markdownLink + afterSelection
           }
         }
+      }
+
+      // Pasted links go in without their tracking params
+      if (mayBePaste) {
+        newText = untrackedInsertion(prevText.current, newText)
       }
 
       const newRt = new RichText({text: newText})
