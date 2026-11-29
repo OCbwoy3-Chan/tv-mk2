@@ -428,7 +428,7 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
   }, [currentAccount])
 
   const onPressHelp = useCallback(() => {
-    void Linking.openURL(HELP_DESK_URL)
+    void Linking.openURL("https://tangled.org/did:plc:3thjdgidhlxp7qzhffroeece")
   }, [])
 
   // rendering
