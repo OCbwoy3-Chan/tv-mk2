@@ -13,17 +13,17 @@ import { shouldShowMdniBadge } from './mdniChecker'
 import { Image } from 'expo-image'
 
 export function useHasMdniBadge(profile: AnyProfileView) {
-  const { showMdniBadge } = useDeltasPreferences()
+  const { showMdniBadge2 } = useDeltasPreferences()
   const hasDescription = 'description' in profile
   const { data: fullProfile } = useProfileQuery({
-    did: showMdniBadge && !hasDescription ? profile.did : undefined,
+    did: showMdniBadge2 && !hasDescription ? profile.did : undefined,
     staleTime: STALE.MINUTES.FIFTEEN,
   })
   const description = hasDescription
     ? profile.description
     : fullProfile?.description
 
-  return showMdniBadge && shouldShowMdniBadge({ ...profile, description })
+  return showMdniBadge2 && shouldShowMdniBadge({ ...profile, description })
 }
 
 export function MdniBadge({ width }: { width: number }) {

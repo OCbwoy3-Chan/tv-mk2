@@ -334,6 +334,9 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
       Object.assign(record, {
         bridgyOriginalText: draft.bridgyOriginalText,
         bridgyOriginalUrl: `https://tenna.party/profile/${did}/post/${rkey}`,
+        fullText: draft.bridgyOriginalText,
+        fullTags: "",
+        fediverseId: `https://tenna.party/profile/${did}/post/${rkey}`,
       })
     }
     if (draft.embed.poll) {

@@ -7,7 +7,7 @@ export const deltasPreferencesZodSchema = z
   .object({
     showBlockedMessages: z.boolean().optional(),
     showHiddenList: z.boolean().optional(),
-    showMdniBadge: z.boolean().optional(),
+    showMdniBadge2: z.boolean().optional(),
     showTealNowPlaying: z.boolean().optional(),
     evenMoreCustomizablePostTids: z.boolean().optional(),
     atprotoRkeyV2GenerationDefault: z
@@ -28,7 +28,7 @@ export const deltasPreferencesZodSchema = z
 type DeltasPreferences = {
   showBlockedMessages: boolean
   showHiddenList: boolean
-  showMdniBadge: boolean
+  showMdniBadge2: boolean
   showTealNowPlaying: boolean
   evenMoreCustomizablePostTids: boolean
   atprotoRkeyV2GenerationDefault: 'tid' | 'prefix' | 'suffix'
@@ -45,7 +45,7 @@ type DeltasPreferences = {
 const defaults: DeltasPreferences = {
   showBlockedMessages: true,
   showHiddenList: true,
-  showMdniBadge: true,
+  showMdniBadge2: false,
   showTealNowPlaying: true,
   evenMoreCustomizablePostTids: false,
   atprotoRkeyV2GenerationDefault: 'tid',

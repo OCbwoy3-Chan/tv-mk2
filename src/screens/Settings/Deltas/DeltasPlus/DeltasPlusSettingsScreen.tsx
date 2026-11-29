@@ -33,7 +33,7 @@ export function DeltasPlusSettingsScreen() {
       type: 'toggle',
       label: t`Spoof fediverse posts`,
       value: 'spoofFediversePost',
-      info: t`Lets you make your look like they've been bridged from the Fediverse. Lets you spoof its text. Specific to Bridgy Fed.`,
+      info: t`Lets you make your look like they've been bridged from the Fediverse or were made on Wafrn. Lets you spoof its text.`,
       icon: Fediverse,
     },
     {

@@ -26,9 +26,9 @@ export function DeltasModerationSettingsScreen() {
     },
     {
       type: 'toggle',
-      label: l`Show MDNI badge`,
-      value: 'showMdniBadge',
-      info: l`Adds a badge to self-identified MDNI (Minors Do Not Interact) accounts without an 🔞 emoji in their name. Has false positives & negatives.`,
+      label: l`Show 🔞 badge on MDNI accounts`,
+      value: 'showMdniBadge2',
+      info: l`Shows a badge on MDNI (Minors Do Not Interact) accounts to try and prevent uninformed interactions. HAS FALSE POSITIVES. LAGGY AS FUCK.`,
       icon: ShieldIcon,
     },
   ]
