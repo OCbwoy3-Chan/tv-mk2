@@ -15,6 +15,7 @@ import {useDeltasEntitlementQuery} from '#/deltas/lib/deltasEntitlement'
 import {useGta6FontQuery} from '#/deltas/lib/useGta6Font'
 import {useVipStatusQuery} from '#/deltas/lib/vipEntitlement'
 import {useDeltasPreferences} from '#/deltas/preferences'
+import { Tag_Stroke2_Corner2_Rounded as TagIcon } from '#/components/icons/Tag'
 
 export function DeltasPlusSettingsScreen() {
   const {t} = useLingui()
@@ -23,17 +24,17 @@ export function DeltasPlusSettingsScreen() {
   const {data: hasVip} = useVipStatusQuery(user.currentAccount?.did)
   const {openComposer} = useOpenComposer()
   const fontQuery = useGta6FontQuery()
-  // const {data: hasGta6Names} = useDeltasEntitlementQuery(
-  //   'at://did:web:vessel.darkworld.download/party.tenna.entitlement.list/gta6',
-  //   user.currentAccount?.did,
-  // )
+  const {data: canSpoofVia} = useDeltasEntitlementQuery(
+    'at://did:web:vessel.darkworld.download/party.tenna.entitlement.list/via-spoof',
+    user.currentAccount?.did,
+  )
 
   const DELTASPLUS_MAIN_SETTINGS: DeltasSetting[] = [
     {
       type: 'toggle',
       label: t`Spoof fediverse posts`,
       value: 'spoofFediversePost',
-      info: t`Lets you make your look like they've been bridged from the Fediverse or were made on Wafrn. Lets you spoof its text.`,
+      info: t`Lets you make your posts look like they're from Wafrn or were bridged from the Fediverse. Lets you spoof its text and use HTML-ish rich text markup.`,
       icon: Fediverse,
     },
     {
@@ -60,6 +61,21 @@ export function DeltasPlusSettingsScreen() {
       error: fontQuery.isError
         ? t`Invalid font, is it on your repo?`
         : undefined,
+    },
+    {
+      type: 'toggle',
+      label: t`Spoof posting client`,
+      value: 'spoofViaEnabled',
+      visible: canSpoofVia === true,
+      info: t`Spoofs from which client you're posting from. Your posts will not appear on the Tennalings feed if enabled.`,
+      icon: TagIcon,
+    },
+    {
+      type: 'text',
+      label: t`Spoofed client`,
+      value: 'spoofViaText',
+      placeholder: 'Witchsky Web App',
+      visible: canSpoofVia === true && preferences.spoofViaEnabled,
     },
   ]
 

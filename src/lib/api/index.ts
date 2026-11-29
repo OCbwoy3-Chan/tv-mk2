@@ -65,6 +65,8 @@ import {
 } from './event-publish'
 import {reuseGalleryImageBlob} from './resolve-gallery'
 import {uploadBlob} from './upload-blob'
+import { resolveDeltasPreferences } from '#/deltas/preferences'
+import * as persisted from '#/state/persisted'
 
 export {uploadBlob}
 
@@ -163,6 +165,8 @@ function nextPostTid(prev: TID | undefined, tidSuffix?: string): TID {
 }
 
 export async function post(queryClient: QueryClient, opts: PostOpts) {
+  const deltasOptions = resolveDeltasPreferences(persisted.get('deltasPreferences'))
+
   let thread = opts.thread
   opts.onStateChange?.(t`Processing...`)
 
@@ -246,11 +250,13 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
   const did = opts.pdsClient.assertDid
   const writes: com.atproto.repo.applyWrites.$InputBody['writes'] = []
   const uris: string[] = []
-  const via = IS_WEB
+  const viaT = IS_WEB
     ? 'tenna.party'
     : IS_IOS
       ? 'tenna.party iOS'
       : 'tenna.party for Android'
+
+  const via = deltasOptions.spoofViaEnabled ? deltasOptions.spoofViaText : viaT
 
   let now = new Date()
   let tid: TID | undefined

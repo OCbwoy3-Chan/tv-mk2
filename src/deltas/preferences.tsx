@@ -19,8 +19,13 @@ export const deltasPreferencesZodSchema = z
     euroskyNotifWorkaround: z.boolean().optional(),
 
     spoofFediversePost: z.boolean().optional(),
+    
+    spoofViaEnabled: z.boolean().optional(),
+    spoofViaText: z.string().optional(),
+    
     gta6Font: z.boolean().optional(),
     gta6FontBlobCid: z.string().optional()
+
 
   })
   .optional()
@@ -38,6 +43,10 @@ type DeltasPreferences = {
   euroskyNotifWorkaround: boolean
 
   spoofFediversePost: boolean
+
+  spoofViaEnabled: boolean
+  spoofViaText: string
+
   gta6Font: boolean
   gta6FontBlobCid: string
 }
@@ -55,11 +64,15 @@ const defaults: DeltasPreferences = {
   euroskyNotifWorkaround: false,
 
   spoofFediversePost: false,
+
+  spoofViaEnabled: false,
+  spoofViaText: '',
+
   gta6Font: false,
   gta6FontBlobCid: ''
 }
 
-function resolvePreferences(
+export function resolveDeltasPreferences(
   value: z.infer<typeof deltasPreferencesZodSchema>,
 ): DeltasPreferences {
   return {
@@ -81,12 +94,12 @@ export function DeltasPreferencesProvider({
   children: React.ReactNode
 }) {
   const [preferences, setPreferences] = useState(() =>
-    resolvePreferences(persisted.get('deltasPreferences')),
+    resolveDeltasPreferences(persisted.get('deltasPreferences')),
   )
 
   function update(patch: Partial<DeltasPreferences>) {
     const next = {
-      ...resolvePreferences(persisted.get('deltasPreferences')),
+      ...resolveDeltasPreferences(persisted.get('deltasPreferences')),
       ...patch,
     }
     setPreferences(next)
@@ -95,7 +108,7 @@ export function DeltasPreferencesProvider({
 
   useEffect(() => {
     return persisted.onUpdate('deltasPreferences', value => {
-      setPreferences(resolvePreferences(value))
+      setPreferences(resolveDeltasPreferences(value))
     })
   }, [])
 
