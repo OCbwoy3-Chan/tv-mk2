@@ -14,12 +14,16 @@ import {MAX_TAGS} from '#/lib/constants'
 import {getDeviceName} from '#/lib/deviceName'
 import {getImageDim} from '#/lib/media/manip'
 import {mimeToExt} from '#/lib/media/video/util'
-import {applyFacetSyntax, shortenLinks} from '#/lib/strings/rich-text-manip'
+import {
+  applyFacetSyntax,
+  applyMarkdownLinkFacets,
+} from '#/lib/strings/rich-text-manip'
 import {type ComposerImage} from '#/state/gallery'
 import {threadgateAllowUISettingToAllowRecordValue} from '#/state/queries/threadgate/util'
 import {
   type ComposerState,
   type EmbedDraft,
+  getShortenedLength,
   LEGACY_IMAGES_EMBED_MAX,
   type PostDraft,
 } from '#/view/com/composer/state/composer'
@@ -565,8 +569,10 @@ export async function draftToComposerPosts(
 
   const posts = await Promise.all(
     draft.posts.map(async (post, index) => {
+      // Set up the same way the composer's text input does as you type
       const richtext = new RichText({text: post.text || ''})
       richtext.detectFacetsWithoutResolution()
+      applyMarkdownLinkFacets(richtext)
       applyFacetSyntax(richtext)
 
       const embed: EmbedDraft = {
@@ -721,9 +727,7 @@ export async function draftToComposerPosts(
       return {
         id: `draft-post-${index}`,
         richtext,
-        shortenedGraphemeLength: shortenLinks(
-          applyFacetSyntax(richtext.clone(), {removeSyntax: true}),
-        ).graphemeLength,
+        shortenedGraphemeLength: getShortenedLength(richtext),
         labels,
         tags,
         embed,

@@ -38,6 +38,7 @@ import {
 import {untrackedText, untrackedUrl} from '#/lib/strings/trackers'
 import {useActorAutocompleteFn} from '#/state/queries/actor-autocomplete'
 import {
+  initialLinkUris,
   type LinkFacetMatch,
   suggestLinkCardUri,
 } from '#/view/com/composer/text-input/text-input-util'
@@ -196,7 +197,7 @@ export function TextInput({
     }
   }, [setIsDropping, isActive])
 
-  const pastSuggestedUris = useRef(new Set<string>())
+  const pastSuggestedUris = useRef(initialLinkUris(richtext))
   const prevDetectedUris = useRef(new Map<string, LinkFacetMatch>())
   const editor = useEditor(
     {

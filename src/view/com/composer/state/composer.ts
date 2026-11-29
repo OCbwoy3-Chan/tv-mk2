@@ -1147,7 +1147,7 @@ const MARKDOWN_LINK_RE = new RegExp(MARKDOWN_LINK_PATTERN.source)
  * only re-parse when markdown link syntax is present — that path rewrites
  * `[text](url)` to display text before measuring.
  */
-function getShortenedLength(rt: RichText) {
+export function getShortenedLength(rt: RichText) {
   const parsed = MARKDOWN_LINK_RE.test(rt.text)
     ? parseMarkdownLinks(rt.text)
     : {text: rt.text, facets: []}

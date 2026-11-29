@@ -28,6 +28,7 @@ import {
 import {untrackedInsertion} from '#/lib/strings/trackers'
 import {useTheme} from '#/lib/ThemeContext'
 import {
+  initialLinkUris,
   type LinkFacetMatch,
   suggestLinkCardUri,
 } from '#/view/com/composer/text-input/text-input-util'
@@ -85,7 +86,7 @@ export function TextInput({
     maybeClosePopup: () => false, // Not needed on native
   }))
 
-  const pastSuggestedUris = useRef(new Set<string>())
+  const pastSuggestedUris = useRef(initialLinkUris(richtext))
   const prevDetectedUris = useRef(new Map<string, LinkFacetMatch>())
   const onChangeText = useCallback(
     async (newText: string) => {
