@@ -15,7 +15,7 @@ import {userStyle} from '#/lib/userstyles'
 import {useProfileShadow} from '#/state/cache/profile-shadow'
 import {useHideDisplayNames} from '#/state/preferences/hide-display-names'
 import {unstableCacheProfileView} from '#/state/queries/profile'
-import {atoms as a, platform, useTheme, web} from '#/alf'
+import {atoms as a, platform, useBreakpoints, useTheme, web} from '#/alf'
 import {WebOnlyInlineLinkText} from '#/components/Link'
 import {ProfileBadgesFromProfileShadow} from '#/components/ProfileBadges'
 import {ProfileHoverCard} from '#/components/ProfileHoverCard'
@@ -68,6 +68,13 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
   }, [queryClient, author])
 
   const timestampLabel = niceDate(i18n, opts.timestamp)
+  const {gtMobile} = useBreakpoints()
+  /*
+   * On Android and phone-width web the time sits at the far end of the row,
+   * away from the handle, so it drops the dot that would join them.
+   */
+  const timeAtEnd = IS_ANDROID || (IS_WEB && !gtMobile)
+  const authorFillsRow = timeAtEnd && !opts.narrowLayout && !opts.showPronouns
   const {isActive: live} = useActorStatus(author)
 
   // Native hover cards have no wrapper. Keep ordinary author rows as flat as
@@ -109,12 +116,18 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
         ]}>
         <ProfileHoverCard
           did={author.did}
-          style={[a.flex_shrink, {minWidth: 0}, opts.showPronouns && a.flex_1]}>
+          style={[
+            a.flex_shrink,
+            {minWidth: 0},
+            opts.showPronouns && a.flex_1,
+            authorFillsRow && a.flex_grow,
+          ]}>
           <View
             style={[
               a.flex_row,
               a.align_end,
               a.flex_shrink,
+              authorFillsRow && a.flex_grow,
               web({flex: 1, minWidth: 0}),
               opts.showPronouns && [
                 a.flex_wrap,
@@ -214,7 +227,6 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
                 a.flex_shrink_0,
                 a.text_md,
                 a.leading_tight,
-                IS_ANDROID && !opts.narrowLayout && a.flex_grow,
                 a.text_right,
                 t.atoms.text_contrast_medium,
                 web({
@@ -223,7 +235,7 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
               ]}>
               {!opts.showPronouns && (
                 <>
-                  {!IS_ANDROID && (
+                  {!timeAtEnd && (
                     <Text
                       style={[
                         a.text_md,
