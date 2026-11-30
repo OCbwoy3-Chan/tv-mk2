@@ -53,10 +53,8 @@ function formatBskyPdsDisplayName(hostname: string): string {
   if (hostname === 'pds.pckt.cafe') return 'pckt'
   
   if (hostname === 'castletown.darkworld.download') return 'Castle Town'
-  if (hostname === 'church.darkworld.download') return 'Church'
-  if (hostname === 'ant.tenna.party') return 'tenna.party'
   if (hostname === 'pushingbuddies.kralsei.stream') return 'Pushing Buddies'
-  if (hostname === 'kissing.kralsei.stream') return 'Kissing'
+  if (hostname === 'kissingbuddies.kralsei.stream') return 'Kissing Buddies'
 
   if (hostname === 'pds.protogen.at') return 'P(rotogen)DS'
   if (hostname === 'pds.tokyonight.city') return 'Tokyo Night City'
@@ -93,12 +91,9 @@ export function PdsDialog({
     ? 'Dark World'
     : hostname.endsWith('.tenna.party')
       ? 'tenna.party'
-      : hostname.endsWith('.kralsei.stream')
-        ? 'Kralsei'
-        : hostname.endsWith('.protogen.at') ||
-            hostname.endsWith('.protogen.nexus')
-          ? 'The Protogen Nexus'
-          : null
+      : hostname.endsWith('.protogen.at') || hostname.endsWith('.protogen.nexus')
+        ? 'The Protogen Nexus'
+        : null
   const descriptionUrl = isBsky ? 'https://bsky.social' : pdsUrl
   const shouldLoadDescription = loadDescription && !isBridged
   const description = useServiceQuery(descriptionUrl, {
@@ -106,8 +101,11 @@ export function PdsDialog({
   })
 
   const contactEmail = description.data?.contact?.email?.trim()
+  const contactSms = (description.data?.contact as any)?.sms?.trim()
   const handleDomains = description.data?.availableUserDomains ?? []
   const inviteCodeRequired = description.data?.inviteCodeRequired
+  const phoneRequired = description.data?.phoneVerificationRequired
+  
   const formattedDomains = handleDomains.map(domain =>
     domain.replace(/^\./, ''),
   )
@@ -198,16 +196,24 @@ export function PdsDialog({
             description.isSuccess &&
             description.data && (
               <View style={[a.gap_md]}>
-                {contactEmail ? (
+                {(contactEmail ?? contactSms) ? (
                   <DetailItem
                     label={l`Contact`}
                     valueText={
-                      <InlineLinkText
-                        to={`mailto:${contactEmail}`}
-                        label={contactEmail}
-                        style={[a.text_md, a.font_semi_bold]}>
-                        {contactEmail}
-                      </InlineLinkText>
+                      <>
+                        {contactEmail && <InlineLinkText
+                          to={`mailto:${contactEmail}`}
+                          label={contactEmail}
+                          style={[a.text_md, a.font_semi_bold]}>
+                          {contactEmail}
+                        </InlineLinkText>}
+                        {contactSms && <InlineLinkText
+                          to={`sms:${contactSms}`}
+                          label={contactSms}
+                          style={[a.text_md, a.font_semi_bold]}>
+                          {contactSms}
+                        </InlineLinkText>}
+                      </>
                     }
                   />
                 ) : null}
@@ -215,11 +221,16 @@ export function PdsDialog({
                 <DetailItem
                   label={l`Signup`}
                   valueText={
-                    inviteCodeRequired ? (
-                      <Trans>Invite code required</Trans>
-                    ) : (
-                      <Trans>Open</Trans>
-                    )
+                    <>
+                      {inviteCodeRequired ? (
+                        <Trans>Invite-only</Trans>
+                      ) : (
+                        <Trans>Open</Trans>
+                      )}
+                      {phoneRequired && (
+                        <Trans>, phone number required</Trans>
+                      )}
+                    </>
                   }
                 />
 
@@ -371,11 +382,10 @@ const PDS_FAVICON_NOBORDER = [
   "at.meowing.zip",
   "pds.vixen.computer",
   "pds.vulpe.systems",
+
   "castletown.darkworld.download",
-  "church.darkworld.download",
-  "ant.tenna.party",
   "pushingbuddies.kralsei.stream",
-  "kissing.kralsei.stream"
+  "kissingbuddies.kralsei.stream"
 ].flatMap(a=>[`https://${a}/favicon.ico`,`https://twenty-icons.com/${a}`])
 
 function FaviconBadgeIcon({
