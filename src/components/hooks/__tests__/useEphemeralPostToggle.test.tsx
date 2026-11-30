@@ -39,10 +39,11 @@ jest.mock('../useEphemeralAccountError', () => ({
 }))
 type Viewer = {like?: string; repost?: string; bookmarked?: boolean}
 let mockViewer: Viewer = {}
+let mockAuthor = 'did:plc:author'
 const mockAgent = {
   getPosts: jest.fn(() =>
     Promise.resolve({
-      data: {posts: [{author: {did: 'did:plc:author'}, viewer: mockViewer}]},
+      data: {posts: [{author: {did: mockAuthor}, viewer: mockViewer}]},
     }),
   ),
   like: jest.fn(),
@@ -58,6 +59,10 @@ const mockAgent = {
 let mockViaDids = new Set<string>()
 jest.mock('#/storage/hooks/via-repost-elsewhere', () => ({
   useViaRepostElsewhereAccounts: () => [[], jest.fn(), mockViaDids],
+}))
+const mockAccounts = [{did: 'did:plc:me'}, {did: 'did:plc:alt'}]
+jest.mock('#/state/session', () => ({
+  useSession: () => ({accounts: mockAccounts}),
 }))
 jest.mock('../useRunWithEphemeralAgent', () => ({
   useRunWithEphemeralAgent:
@@ -121,6 +126,7 @@ describe('useEphemeralPostToggle', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockViewer = {}
+    mockAuthor = 'did:plc:author'
     mockViaDids = new Set()
   })
 
@@ -191,6 +197,14 @@ describe('useEphemeralPostToggle', () => {
     await press(utils, 'repost')
     expect(mockAgent.repost).toHaveBeenCalledWith(URI, 'cid', undefined)
     expect(mockAgent.like).toHaveBeenCalledWith(URI, 'cid', undefined)
+  })
+
+  it('does not like posts by any of your accounts when reposting', async () => {
+    mockAuthor = 'did:plc:me'
+    const utils = render(<Harness autoLikeOnRepost />)
+    await press(utils, 'repost')
+    expect(mockAgent.repost).toHaveBeenCalled()
+    expect(mockAgent.like).not.toHaveBeenCalled()
   })
 
   it('hands failures to the account error handler with a retry', async () => {

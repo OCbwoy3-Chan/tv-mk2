@@ -1,7 +1,7 @@
 import {useState} from 'react'
 import {useLingui} from '@lingui/react/macro'
 
-import {type SessionAccount} from '#/state/session'
+import {type SessionAccount, useSession} from '#/state/session'
 import * as Prompt from '#/components/Prompt'
 import * as Toast from '#/components/Toast'
 import {useViaRepostElsewhereAccounts} from '#/storage/hooks/via-repost-elsewhere'
@@ -37,7 +37,10 @@ export function useEphemeralPostToggle({
    * from their account options in settings, as normal likes and reposts do.
    */
   via?: {uri: string; cid: string}
-  /** Also like a post when reposting it, if that account hasn't yet. */
+  /**
+   * Also like a post when reposting it, if that account hasn't yet and it
+   * isn't by one of your own accounts.
+   */
   autoLikeOnRepost?: boolean
 }) {
   const {t: l} = useLingui()
@@ -45,6 +48,7 @@ export function useEphemeralPostToggle({
   const showEphemeralError = useEphemeralAccountError()
   const promptControl = Prompt.usePromptControl()
   const [, , viaRepostDids] = useViaRepostElsewhereAccounts()
+  const {accounts} = useSession()
   const [pending, setPending] = useState<{
     action: EphemeralPostAction
     account: SessionAccount
@@ -93,7 +97,7 @@ export function useEphemeralPostToggle({
           if (
             autoLikeOnRepost &&
             target &&
-            target.author.did !== account.did &&
+            !accounts.some(own => own.did === target.author.did) &&
             !target.viewer?.like
           ) {
             await agent.like(uri, cid, viaRepost)

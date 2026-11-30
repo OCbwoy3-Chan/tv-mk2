@@ -15,7 +15,10 @@ jest.mock('#/state/preferences/auto-like-on-repost', () => ({
   useAutoLikeOnRepost: () => mockEnabled,
 }))
 jest.mock('#/state/session', () => ({
-  useSession: () => ({currentAccount: {did: 'did:plc:me'}}),
+  useSession: () => ({
+    currentAccount: {did: 'did:plc:me'},
+    accounts: [{did: 'did:plc:me'}, {did: 'did:plc:alt'}],
+  }),
 }))
 jest.mock('#/state/queries/post', () => ({useGetPost: () => mockGetPost}))
 jest.mock('#/features/feedFeedback', () => ({
@@ -72,27 +75,36 @@ it('does nothing when the preference is disabled', async () => {
   expect(mockQueueLike).not.toHaveBeenCalled()
 })
 
-it.each(['self', 'already liked', 'history', 'remote like', 'failed read'])(
-  'does not auto-like for %s',
-  async kind => {
-    let target = post
-    if (kind === 'self')
-      target = {
-        ...post,
-        author: {...post.author, did: 'did:plc:me'},
-      } as unknown as typeof post
-    if (kind === 'already liked')
-      target = {...post, viewer: {like: 'at://like'}} as unknown as typeof post
-    if (kind === 'history') mockHistory = [post.uri]
-    if (kind === 'remote like')
-      mockGetPost.mockResolvedValue({...post, viewer: {like: 'at://like'}})
-    if (kind === 'failed read')
-      mockGetPost.mockRejectedValue(new Error('offline'))
-    const {result} = renderHook(() =>
-      useAutoLikeAfterRepost({post: target, queueLike: mockQueueLike}),
-    )
-    await act(() => result.current())
-    expect(mockQueueLike).not.toHaveBeenCalled()
-    expect(mockInteraction).not.toHaveBeenCalled()
-  },
-)
+it.each([
+  'self',
+  'another of your accounts',
+  'already liked',
+  'history',
+  'remote like',
+  'failed read',
+])('does not auto-like for %s', async kind => {
+  let target = post
+  if (kind === 'self')
+    target = {
+      ...post,
+      author: {...post.author, did: 'did:plc:me'},
+    } as unknown as typeof post
+  if (kind === 'another of your accounts')
+    target = {
+      ...post,
+      author: {...post.author, did: 'did:plc:alt'},
+    } as unknown as typeof post
+  if (kind === 'already liked')
+    target = {...post, viewer: {like: 'at://like'}} as unknown as typeof post
+  if (kind === 'history') mockHistory = [post.uri]
+  if (kind === 'remote like')
+    mockGetPost.mockResolvedValue({...post, viewer: {like: 'at://like'}})
+  if (kind === 'failed read')
+    mockGetPost.mockRejectedValue(new Error('offline'))
+  const {result} = renderHook(() =>
+    useAutoLikeAfterRepost({post: target, queueLike: mockQueueLike}),
+  )
+  await act(() => result.current())
+  expect(mockQueueLike).not.toHaveBeenCalled()
+  expect(mockInteraction).not.toHaveBeenCalled()
+})

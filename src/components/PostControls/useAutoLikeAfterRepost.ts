@@ -21,15 +21,16 @@ export function useAutoLikeAfterRepost({
   onLike?: () => void
 }) {
   const enabled = useAutoLikeOnRepost()
-  const {currentAccount} = useSession()
+  const {accounts} = useSession()
   const getPost = useGetPost()
   const feedItem = useFeedItemFeedback()
   const {captureAction} = useProgressGuideControls()
 
   return async () => {
+    // Your own posts, from any signed-in account, can be reposted unliked
     if (
       !enabled ||
-      post.author.did === currentAccount?.did ||
+      accounts.some(account => account.did === post.author.did) ||
       post.viewer?.like
     )
       return

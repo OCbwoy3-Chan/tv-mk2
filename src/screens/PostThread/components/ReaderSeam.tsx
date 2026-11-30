@@ -12,6 +12,7 @@ import {
   type Shadow,
   usePostShadow,
 } from '#/state/cache/post-shadow'
+import {useAutoLikeOnRepost} from '#/state/preferences/auto-like-on-repost'
 import {
   usePostLikeMutationQueue,
   usePostRepostMutationQueue,
@@ -42,6 +43,7 @@ import {
   PostControlButtonText,
 } from '#/components/PostControls/PostControlButton'
 import {RepostButton} from '#/components/PostControls/RepostButton'
+import {useAutoLikeAfterRepost} from '#/components/PostControls/useAutoLikeAfterRepost'
 import {useFormatPostStatCount} from '#/components/PostControls/util'
 import * as Toast from '#/components/Toast'
 import {useFeedItemFeedback} from '#/features/feedFeedback'
@@ -165,6 +167,11 @@ function ReaderSeamInner({
     feedItem.feedDescriptor,
     logContext,
   )
+  const autoLikeOnRepost = useAutoLikeOnRepost()
+  const autoLikeAfterRepost = useAutoLikeAfterRepost({
+    post: shadow,
+    queueLike,
+  })
 
   const isBlocked = Boolean(
     shadow.author.viewer?.blocking ||
@@ -207,6 +214,7 @@ function ReaderSeamInner({
         Toast.show(l`Repost bumped`)
       } else if (!shadow.viewer?.repost) {
         await queueRepost()
+        await autoLikeAfterRepost()
       } else {
         await queueUnrepost()
       }
@@ -275,6 +283,7 @@ function ReaderSeamInner({
     uri: shadow.uri,
     cid: shadow.cid,
     via: feedItem.item?.via,
+    autoLikeOnRepost,
   })
   const onSelectLikeAccount = (account: (typeof accounts)[number]) =>
     ephemeralPost.toggle('like', account)
