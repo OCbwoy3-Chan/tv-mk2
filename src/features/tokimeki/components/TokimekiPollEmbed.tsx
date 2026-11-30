@@ -81,6 +81,8 @@ function PollBody({
   const vote = useTokimekiVoteMutation(poll, currentAccount?.did ?? '')
   const unvote = useTokimekiUnvoteMutation(poll, currentAccount?.did ?? '')
   const unvotePrompt = Prompt.usePromptControl()
+  /** Looking at the results of an open poll before voting on it. */
+  const [peeking, setPeeking] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   const timeUntil = useGetTimeAgo({future: true})
   useEffect(() => {
@@ -144,10 +146,10 @@ function PollBody({
   const total = poll.totalVotes
   const topCount = Math.max(0, ...poll.counts)
   const ended = poll.endsAt ? now >= new Date(poll.endsAt).getTime() : false
-  const canVoteHere = hasSession && !ended && poll.myVote === undefined
   /* Signed in on an open poll: voting, then taking it back, can happen here. */
   const canVote = hasSession && !ended
   const canUnvote = canVote && poll.myVote !== undefined
+  const canVoteHere = canVote && poll.myVote === undefined && !peeking
   const canPressUnvote =
     !unvote.isPending && !vote.isPending && !!poll.myVoteUris?.length
 
@@ -253,32 +255,45 @@ function PollBody({
             </InlineLinkText>
           </Text>
         </View>
-        {/*
-         * The slot is kept (invisible) on an open poll before voting, so the
-         * button appearing doesn't push the post below down.
-         */}
-        {canVote && (
-          <View
-            style={!canUnvote && {opacity: 0}}
-            pointerEvents={canUnvote ? 'auto' : 'none'}
-            accessibilityElementsHidden={!canUnvote}
-            importantForAccessibility={
-              canUnvote ? 'auto' : 'no-hide-descendants'
-            }>
-            <Button
-              testID="tokimekiPollUnvoteBtn"
-              label={l`Remove your vote`}
-              onPress={unvotePrompt.open}
-              disabled={!canUnvote || !canPressUnvote}
-              size="tiny"
-              variant="ghost"
-              color="secondary">
-              <ButtonText>
-                <Trans>Remove vote</Trans>
-              </ButtonText>
-            </Button>
-          </View>
-        )}
+        {canUnvote ? (
+          <Button
+            testID="tokimekiPollUnvoteBtn"
+            label={l`Remove your vote`}
+            onPress={unvotePrompt.open}
+            disabled={!canPressUnvote}
+            size="tiny"
+            variant="ghost"
+            color="secondary">
+            <ButtonText>
+              <Trans>Remove vote</Trans>
+            </ButtonText>
+          </Button>
+        ) : canVote ? (
+          <Button
+            testID="tokimekiPollPeekBtn"
+            label={
+              peeking
+                ? l`Go back to voting on this poll`
+                : l`See the votes without voting`
+            }
+            onPress={() => setPeeking(!peeking)}
+            disabled={vote.isPending}
+            size="tiny"
+            variant="ghost"
+            color="secondary">
+            <ButtonText>
+              {peeking ? (
+                <Trans comment="Button on a poll whose results are showing, to go back to choosing an option">
+                  Vote
+                </Trans>
+              ) : (
+                <Trans comment="Button on a poll you haven’t voted on, to show its results">
+                  See votes
+                </Trans>
+              )}
+            </ButtonText>
+          </Button>
+        ) : null}
       </View>
       <Prompt.Basic
         control={unvotePrompt}
@@ -290,7 +305,11 @@ function PollBody({
         }
         confirmButtonCta={l`Remove vote`}
         confirmButtonColor="negative"
-        onConfirm={() => unvote.mutate(poll.myVoteUris ?? [])}
+        onConfirm={() => {
+          // Back to the choices, not the results seen before voting
+          setPeeking(false)
+          unvote.mutate(poll.myVoteUris ?? [])
+        }}
       />
     </View>
   )
