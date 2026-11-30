@@ -100,6 +100,7 @@ import {device, useStorage} from '#/storage'
 import {useActivitySubscriptionsNudged} from '#/storage/hooks/activity-subscriptions-nudged'
 import {useDevMode} from '#/storage/hooks/dev-mode'
 import {useHiddenAccountsElsewhere} from '#/storage/hooks/hidden-accounts-elsewhere'
+import {useViaRepostElsewhereAccounts} from '#/storage/hooks/via-repost-elsewhere'
 
 type Props = NativeStackScreenProps<CommonNavigatorParams, 'Settings'>
 type AccountListItem = {
@@ -886,9 +887,12 @@ function AccountRow({
   const [devModeEnabled] = useDevMode()
   const [hiddenAccountsElsewhere, setHiddenAccountsElsewhere, hiddenDidsSet] =
     useHiddenAccountsElsewhere()
+  const [viaRepostAccounts, setViaRepostAccounts, viaRepostDidsSet] =
+    useViaRepostElsewhereAccounts()
 
   const enableSquareButtons = useEnableSquareButtons()
   const isHiddenElsewhere = hiddenDidsSet.has(account.did)
+  const notifiesRepostersElsewhere = viaRepostDidsSet.has(account.did)
 
   const onSwitchAccount = () => {
     if (pendingDid || disableSwitching) return
@@ -905,6 +909,19 @@ function AccountRow({
       isHiddenElsewhere
         ? l`Account will show in other switchers again`
         : l`Account hidden from other switchers`,
+    )
+  }
+
+  const onToggleNotifyRepostersElsewhere = () => {
+    setViaRepostAccounts(
+      notifiesRepostersElsewhere
+        ? viaRepostAccounts.filter(did => did !== account.did)
+        : [...viaRepostAccounts, account.did],
+    )
+    Toast.show(
+      notifiesRepostersElsewhere
+        ? l`Likes and reposts from other switchers won’t notify reposters`
+        : l`Likes and reposts from other switchers will notify reposters`,
     )
   }
 
@@ -985,6 +1002,20 @@ function AccountRow({
                 ) : (
                   <Trans>Hide elsewhere</Trans>
                 )}
+              </Menu.ItemText>
+            </Menu.Item>
+            <Menu.Item
+              label={l({
+                message: 'Notify reposters',
+                comment:
+                  'Account option: when liking or reposting as this account from another account’s switcher, credit the repost the post was seen through, notifying its reposter.',
+              })}
+              onPress={onToggleNotifyRepostersElsewhere}>
+              <Menu.ItemRadio selected={notifiesRepostersElsewhere} />
+              <Menu.ItemText>
+                <Trans comment="Account option: when liking or reposting as this account from another account’s switcher, credit the repost the post was seen through, notifying its reposter.">
+                  Notify reposters
+                </Trans>
               </Menu.ItemText>
             </Menu.Item>
             {devModeEnabled ? (

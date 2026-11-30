@@ -4,6 +4,7 @@ import {useLingui} from '@lingui/react/macro'
 import {type SessionAccount} from '#/state/session'
 import * as Prompt from '#/components/Prompt'
 import * as Toast from '#/components/Toast'
+import {useViaRepostElsewhereAccounts} from '#/storage/hooks/via-repost-elsewhere'
 import {useEphemeralAccountError} from './useEphemeralAccountError'
 import {useRunWithEphemeralAgent} from './useRunWithEphemeralAgent'
 
@@ -26,10 +27,16 @@ function isActive(action: EphemeralPostAction, viewer: PostViewer | undefined) {
 export function useEphemeralPostToggle({
   uri,
   cid,
+  via,
   autoLikeOnRepost = false,
 }: {
   uri: string
   cid: string
+  /**
+   * The repost the post was seen through. Credited only for accounts opted in
+   * from their account options in settings, as normal likes and reposts do.
+   */
+  via?: {uri: string; cid: string}
   /** Also like a post when reposting it, if that account hasn't yet. */
   autoLikeOnRepost?: boolean
 }) {
@@ -37,6 +44,7 @@ export function useEphemeralPostToggle({
   const runWithEphemeralAgent = useRunWithEphemeralAgent()
   const showEphemeralError = useEphemeralAccountError()
   const promptControl = Prompt.usePromptControl()
+  const [, , viaRepostDids] = useViaRepostElsewhereAccounts()
   const [pending, setPending] = useState<{
     action: EphemeralPostAction
     account: SessionAccount
@@ -73,21 +81,22 @@ export function useEphemeralPostToggle({
     account: SessionAccount,
   ) => {
     try {
+      const viaRepost = via && viaRepostDids.has(account.did) ? via : undefined
       const added = await runWithEphemeralAgent(account, async agent => {
         const res = await agent.getPosts({uris: [uri]})
         const target = res.data.posts[0]
         if (isActive(action, target?.viewer)) return false
         if (action === 'like') {
-          await agent.like(uri, cid)
+          await agent.like(uri, cid, viaRepost)
         } else if (action === 'repost') {
-          await agent.repost(uri, cid)
+          await agent.repost(uri, cid, viaRepost)
           if (
             autoLikeOnRepost &&
             target &&
             target.author.did !== account.did &&
             !target.viewer?.like
           ) {
-            await agent.like(uri, cid)
+            await agent.like(uri, cid, viaRepost)
           }
         } else {
           await agent.app.bsky.bookmark.createBookmark({uri, cid})

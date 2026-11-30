@@ -274,6 +274,7 @@ function ReaderSeamInner({
   const ephemeralPost = useEphemeralPostToggle({
     uri: shadow.uri,
     cid: shadow.cid,
+    via: feedItem.item?.via,
   })
   const onSelectLikeAccount = (account: (typeof accounts)[number]) =>
     ephemeralPost.toggle('like', account)

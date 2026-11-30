@@ -55,6 +55,10 @@ const mockAgent = {
     },
   },
 }
+let mockViaDids = new Set<string>()
+jest.mock('#/storage/hooks/via-repost-elsewhere', () => ({
+  useViaRepostElsewhereAccounts: () => [[], jest.fn(), mockViaDids],
+}))
 jest.mock('../useRunWithEphemeralAgent', () => ({
   useRunWithEphemeralAgent:
     () =>
@@ -74,10 +78,19 @@ const ALT = {
   handle: 'alt.test',
 } as unknown as SessionAccount
 
-function Harness({autoLikeOnRepost}: {autoLikeOnRepost?: boolean}) {
+const VIA = {uri: 'at://did:plc:reposter/app.bsky.feed.repost/1', cid: 'rcid'}
+
+function Harness({
+  autoLikeOnRepost,
+  via,
+}: {
+  autoLikeOnRepost?: boolean
+  via?: {uri: string; cid: string}
+}) {
   const {toggle, prompt} = useEphemeralPostToggle({
     uri: URI,
     cid: 'cid',
+    via,
     autoLikeOnRepost,
   })
   return (
@@ -108,12 +121,26 @@ describe('useEphemeralPostToggle', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockViewer = {}
+    mockViaDids = new Set()
+  })
+
+  it('credits the repost only for accounts opted in', async () => {
+    const utils = render(<Harness via={VIA} />)
+    await press(utils, 'like')
+    expect(mockAgent.like).toHaveBeenLastCalledWith(URI, 'cid', undefined)
+
+    mockViaDids = new Set([ALT.did])
+    utils.rerender(<Harness via={VIA} />)
+    await press(utils, 'like')
+    await press(utils, 'repost')
+    expect(mockAgent.like).toHaveBeenLastCalledWith(URI, 'cid', VIA)
+    expect(mockAgent.repost).toHaveBeenLastCalledWith(URI, 'cid', VIA)
   })
 
   it('likes right away when that account has not liked the post', async () => {
     const utils = render(<Harness />)
     await press(utils, 'like')
-    expect(mockAgent.like).toHaveBeenCalledWith(URI, 'cid')
+    expect(mockAgent.like).toHaveBeenCalledWith(URI, 'cid', undefined)
     expect(mockPromptOpen).not.toHaveBeenCalled()
     expect(mockToast).toHaveBeenCalledWith('Liked as @alt.test')
   })
@@ -162,8 +189,8 @@ describe('useEphemeralPostToggle', () => {
   it('also likes when reposting, if asked to', async () => {
     const utils = render(<Harness autoLikeOnRepost />)
     await press(utils, 'repost')
-    expect(mockAgent.repost).toHaveBeenCalledWith(URI, 'cid')
-    expect(mockAgent.like).toHaveBeenCalledWith(URI, 'cid')
+    expect(mockAgent.repost).toHaveBeenCalledWith(URI, 'cid', undefined)
+    expect(mockAgent.like).toHaveBeenCalledWith(URI, 'cid', undefined)
   })
 
   it('hands failures to the account error handler with a retry', async () => {
