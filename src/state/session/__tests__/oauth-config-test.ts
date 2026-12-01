@@ -41,6 +41,17 @@ it('keeps the default grant stable and adds requested optional access', () => {
   )
 })
 
+it('advertises the Android callback matching the client ID host', () => {
+  const metadata = createOAuthMetadata({
+    baseUrl: 'https://tenna.party',
+    native: true,
+  })
+  expect(metadata.client_id).toBe(
+    'https://tenna.party/oauth-client-metadata-native.json',
+  )
+  expect(metadata.redirect_uris).toContain('party.tenna:/auth/callback')
+})
+
 it('does not treat a transition grant as handle permission', () => {
   expect(hasOAuthPermission(prodScope, 'handle')).toBe(false)
   expect(hasOAuthPermission(`${prodScope} identity:handle`, 'handle')).toBe(

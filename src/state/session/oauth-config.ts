@@ -95,6 +95,8 @@ export function createOAuthMetadata({
 }) {
   const origin = new URL(baseUrl)
   baseUrl = origin.origin
+  const isTennaParty =
+    origin.hostname === 'tenna.party' || origin.hostname.endsWith('.tenna.party')
   for (const audience of [appview, chat]) {
     if (
       !/^did:(plc:[a-z2-7]{24}|web:[A-Za-z0-9._:%-]+)#[A-Za-z0-9._-]+$/.test(
@@ -121,10 +123,7 @@ export function createOAuthMetadata({
         ? ([`${origin.hostname.split('.').reverse().join('.')}:/auth/callback`] as [string, ...string[]])
         : ([
           NATIVE_REDIRECT_URI,
-          ...(origin.hostname === 'tenna.party' ||
-          origin.hostname.endsWith('.tenna.party')
-            ? ['party.tenna:/auth/callback', 'app.tennaparty:/auth/callback']
-            : []),
+          ...(isTennaParty ? ['app.tennaparty:/auth/callback'] : []),
         ] as [string, ...string[]])
       : ([`${baseUrl}/auth/web/callback`] as [string, ...string[]]),
     scope: buildOAuthScope(appview, chat, ['handle', 'email']),

@@ -9,7 +9,7 @@ const baseUrl = process.env.EXPO_PUBLIC_OAUTH_BASE_URL || 'https://tenna.party'
 const hostname = new URL(baseUrl).hostname
 export const NATIVE_REDIRECT_URI =
   hostname === 'tenna.party' || hostname.endsWith('.tenna.party')
-    ? `${IS_IOS ? 'party.tenna' : 'app.tennaparty'}:/auth/callback`
+    ? 'party.tenna:/auth/callback'
     : LEGACY_REDIRECT_URI
 const clients = new Map<string, ExpoOAuthClient>()
 

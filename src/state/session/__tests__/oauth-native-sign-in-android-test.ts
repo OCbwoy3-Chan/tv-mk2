@@ -9,7 +9,7 @@ const mockRemove = jest.fn()
 let mockUrlListener: ((event: {url: string}) => void) | undefined
 
 jest.mock('../oauth-native-client', () => ({
-  NATIVE_REDIRECT_URI: 'app.witchsky:/auth/callback',
+  NATIVE_REDIRECT_URI: 'party.tenna:/auth/callback',
   getNativeOAuthClient: () => ({
     authorize: (...args: unknown[]) => mockAuthorize(...args),
     callback: (...args: unknown[]) => mockCallback(...args),
@@ -50,7 +50,7 @@ describe('Android native OAuth', () => {
     const result = signInNative('alice.test')
     await Promise.resolve()
     mockUrlListener?.({
-      url: 'app.witchsky://auth/callback?code=code-value&state=state-value',
+      url: 'party.tenna://auth/callback?code=code-value&state=state-value',
     })
     rejectBrowser(new TypeError('undefined is not a function'))
 
@@ -58,11 +58,11 @@ describe('Android native OAuth', () => {
     expect(mockAuthorize).toHaveBeenCalledWith('alice.test', {
       display: 'touch',
       scope: getOAuthScope(),
-      redirect_uri: 'app.witchsky:/auth/callback',
+      redirect_uri: 'party.tenna:/auth/callback',
     })
     expect(mockCallback).toHaveBeenCalledWith(
       new URLSearchParams('code=code-value&state=state-value'),
-      {redirect_uri: 'app.witchsky:/auth/callback'},
+      {redirect_uri: 'party.tenna:/auth/callback'},
     )
     expect(mockRemove).toHaveBeenCalledTimes(1)
   })
