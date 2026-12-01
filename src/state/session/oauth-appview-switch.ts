@@ -34,6 +34,7 @@ export async function startAppViewSwitch(
   account: string,
   selection: Selection,
   login: (session: OAuthSession) => Promise<void>,
+  signal?: AbortSignal,
 ) {
   const audiences: PendingSwitch['audiences'] = getOAuthAudiences()
   if (selection.did && !isDid(selection.did)) {
@@ -64,6 +65,7 @@ export async function startAppViewSwitch(
       scope: buildOAuthScope(audiences.appview, audiences.chat),
       display,
       ...(display === 'page' ? {state: pending.state} : {}),
+      ...(signal ? {signal} : {}),
     })
     if (session.did !== account) {
       throw new Error('Unexpected OAuth account or AppView switch')
