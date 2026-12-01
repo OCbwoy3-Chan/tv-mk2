@@ -143,14 +143,10 @@ async function completeCallback(
   }
 }
 
-/**
- * The session lock is still held, usually by this document's own token refresh
- * (e.g. a startup restore that gave up waiting), less often by a stalled
- * document elsewhere. Must not leave the account chooser pending forever.
- */
+/** A stalled browser document must not leave the account chooser pending forever. */
 export class OAuthSessionBusyError extends Error {
   constructor() {
-    super('Timed out waiting for the OAuth session lock')
+    super('Timed out waiting for the OAuth session in another browser document')
     this.name = 'OAuthSessionBusyError'
   }
 }
