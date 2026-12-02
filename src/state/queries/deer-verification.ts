@@ -170,13 +170,20 @@ function createVerificationState(
   }
 }
 
-export function useDeerVerificationState({
+/**
+ * `useDeerVerificationState` plus whether the lookup is still in flight, for
+ * callers that must not act on a state that is only the appview's half.
+ */
+export function useDeerVerificationLookup({
   profile,
   enabled,
 }: {
   profile: AnyProfileView | undefined
   enabled?: boolean
-}) {
+}): {
+  state: AppBskyActorDefs.VerificationState | undefined
+  isPending: boolean
+} {
   const instance = useConstellationInstance()
   const trusted = useDeerVerificationTrusted()
   const trustAppView = useDeerVerificationTrustAppView()
@@ -198,7 +205,7 @@ export function useDeerVerificationState({
     subscribed: Boolean(enabled && profile),
   })
 
-  if (profile === undefined) return
+  if (profile === undefined) return {state: undefined, isPending: false}
   const deerVerifications = createVerificationViews(
     linkedRecords.data ?? [],
     profile,
@@ -211,7 +218,17 @@ export function useDeerVerificationState({
     trustAppView,
   )
 
-  return verificationState
+  return {
+    state: verificationState,
+    isPending: Boolean(enabled) && linkedRecords.isPending,
+  }
+}
+
+export function useDeerVerificationState(args: {
+  profile: AnyProfileView | undefined
+  enabled?: boolean
+}) {
+  return useDeerVerificationLookup(args).state
 }
 
 export function useDeerVerificationProfileOverlay<V extends AnyProfileView>(

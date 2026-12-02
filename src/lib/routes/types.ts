@@ -37,6 +37,10 @@ export type CommonNavigatorParams = DeltasNavigatorParams & {
   AtmosphereActivityList: {uris: string}
   Lists: undefined
   Event: {name: string; rkey: string}
+  /** EUROSKY: the tiles the account has installed (`features/tiles`). */
+  Apps: undefined
+  /** EUROSKY: a tile running by itself; `name` is its author's handle or DID. */
+  TileApp: {name: string; rkey: string}
   Moderation: undefined
   ModerationInbox: {tab?: ModerationInboxTab}
   ModerationInboxSettings: undefined

@@ -1028,6 +1028,7 @@ function postReducer(state: PostDraft, action: PostAction): PostDraft {
 export function createComposerState({
   initText,
   initBluemoji,
+  initExternalUri,
   initMention,
   initImageUris,
   initQuoteUri,
@@ -1038,6 +1039,7 @@ export function createComposerState({
 }: {
   initText: string | undefined
   initBluemoji?: ComposerOpts['bluemoji']
+  initExternalUri?: string
   initMention: string | undefined
   initImageUris: ComposerOpts['imageUris']
   initQuoteUri: string | undefined
@@ -1156,6 +1158,18 @@ export function createComposerState({
     initRichText.detectFacetsWithoutResolution()
     applyMarkdownLinkFacets(initRichText)
     applyFacetSyntax(initRichText)
+  }
+
+  /*
+   * A directly seeded external embed (a tile to post) attaches the link card
+   * without putting the URL in the text input, so the composer opens to a
+   * blank message with just the card on it.
+   */
+  if (!link && initExternalUri) {
+    link = {
+      type: 'link',
+      uri: initExternalUri as UriString,
+    }
   }
 
   return {

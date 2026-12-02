@@ -32,6 +32,8 @@ import {type AnalyticsContextType} from '#/analytics'
 import {getDeviceId} from '#/analytics/identifiers'
 import {type BluemojiRef} from '#/features/bluemoji/util'
 import {type Gif} from '#/features/gifPicker/types'
+import {TILES_AVAILABLE} from '#/features/tiles/availability'
+import {isTileUri} from '#/features/tiles/detect'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {logger} from './logger'
@@ -172,7 +174,8 @@ async function postDraftToServerPost(
   }
   if (post.bluemoji) (draftPost as DraftPostWithTags).bluemoji = post.bluemoji
   if (post.bridgyOriginalText) {
-    ;(draftPost as DraftPostWithTags).bridgyOriginalText = post.bridgyOriginalText
+    ;(draftPost as DraftPostWithTags).bridgyOriginalText =
+      post.bridgyOriginalText
   }
 
   // Add embeds
@@ -692,6 +695,8 @@ export async function draftToComposerPosts(
       if (post.embedExternals && !embed.media) {
         for (const ext of post.embedExternals) {
           const gifData = parseGifFromUrl(ext.uri)
+          // EUROSKY: a tile saved on the web is left out where tiles are off.
+          if (!TILES_AVAILABLE && isTileUri(ext.uri)) continue
           if (!gifData) {
             embed.link = {type: 'link', uri: ext.uri}
             break

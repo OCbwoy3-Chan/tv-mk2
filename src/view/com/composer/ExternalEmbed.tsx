@@ -23,6 +23,7 @@ import {isThemeEmbed} from '#/components/Post/Embed/ThemeEmbed/utils'
 import {Embed as StarterPackEmbed} from '#/components/StarterPack/StarterPackCard'
 import {Text} from '#/components/Typography'
 import {type Gif} from '#/features/gifPicker/types'
+import {TileEmbed} from '#/features/tiles/components/TileEmbed'
 
 export const ExternalEmbedGif = ({
   onRemove,
@@ -107,6 +108,21 @@ export const ExternalEmbedLink = ({
         }
         if (isThemeEmbed(externalView)) {
           return <ThemeEmbed view={externalView} />
+        }
+        // EUROSKY: a pasted tile previews as the card the post will carry.
+        if (data.tile) {
+          return (
+            <TileEmbed
+              preview
+              tile={data.tile}
+              link={{
+                title: data.title || uri,
+                uri,
+                description: data.description,
+                thumb: data.thumb?.source.path as UriString | undefined,
+              }}
+            />
+          )
         }
         const atProvider = getAtCardProvider(uri)
         if (

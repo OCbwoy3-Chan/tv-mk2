@@ -16,7 +16,7 @@ import {type LinkResolvers} from '#/lib/api/resolve'
 import {retry} from '#/lib/async/retry'
 import {withCreator} from '#/lib/at-card'
 import {IMAGE_SIZE_CONFIG_POSTS, MAX_TAGS} from '#/lib/constants'
-import {} from '#/lib/constants'
+import {makeProfileLink} from '#/lib/routes/links'
 import {isNetworkError} from '#/lib/strings/errors'
 import {
   applyFacetSyntax,
@@ -25,8 +25,10 @@ import {
   shortenLinks,
   stripInvalidMentions,
 } from '#/lib/strings/rich-text-manip'
+import {toShareUrl} from '#/lib/strings/url-helpers'
 import {logger} from '#/logger'
 import {compressImage} from '#/state/gallery'
+import * as persisted from '#/state/persisted'
 import {
   fetchResolveGifQuery,
   fetchResolveLinkQuery,
@@ -47,10 +49,13 @@ import {
   isValidAtprotoTidPrefix,
   isValidAtprotoTidSuffix,
 } from '#/deltas/lib/atproto-rkey'
+import {resolveDeltasPreferences} from '#/deltas/preferences'
 import {IS_IOS, IS_WEB} from '#/env'
 import {fetchBluemojiItemQuery} from '#/features/bluemoji/queries'
 import {detectBluemojiFacets} from '#/features/bluemoji/util'
 import {makeEventUrl} from '#/features/events/url'
+import {fetchTilesPaused, TilesPausedError} from '#/features/tiles/policy'
+import {type TileExternal} from '#/features/tiles/record'
 import {app, chat, com} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {createGIFDescription} from '../gif-alt-text'
@@ -65,8 +70,6 @@ import {
 } from './event-publish'
 import {reuseGalleryImageBlob} from './resolve-gallery'
 import {uploadBlob} from './upload-blob'
-import { resolveDeltasPreferences } from '#/deltas/preferences'
-import * as persisted from '#/state/persisted'
 
 export {uploadBlob}
 
@@ -145,6 +148,11 @@ interface PostOpts {
   tidSuffix?: string
   extendedPostTids?: boolean
   atprotoRkeyV2Generation?: PostDraft['atprotoRkeyV2']
+  /**
+   * The posting account's handle, for the link a tile card carries to the
+   * post itself. Falls back to the DID.
+   */
+  handle?: string
 }
 
 export type PostResult = {
@@ -164,8 +172,23 @@ function nextPostTid(prev: TID | undefined, tidSuffix?: string): TID {
   return TID.fromStr(`${tid.slice(0, -suffix.length)}${suffix}`)
 }
 
+/**
+ * EUROSKY: what the embed resolver needs to know about the post being written.
+ */
+type PostContext = {
+  /** The post's own web URL, known up front because the rkey is minted here. */
+  postUrl: string
+  /*
+   * EUROSKY: the posting account's handle, for the link a tile card carries
+   * to the post itself. Falls back to the DID.
+   */
+  handle?: string
+}
+
 export async function post(queryClient: QueryClient, opts: PostOpts) {
-  const deltasOptions = resolveDeltasPreferences(persisted.get('deltasPreferences'))
+  const deltasOptions = resolveDeltasPreferences(
+    persisted.get('deltasPreferences'),
+  )
 
   let thread = opts.thread
   opts.onStateChange?.(t`Processing...`)
@@ -267,32 +290,6 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
   for (let i = 0; i < thread.posts.length; i++) {
     const draft = thread.posts[i]
 
-    // Not awaited to avoid waterfalls.
-    const rtPromise = resolveRT(opts.appviewClient, draft.richtext, name =>
-      fetchBluemojiItemQuery(
-        queryClient,
-        draft.bluemoji?.[name] ?? {did, name},
-      ).catch(() => null),
-    )
-    const embedPromise = draft.embed.poll
-      ? Promise.resolve(undefined)
-      : resolveEmbed(
-          opts.appviewClient,
-          opts.chatClient,
-          opts.pdsClient,
-          queryClient,
-          draft,
-          opts.onStateChange,
-        )
-    let labels: $Typed<com.atproto.label.defs.SelfLabels> | undefined
-    if (draft.labels.length) {
-      labels = {
-        $type: 'com.atproto.label.defs#selfLabels',
-        values: draft.labels.map(val => ({val})),
-      }
-    }
-    const tags = draft.tags.length ? draft.tags.slice(0, MAX_TAGS) : undefined
-
     // The sorting behavior for multiple posts sharing the same createdAt time is
     // undefined, so what we'll do here is increment the time by 1 for every post
     now.setMilliseconds(now.getMilliseconds() + 1)
@@ -316,6 +313,43 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
     }
     const uri = `at://${did}/app.bsky.feed.post/${rkey}` as AtUriString
     uris.push(uri)
+
+    /*
+     * EUROSKY: the rkey is minted before the embed resolves because a tile
+     * card links to the post it sits in.
+     */
+    const postContext: PostContext = {
+      postUrl: toShareUrl(
+        makeProfileLink({did, handle: opts.handle ?? ''}, 'post', rkey),
+      ),
+    }
+
+    // Not awaited to avoid waterfalls.
+    const rtPromise = resolveRT(opts.appviewClient, draft.richtext, name =>
+      fetchBluemojiItemQuery(
+        queryClient,
+        draft.bluemoji?.[name] ?? {did, name},
+      ).catch(() => null),
+    )
+    const embedPromise = draft.embed.poll
+      ? Promise.resolve(undefined)
+      : resolveEmbed(
+          opts.appviewClient,
+          opts.chatClient,
+          opts.pdsClient,
+          queryClient,
+          draft,
+          opts.onStateChange,
+          postContext,
+        )
+    let labels: $Typed<com.atproto.label.defs.SelfLabels> | undefined
+    if (draft.labels.length) {
+      labels = {
+        $type: 'com.atproto.label.defs#selfLabels',
+        values: draft.labels.map(val => ({val})),
+      }
+    }
+    const tags = draft.tags.length ? draft.tags.slice(0, MAX_TAGS) : undefined
 
     const rt = await rtPromise
     const embed = await embedPromise
@@ -341,7 +375,7 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
         bridgyOriginalText: draft.bridgyOriginalText,
         bridgyOriginalUrl: `https://tenna.party/profile/${did}/post/${rkey}`,
         fullText: draft.bridgyOriginalText,
-        fullTags: "",
+        fullTags: '',
         fediverseId: `https://tenna.party/profile/${did}/post/${rkey}`,
       })
     }
@@ -368,6 +402,7 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
           queryClient,
           draft,
           opts.onStateChange,
+          postContext,
         )
         if (embed?.$type === 'app.bsky.embed.external') {
           const card = embed as $Typed<app.bsky.embed.external.Main>
@@ -589,6 +624,7 @@ export async function resolveEmbed(
   queryClient: QueryClient,
   draft: PostDraft,
   onStateChange: ((state: string) => void) | undefined,
+  postContext: PostContext,
 ): Promise<app.bsky.feed.post.Main['embed']> {
   if (draft.embed.event) {
     return resolveEvent(pdsClient, draft, draft.embed.event)
@@ -613,6 +649,7 @@ export async function resolveEmbed(
         queryClient,
         draft.embed,
         onStateChange,
+        postContext,
       ),
       resolveRecord(
         {appviewClient, chatClient},
@@ -642,6 +679,7 @@ export async function resolveEmbed(
     queryClient,
     draft.embed,
     onStateChange,
+    postContext,
   )
   if (resolvedMedia) {
     return resolvedMedia
@@ -735,6 +773,7 @@ async function resolvePoll(
           link: {type: 'link', uri},
         },
         onStateChange,
+        {postUrl: uri},
       )
       if (embed?.$type !== 'app.bsky.embed.external' || !embed.external.thumb) {
         throw new Error(
@@ -754,6 +793,7 @@ async function resolveMedia(
   queryClient: QueryClient,
   embedDraft: EmbedDraft,
   onStateChange: ((state: string) => void) | undefined,
+  postContext: PostContext,
 ): Promise<
   | $Typed<app.bsky.embed.external.Main>
   | $Typed<app.bsky.embed.images.Main>
@@ -924,6 +964,27 @@ async function resolveMedia(
         const {path, mime} = resolvedLink.thumb.source
         const response = await uploadBlob(pdsClient, path, mime)
         blob = response.blob
+      }
+      /*
+       * EUROSKY: a tile card links to this very post and carries a pointer to
+       * the tile, so that the app can run it in place while any other client
+       * shows a card that leads here.
+       */
+      if (resolvedLink.tile) {
+        if (await fetchTilesPaused(queryClient)) {
+          throw new TilesPausedError()
+        }
+        const external: TileExternal = {
+          uri: postContext.postUrl as UriString,
+          title: resolvedLink.title,
+          description: resolvedLink.description,
+          thumb: blob,
+          tile: resolvedLink.tile,
+        }
+        return {
+          $type: 'app.bsky.embed.external',
+          external,
+        }
       }
       return {
         $type: 'app.bsky.embed.external',

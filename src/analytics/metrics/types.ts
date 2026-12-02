@@ -202,6 +202,7 @@ export type Events = {
       | 'profile'
       | 'feeds'
       | 'lists'
+      | 'apps'
       | 'saved'
       | 'settings'
       | 'menu'

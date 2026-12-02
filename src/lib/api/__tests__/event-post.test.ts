@@ -259,6 +259,7 @@ describe('the event card', () => {
         },
       }) as never,
       undefined,
+      {postUrl: ''},
     )
     expect(embed).toMatchObject({
       $type: 'app.bsky.embed.external',

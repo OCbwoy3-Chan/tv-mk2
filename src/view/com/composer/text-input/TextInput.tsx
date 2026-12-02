@@ -48,6 +48,8 @@ import {
 } from '#/features/bluemoji/nativeEditor'
 import {useComposerBluemojiItems} from '#/features/bluemoji/useComposerItems'
 import {getBluemojiImage, getBluemojiModeration} from '#/features/bluemoji/util'
+import {TILES_AVAILABLE} from '#/features/tiles/availability'
+import {findTileUris} from '#/features/tiles/detect'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {FormattingPreview} from './FormattingPreview'
@@ -147,6 +149,7 @@ export function TextInput({
 
   const pastSuggestedUris = useRef(initialLinkUris(richtext))
   const prevDetectedUris = useRef(new Map<string, LinkFacetMatch>())
+  const seenTileUris = useRef(new Set<string>())
   const onChangeText = useCallback(
     async (newText: string, editCursor?: number) => {
       const originalLength = newText.length
@@ -197,6 +200,26 @@ export function TextInput({
       prevText.current = newText
       projectionRef.current = projectNativeEmoji(newRt, verifiedItems)
       setRichText(newRt)
+
+      /*
+       * EUROSKY: a tile at-URI in the text (pasted, in all likelihood)
+       * attaches the tile as the embed; facet detection never sees at-URIs.
+       * A paste that is nothing but the URI stays out of the text, as on web.
+       * A URI that leaves the text may be attached again later.
+       */
+      for (const seen of seenTileUris.current) {
+        if (!newText.includes(seen)) seenTileUris.current.delete(seen)
+      }
+      for (const tileUri of TILES_AVAILABLE ? findTileUris(newText) : []) {
+        if (seenTileUris.current.has(tileUri)) continue
+        seenTileUris.current.add(tileUri)
+        onNewLink?.(tileUri)
+        if (newText.trim() === tileUri) {
+          setRichText(new RichText({text: ''}))
+          prevLength.current = 0
+          return
+        }
+      }
 
       // NOTE: BinaryFiddler
       // onChangeText happens before onSelectionChange, cursorPos is out of bound if the user deletes characters,

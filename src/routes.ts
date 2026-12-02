@@ -1,5 +1,5 @@
 import {Router} from '#/lib/routes/router'
-import { DeltasRoutes } from './deltas/DeltasNavigation'
+import {DeltasRoutes} from './deltas/DeltasNavigation'
 import {type FlatNavigatorParams} from './lib/routes/types'
 
 type AllNavigatableRoutes = Omit<
@@ -21,6 +21,7 @@ export const router = new Router<AllNavigatableRoutes>({
   Settings: '/settings',
   Lists: '/lists',
   Event: '/profile/:name/event/:rkey',
+  Apps: '/apps',
   // moderation
   Moderation: '/moderation',
   ModerationInbox: '/moderation/inbox',
@@ -120,4 +121,10 @@ export const router = new Router<AllNavigatableRoutes>({
   VideoFeed: '/video-feed',
   Bookmarks: '/saved',
   FindContactsFlow: '/find-contacts',
+  /*
+   * EUROSKY: a tile running by itself, by its author's handle (or DID) and
+   * its record key. Last, so that no route above, each of which starts with
+   * a word of its own, is ever read as an author.
+   */
+  TileApp: '/:name/app/:rkey',
 })

@@ -43,6 +43,7 @@ import * as Toast from '#/components/Toast'
 import {useAnalytics} from '#/analytics'
 import {ReactionBar} from '#/features/bluemoji/reactions/ReactionBar'
 import {useFeedItemFeedback} from '#/features/feedFeedback'
+import {TileInstallButton} from '#/features/tiles/components/TileInstallButton'
 import {type app} from '#/lexicons'
 import {useRunWithEphemeralAgent} from '../hooks/useRunWithEphemeralAgent'
 import {BookmarkButton} from './BookmarkButton'
@@ -535,6 +536,14 @@ function PostControlsInner({
               }}
             />
           )}
+          {/* EUROSKY: a post that carries a tile can install it; renders nothing otherwise. */}
+          <TileInstallButton
+            post={post}
+            big={big}
+            hitSlop={{
+              right: secondaryControlSpacingStyles.gap / 2,
+            }}
+          />
           <ShareMenuButton
             testID="postShareBtn"
             post={post}

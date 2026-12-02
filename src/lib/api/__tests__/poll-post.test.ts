@@ -404,6 +404,7 @@ describe('building the embed of a poll', () => {
           poll: {options: ['Yes', 'No'], duration: '1d'},
         }) as never,
         undefined,
+        {postUrl: ''},
       ),
     ).rejects.toThrow('A poll cannot be posted without its record key')
   })

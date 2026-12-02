@@ -49,6 +49,8 @@ import {SubtleHover} from '#/components/SubtleHover'
 import {IS_ANDROID, IS_WEB} from '#/env'
 import {EventEmbed} from '#/features/events/components/EventEmbed'
 import {eventFromRefs, parseEventUrl} from '#/features/events/url'
+import {TileEmbed} from '#/features/tiles/components/TileEmbed'
+import {getTileRef} from '#/features/tiles/record'
 import {TokimekiPollEmbed} from '#/features/tokimeki/components/TokimekiPollEmbed'
 import {
   parseTokimekiPollUrl,
@@ -171,6 +173,37 @@ function MediaEmbed({
       )
     }
     case 'link': {
+      /*
+       * EUROSKY: a tile post is a link card whose record points at the tile
+       * (https://dasl.ing/). Clicking the card runs the tile in place rather
+       * than following the link. The pointer lives in the record, so this
+       * needs the owning post; without one the card renders as a plain link.
+       */
+      const tileRef = getTileRef(rest.post)
+      if (tileRef) {
+        return (
+          <ContentHider
+            modui={rest.moderation?.ui('contentMedia')}
+            activeStyle={[a.mt_sm]}>
+            <TileEmbed
+              link={embed.view.external}
+              tile={tileRef}
+              onOpen={rest.onOpen}
+              // EUROSKY: a post shown on its own (a thread's anchor, not a
+              // feed item) runs its tile at once instead of behind its card.
+              autoplay={
+                !rest.isWithinQuote &&
+                rest.viewContext === PostEmbedViewContext.ThreadHighlighted
+              }
+              fullWidth={
+                !rest.isWithinQuote &&
+                rest.viewContext !== PostEmbedViewContext.ChatMessage
+              }
+              style={[a.mt_sm, rest.style]}
+            />
+          </ContentHider>
+        )
+      }
       if (isThemeEmbed(embed.view.external)) {
         return (
           <ContentHider
