@@ -1,8 +1,61 @@
 import {
+  getFediverseAddress,
   type IsValidHandle,
   profileIdentifier,
+  sanitizeHandle,
   validateServiceHandle,
 } from '#/lib/strings/handles'
+
+describe('getFediverseAddress', () => {
+  it('converts Bridgy Fed handles', () => {
+    expect(getFediverseAddress('sterophonick.wetdry.world.ap.brid.gy')).toBe(
+      'sterophonick@wetdry.world',
+    )
+  })
+
+  it('uses bridgyOriginalUrl to resolve dotted usernames', () => {
+    expect(
+      getFediverseAddress(
+        'a.b.example.com.ap.brid.gy',
+        'https://social.example.com/@a.b',
+      ),
+    ).toBe('a.b@example.com')
+    expect(
+      getFediverseAddress(
+        'unnick.synth.download.ap.brid.gy',
+        'https://booping.synth.download/@unnick',
+      ),
+    ).toBe('unnick@synth.download')
+  })
+
+  it('falls back to the first label when the URL does not match', () => {
+    expect(
+      getFediverseAddress(
+        'a.b.example.com.ap.brid.gy',
+        'https://example.com/users/other',
+      ),
+    ).toBe('a@b.example.com')
+    expect(getFediverseAddress('a.b.example.com.ap.brid.gy', 'nonsense')).toBe(
+      'a@b.example.com',
+    )
+  })
+
+  it('ignores non-bridged and bare bridge handles', () => {
+    expect(getFediverseAddress('alice.bsky.social')).toBeUndefined()
+    expect(getFediverseAddress('ap.brid.gy')).toBeUndefined()
+    expect(getFediverseAddress('user.ap.brid.gy')).toBeUndefined()
+    expect(getFediverseAddress('.a.b.ap.brid.gy')).toBeUndefined()
+  })
+
+  it('is used by sanitizeHandle', () => {
+    expect(
+      sanitizeHandle('sterophonick.wetdry.world.ap.brid.gy', '@', false),
+    ).toBe('@sterophonick@wetdry.world')
+    expect(sanitizeHandle('Alice.bsky.social', '@', false)).toBe(
+      '@alice.bsky.social',
+    )
+  })
+})
 
 describe('profileIdentifier', () => {
   it('returns handle when valid', () => {

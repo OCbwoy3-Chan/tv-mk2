@@ -9,6 +9,7 @@ import {isInvalidHandle, sanitizeHandle} from '#/lib/strings/handles'
 import {type Shadow} from '#/state/cache/types'
 import {useHideDisplayNames} from '#/state/preferences/hide-display-names'
 import {useShowFollowsYouBadge} from '#/state/preferences/show-follows-you-badge'
+import {useDisplayHandle} from '#/state/queries/bridged-handle'
 import {atoms as a, useTheme, web} from '#/alf'
 import {NewskieDialog} from '#/components/dialogs/NewskieDialog'
 import {SquareArrowTopRight_Stroke2_Corner0_Rounded as OutlinkIcon} from '#/components/icons/SquareArrowTopRight'
@@ -59,8 +60,9 @@ export function ProfileHeaderHandle({
   const showFollowsYouBadge = useShowFollowsYouBadge()
   const shouldShowProfileLink = useProfileHandleLink(profile.handle)
   const disableNewskieDialog = disableTaps || disableAuxiliaryTaps
+  const displayHandle = useDisplayHandle(profile)
   const sanitized = sanitizeHandle(
-    profile.handle,
+    displayHandle,
     '',
     // forceLTR handled by CSS above on web
     IS_NATIVE,
@@ -94,7 +96,7 @@ export function ProfileHeaderHandle({
     },
     disabled: disableTaps || disableAuxiliaryTaps,
     onPress: async () => {
-      const handle = `@${profile.handle}`
+      const handle = `@${displayHandle}`
       await ExpoClipboard.setStringAsync(handle)
       setCopied({handle: profile.handle})
       Toast.show(l`Copied ${handle}`, {type: 'success'})

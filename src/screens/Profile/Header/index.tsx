@@ -20,6 +20,7 @@ import {useEnableSquareAvatars} from '#/state/preferences/enable-square-avatars'
 import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useShowStandardLabelerProfile} from '#/state/preferences/show-standard-labeler-profile'
+import {useDisplayHandle} from '#/state/queries/bridged-handle'
 import {useSetLightStatusBar} from '#/state/shell/light-status-bar'
 import {usePagerHeaderContext} from '#/view/com/pager/PagerHeaderContext'
 import {LoadingPlaceholder} from '#/view/com/util/LoadingPlaceholder'
@@ -133,6 +134,7 @@ const MinimalHeader = memo(function MinimalHeader({
   const ctx = usePagerHeaderContext()
   const profile = useProfileShadow(profileUnshadowed)
   const moderationOpts = useModerationOpts()
+  const displayHandle = useDisplayHandle(profile)
   const moderation = useMemo(
     () => (moderationOpts ? moderateProfile(profile, moderationOpts) : null),
     [moderationOpts, profile],
@@ -225,7 +227,7 @@ const MinimalHeader = memo(function MinimalHeader({
             <ProfileCard.NamePlaceholder />
           )}
           <Header.SubtitleText>
-            {sanitizeHandle(profile.handle, '@')}
+            {sanitizeHandle(displayHandle, '@')}
           </Header.SubtitleText>
         </Header.Content>
         {!useLabelerButtons

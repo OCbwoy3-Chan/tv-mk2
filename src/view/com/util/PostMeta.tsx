@@ -14,6 +14,7 @@ import {niceDate} from '#/lib/strings/time'
 import {userStyle} from '#/lib/userstyles'
 import {useProfileShadow} from '#/state/cache/profile-shadow'
 import {useHideDisplayNames} from '#/state/preferences/hide-display-names'
+import {useDisplayHandle} from '#/state/queries/bridged-handle'
 import {unstableCacheProfileView} from '#/state/queries/profile'
 import {atoms as a, platform, useBreakpoints, useTheme, web} from '#/alf'
 import {WebOnlyInlineLinkText} from '#/components/Link'
@@ -58,7 +59,7 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
     !hideDisplayNames && !opts.moderation?.ui('displayName').blur
   const gradient = useNameGradient(author.did)
   const nameStyle = useNameStyle(author.did)
-  const handle = author.handle
+  const handle = useDisplayHandle(author)
   // remove dumb typing when you update the atproto api package!!
   const pronouns = (author as {pronouns?: string})?.pronouns
   const profileLink = makeProfileLink(author)

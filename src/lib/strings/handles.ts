@@ -43,12 +43,74 @@ export function profileIdentifier(info: {did: string; handle: string}): string {
   return info.did
 }
 
+const BRIDGY_AP_SUFFIX = '.ap.brid.gy'
+
+export function isBridgyApHandle(handle: string): boolean {
+  return handle.toLowerCase().endsWith(BRIDGY_AP_SUFFIX)
+}
+
+/**
+ * Converts a Bridgy Fed ActivityPub handle (`user.example.com.ap.brid.gy`)
+ * back to the original fediverse address (`user@example.com`). Returns
+ * undefined for anything that isn't one.
+ *
+ * A dot in the original username is indistinguishable from the user/domain
+ * separator in the handle alone, so without `originalUrl` the first label is
+ * taken as the username. `originalUrl` is the profile record's
+ * `bridgyOriginalUrl` (e.g. `https://example.com/@user`); its last path segment
+ * is the exact username. The domain still comes from the handle, because the
+ * address domain can differ from the host serving the profile page.
+ */
+export function getFediverseAddress(
+  handle: string,
+  originalUrl?: string,
+): string | undefined {
+  const lowercased = handle.toLowerCase()
+  if (!lowercased.endsWith(BRIDGY_AP_SUFFIX)) return undefined
+  const rest = lowercased.slice(0, -BRIDGY_AP_SUFFIX.length)
+  const labels = rest.split('.')
+  // username + at least a two-label domain
+  if (labels.length < 3 || labels.some(label => !label)) return undefined
+
+  const username = usernameFromUrl(originalUrl)
+  if (username) {
+    // Bridgy may rewrite characters that aren't valid in a handle label.
+    for (const candidate of new Set([username, username.replace(/_/g, '-')])) {
+      if (rest.startsWith(`${candidate}.`)) {
+        const domain = rest.slice(candidate.length + 1)
+        if (domain.includes('.')) return `${username}@${domain}`
+      }
+    }
+  }
+  return `${labels[0]}@${labels.slice(1).join('.')}`
+}
+
+function usernameFromUrl(url: string | undefined): string | undefined {
+  if (!url) return undefined
+  let pathname: string
+  try {
+    pathname = new URL(url).pathname
+  } catch {
+    return undefined
+  }
+  const segment = pathname.split('/').filter(Boolean).pop()
+  if (!segment) return undefined
+  try {
+    const name = decodeURIComponent(segment).replace(/^@/, '').toLowerCase()
+    return name || undefined
+  } catch {
+    return undefined
+  }
+}
+
 export function sanitizeHandle(
   handle: string,
   prefix = '',
   forceLeftToRight = true,
 ): string {
-  const lowercasedWithPrefix = `${prefix}${handle.toLocaleLowerCase()}`
+  const lowercasedWithPrefix = `${prefix}${
+    getFediverseAddress(handle) ?? handle.toLocaleLowerCase()
+  }`
   return isInvalidHandle(handle)
     ? i18n._(msg({message: `⚠Invalid Handle`}))
     : forceLeftToRight

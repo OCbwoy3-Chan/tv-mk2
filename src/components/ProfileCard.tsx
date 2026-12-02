@@ -20,6 +20,7 @@ import {useProfileShadow} from '#/state/cache/profile-shadow'
 import {useConfirmFollow} from '#/state/preferences/confirm-follow'
 import {useHideDisplayNames} from '#/state/preferences/hide-display-names'
 import {useShowFollowsYouBadge} from '#/state/preferences/show-follows-you-badge'
+import {useDisplayHandle} from '#/state/queries/bridged-handle'
 import {useProfileFollowMutationQueue} from '#/state/queries/profile'
 import {type SessionAccount, useSession} from '#/state/session'
 import {PreviewableUserAvatar, UserAvatar} from '#/view/com/util/UserAvatar'
@@ -283,7 +284,7 @@ function InlineNameAndHandle({
   const decorated = !hideDisplayNames && !moderation.ui('displayName').blur
   const gradient = useNameGradient(profile.did)
   const nameStyle = useNameStyle(profile.did)
-  const handle = sanitizeHandle(profile.handle, '@')
+  const handle = sanitizeHandle(useDisplayHandle(profile), '@')
   return (
     <View style={[a.flex_row, a.align_end, a.flex_shrink]}>
       <Text
@@ -370,10 +371,11 @@ export function Handle({
 }) {
   const t = useTheme()
   const hideDisplayNames = useHideDisplayNames()
+  const displayHandle = useDisplayHandle(profile)
   if (hideDisplayNames) {
     return null
   }
-  const handle = sanitizeHandle(profile.handle, '@')
+  const handle = sanitizeHandle(displayHandle, '@')
 
   return (
     <Text
