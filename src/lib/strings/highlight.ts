@@ -309,9 +309,11 @@ const markup = (code: string): Token[] => {
   const pattern =
     /(?<comment><!--[\s\S]*?(?:-->|$))|(?<open><\/?)(?<tag>[\w:-]+)|(?<string>"[^"]*"?|'[^']*'?)|(?<property>[\w:-]+(?==))|(?<punctuation>\/?>|=)/g
   let at = 0
-  for (const match of code.matchAll(pattern)) {
+  // Render the original code if the runtime omits named capture groups.
+  for (let match = pattern.exec(code); match; match = pattern.exec(code)) {
+    const groups = match.groups
+    if (!groups) return [{text: code}]
     if (match.index > at) tokens.push({text: code.slice(at, match.index)})
-    const groups = match.groups!
     if (groups.tag) {
       tokens.push(
         {text: groups.open, kind: 'punctuation'},
@@ -345,11 +347,13 @@ export const highlight = (code: string, language: string): Token[] => {
     ? LANGUAGES[name]
     : GENERIC
   const {pattern, words} = compile(spec)
+  pattern.lastIndex = 0
   const tokens: Token[] = []
   let at = 0
-  for (const match of code.matchAll(pattern)) {
+  for (let match = pattern.exec(code); match; match = pattern.exec(code)) {
+    const groups = match.groups
+    if (!groups) return [{text: code}]
     if (match.index > at) tokens.push({text: code.slice(at, match.index)})
-    const groups = match.groups!
     const end = match.index + match[0].length
     const mark = Object.keys(groups).find(
       key => key.startsWith('mark_') && groups[key],
