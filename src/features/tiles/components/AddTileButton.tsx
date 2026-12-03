@@ -47,14 +47,14 @@ export function AddTileButton({
         onPress={onPress}
         label={_(
           msg({
-            message: 'Add a tile',
+            message: 'Add Dazzle',
             comment:
               'Accessibility label for the button in the post composer that opens the dialog to attach a tile (an interactive web page) to the post.',
           }),
         )}
         accessibilityHint={_(
           msg({
-            message: 'Opens a dialog to paste the address of a tile',
+            message: 'Opens a dialog to paste the address of a Dazzle',
             comment:
               'Accessibility hint announced after the add-tile button label, describing what activating it will do.',
           }),
@@ -128,14 +128,14 @@ function DialogInner({
       style={web({maxWidth: 500})}>
       <View style={[a.relative, a.gap_md, a.w_full]}>
         <Text nativeID="add-tile-title" style={[a.text_2xl, a.font_bold]}>
-          <Trans>Add a tile</Trans>
+          <Trans>Add Dazzle</Trans>
         </Text>
 
         <Text
           nativeID="add-tile-description"
           style={[a.text_md, a.leading_snug, t.atoms.text_contrast_high]}>
           <Trans>
-            A tile is a small interactive page, a game, a chart, a toy, that
+            A Dazzle is a small interactive page, a game, a chart, a toy, that
             plays right inside a post. If someone shared one with you, paste its
             address below.
           </Trans>
@@ -145,15 +145,15 @@ function DialogInner({
             Not sure what this is? Then there is nothing you need to do here.
           </Trans>{' '}
           <InlineLinkText
-            label={_(msg`Learn what tiles are`)}
+            label={_(msg`Learn what Dazzles are`)}
             to={ABOUT_TILES_URL}>
-            <Trans>Learn what tiles are.</Trans>
+            <Trans>Learn what Dazzles are.</Trans>
           </InlineLinkText>
         </Text>
 
         <View>
           <TextField.LabelText nativeID="add-tile-input-label">
-            <Trans>Tile address</Trans>
+            <Trans>Dazzle address</Trans>
           </TextField.LabelText>
           <TextField.Root isInvalid={invalid}>
             <TextField.Icon icon={TileIcon} />
@@ -162,7 +162,7 @@ function DialogInner({
               value={input}
               onChangeText={onChange}
               onSubmitEditing={onSubmit}
-              label={_(msg`Tile address`)}
+              label={_(msg`Dazzle address`)}
               placeholder="at://name.example/ing.dasl.masl/…"
               accessibilityLabelledBy="add-tile-input-label"
               autoCapitalize="none"
@@ -181,7 +181,7 @@ function DialogInner({
                 {color: t.palette.negative_500},
               ]}>
               <Trans>
-                That is not a tile address. One starts with at:// and names an
+                That is not a Dazzle address. One starts with at:// and names an
                 ing.dasl.masl record.
               </Trans>
             </Text>
@@ -207,9 +207,9 @@ function DialogInner({
             size={platform({native: 'large', web: 'small'})}
             disabled={busy || !input.trim()}
             onPress={onSubmit}
-            label={_(msg`Add tile`)}>
+            label={_(msg`Add Dazzle`)}>
             <ButtonText>
-              <Trans>Add tile</Trans>
+              <Trans>Add Dazzle</Trans>
             </ButtonText>
           </Button>
         </View>

@@ -160,8 +160,8 @@ export function TileCard({
                 t.atoms.text_contrast_medium,
               ]}>
               {paused.message
-                ? l`Tiles are paused for now: ${paused.message}`
-                : l`Tiles are paused for now.`}
+                ? l`Dazzles are paused for now: ${paused.message}`
+                : l`Dazzles are paused for now.`}
             </Text>
           )}
           {untrusted && (
@@ -172,7 +172,7 @@ export function TileCard({
                 a.pb_sm,
                 t.atoms.text_contrast_medium,
               ]}>
-              {l`The author of this tile isn't verified.`}
+              {l`The author of this Dazzle isn't verified.`}
             </Text>
           )}
         </View>

@@ -490,7 +490,6 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
           <>
             <SearchMenuItem isActive={isAtSearch} onPress={onPressSearch} />
             <HomeMenuItem isActive={isAtHome} onPress={onPressHome} />
-            {TILES_AVAILABLE && <AppsMenuItem onPress={onPressApps} />}
             <ChatMenuItem isActive={isAtMessages} onPress={onPressMessages} />
             <NotificationsMenuItem
               isActive={isAtNotifications}
@@ -502,6 +501,7 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
                 onPress={onPressAtmosphere}
               />
             )}
+            {TILES_AVAILABLE && <AppsMenuItem onPress={onPressApps} />}
             <FeedsMenuItem isActive={isAtFeeds} onPress={onPressMyFeeds} />
             <ListsMenuItem onPress={onPressLists} />
             <BookmarksMenuItem
@@ -798,8 +798,8 @@ let AppsMenuItem = ({onPress}: {onPress: () => void}): React.ReactNode => {
     <MenuItem
       icon={<AppsIcon style={[t.atoms.text]} width={iconWidth} />}
       label={l({
-        message: 'Apps',
-        context: 'link to the screen of installed tiles',
+        message: 'Dazzles',
+        context: 'link to the screen of installed Dazzles',
       })}
       onPress={onPress}
     />

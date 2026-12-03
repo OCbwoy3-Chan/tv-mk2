@@ -6,6 +6,7 @@ export const deltasPreferencesZodSchema = z
     showHiddenList: z.boolean().optional(),
     showMdniBadge2: z.boolean().optional(),
     showTealNowPlaying: z.boolean().optional(),
+    showAddDazzleButton: z.boolean().optional(),
     evenMoreCustomizablePostTids: z.boolean().optional(),
     atprotoRkeyV2GenerationDefault: z
       .enum(['tid', 'prefix', 'suffix'])

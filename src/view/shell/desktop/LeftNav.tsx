@@ -885,23 +885,6 @@ export function DesktopLeftNav({
               active: HomeFilledIcon,
             }}
           />
-          {/* EUROSKY: the tiles the account has installed. */}
-          {TILES_AVAILABLE && (
-            <NavItem
-              label={l({
-                message: 'Apps',
-                context: 'link to the screen of installed tiles',
-              })}
-              href="/apps"
-              navItem="apps"
-              relatedRoutes={APPS_ROUTES}
-              minimal={leftNavMinimal}
-              icons={{
-                inactive: AppsIcon,
-                active: AppsFilledIcon,
-              }}
-            />
-          )}
           <NavItem
             label={l`Explore`}
             href="/search"
@@ -977,6 +960,23 @@ export function DesktopLeftNav({
               icons={{
                 inactive: EarthIcon,
                 active: EarthIcon,
+              }}
+            />
+          )}
+          {/* EUROSKY: the tiles the account has installed. */}
+          {TILES_AVAILABLE && (
+            <NavItem
+              label={l({
+                message: 'Dazzles',
+                context: 'link to the screen of installed Dazzles',
+              })}
+              href="/apps"
+              navItem="apps"
+              relatedRoutes={APPS_ROUTES}
+              minimal={leftNavMinimal}
+              icons={{
+                inactive: AppsIcon,
+                active: AppsFilledIcon,
               }}
             />
           )}

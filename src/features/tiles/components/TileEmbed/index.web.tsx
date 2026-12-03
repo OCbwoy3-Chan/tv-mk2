@@ -140,7 +140,7 @@ export function TileEmbed({
   const rootRef = useRef<React.ComponentRef<typeof View>>(null)
   // The loaded tile, while it runs: `TileFrame` puts it in the page.
   const [loaded, setLoaded] = useState<Tile | null>(null)
-  const title = link.title || l`Tile`
+  const title = link.title || l`Dazzle`
   const {height: viewportHeight} = useWindowDimensions()
   const limits = tileLimits(width, viewportHeight)
   const height = tileHeight(sizing, width, asked, limits)
@@ -155,7 +155,7 @@ export function TileEmbed({
     setStatus('loading')
     try {
       if (await fetchTilesPaused(queryClient)) {
-        Toast.show(l`Tiles are paused right now.`, {type: 'warning'})
+        Toast.show(l`Dazzles are paused right now.`, {type: 'warning'})
         setStatus('card')
         return
       }
@@ -171,7 +171,7 @@ export function TileEmbed({
         safeMessage: e,
         uri: tile.uri,
       })
-      Toast.show(l`Could not load this tile.`, {type: 'error'})
+      Toast.show(l`Could not load this Dazzle.`, {type: 'error'})
       setStatus('card')
     } finally {
       busyRef.current = false
@@ -252,7 +252,7 @@ export function TileEmbed({
           }
           action={
             <Button
-              label={l`Stop this tile`}
+              label={l`Stop this Dazzle`}
               size="tiny"
               color="secondary"
               onPress={deactivate}>

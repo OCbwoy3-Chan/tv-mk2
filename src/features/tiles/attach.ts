@@ -23,7 +23,7 @@ export function useAttachTile(
     async (uri: string) => {
       if (!TILES_AVAILABLE) return false
       if (await fetchTilesPaused(queryClient)) {
-        Toast.show(l`Tiles are paused right now, so one can't be added.`, {
+        Toast.show(l`Dazzles are paused right now, so one can't be added.`, {
           type: 'error',
         })
         return false

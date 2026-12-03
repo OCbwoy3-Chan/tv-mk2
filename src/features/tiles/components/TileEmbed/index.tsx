@@ -13,7 +13,6 @@ import {useQueryClient} from '@tanstack/react-query'
 import {logger} from '#/logger'
 import {atoms as a} from '#/alf'
 import {Button, ButtonText} from '#/components/Button'
-import {useGlobalDialogsControlContext} from '#/components/dialogs/Context'
 import * as Toast from '#/components/Toast'
 import {type app} from '#/lexicons'
 import {useTileAuthor} from '../../author'
@@ -21,6 +20,7 @@ import {fetchTilesPaused, useTilesPolicy} from '../../policy'
 import {type TileRef} from '../../record'
 import {tileHeight, tileLimits, type TileSizing} from '../../sizing'
 import {useTileWarning} from '../../warning'
+import {useOpenTileLink} from '../../useOpenTileLink'
 import {TileCard} from '../TileCard'
 import {TilePlayer} from '../TilePlayer'
 
@@ -65,7 +65,7 @@ export function TileEmbed({
   autoplay?: boolean
 }) {
   const {t: l} = useLingui()
-  const {linkWarningDialogControl} = useGlobalDialogsControlContext()
+  const openTileLink = useOpenTileLink()
   const queryClient = useQueryClient()
   const author = useTileAuthor(tile)
   const policy = useTilesPolicy()
@@ -77,7 +77,7 @@ export function TileEmbed({
   const [sizing, setSizing] = useState<TileSizing | undefined>()
   // The height the running tile last asked for, over the size protocol.
   const [asked, setAsked] = useState<number | undefined>()
-  const title = link.title || l`Tile`
+  const title = link.title || l`Dazzle`
   const {height: windowHeight} = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const limits = tileLimits(width, windowHeight - insets.top - insets.bottom)
@@ -92,7 +92,7 @@ export function TileEmbed({
     setChecking(true)
     try {
       if (await fetchTilesPaused(queryClient)) {
-        Toast.show(l`Tiles are paused right now.`, {type: 'warning'})
+        Toast.show(l`Dazzles are paused right now.`, {type: 'warning'})
         return
       }
       onOpen?.()
@@ -150,7 +150,7 @@ export function TileEmbed({
       safeMessage: message,
       uri: tile.uri,
     })
-    Toast.show(l`Could not load this tile.`, {type: 'error'})
+    Toast.show(l`Could not load this Dazzle.`, {type: 'error'})
     deactivate()
   }
 
@@ -170,24 +170,13 @@ export function TileEmbed({
               onSize={want => {
                 if (want.height) setAsked(want.height)
               }}
-              onLink={(href, activated) => {
-                /*
-                 * A link out of the tile is ours to open, or not. The tile
-                 * chose the address, so the user sees it first, in the
-                 * dialog mu shows for any link it does not vouch for, and
-                 * opens it from there. A request nobody tapped for is
-                 * dropped.
-                 */
-                if (activated) {
-                  linkWarningDialogControl.open({displayText: '', href})
-                }
-              }}
+              onLink={openTileLink}
               onError={onError}
             />
           }
           action={
             <Button
-              label={l`Stop this tile`}
+              label={l`Stop this Dazzle`}
               size="tiny"
               color="secondary"
               onPress={deactivate}>

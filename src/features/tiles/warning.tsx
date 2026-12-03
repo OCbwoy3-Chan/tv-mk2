@@ -14,8 +14,8 @@ import {device, useStorage} from '#/storage'
 export function useTileWarningCopy() {
   const {t: l} = useLingui()
   return {
-    title: l`Play this tile?`,
-    description: l`A tile is a small app made by the person who posted it. It runs in a sandbox and can't see your account or this app, but depending on your browser it may be able to see your IP address, and it can show anything inside the post. Only play tiles you are comfortable with.`,
+    title: l`Play this Dazzle?`,
+    description: l`A Dazzle is a small app made by the person who posted it. It runs in a sandbox and can't see your account or this app, but depending on your browser it may be able to see your IP address, and it can show anything inside the post. Only play Dazzles you are comfortable with.`,
     confirm: l`Play`,
   }
 }

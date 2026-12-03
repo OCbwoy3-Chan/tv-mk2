@@ -49,8 +49,8 @@ export function AppsScreen(
         <Layout.Header.BackButton />
         <Layout.Header.Content>
           <Layout.Header.TitleText>
-            <Trans context="screen title: the tiles the user has installed">
-              Apps
+            <Trans context="screen title: the Dazzles the user has installed">
+              Dazzles
             </Trans>
           </Layout.Header.TitleText>
         </Layout.Header.Content>
@@ -83,7 +83,7 @@ function InstalledTiles() {
     return (
       <View style={[a.p_2xl, a.align_center, a.gap_md]}>
         <Text style={[a.text_md, a.text_center]}>
-          <Trans>Your apps could not be loaded.</Trans>
+          <Trans>Your Dazzles could not be loaded.</Trans>
         </Text>
         <Button
           label={l`Try again`}
@@ -105,7 +105,7 @@ function InstalledTiles() {
       <View style={[a.px_2xl, a.py_5xl, a.align_center, a.gap_md]}>
         <AppsIcon size="3xl" style={t.atoms.text_contrast_low} />
         <Text style={[a.text_lg, a.font_semi_bold, a.text_center]}>
-          <Trans>No apps yet</Trans>
+          <Trans>No Dazzles yet</Trans>
         </Text>
         <Text
           style={[
@@ -116,7 +116,7 @@ function InstalledTiles() {
             {maxWidth: 360},
           ]}>
           <Trans>
-            A tile is a small app that plays inside a post. When you come across
+            A Dazzle is a small app that plays inside a post. When you come across
             one you want to keep, press the install button under the post and it
             will be here.
           </Trans>
@@ -157,7 +157,7 @@ function InstalledTile({
   // An install always names a tile by DID: `parseTileInstall` sees to it.
   const parsed = parseTileUri(install.tile.uri)!
   const manifest = record?.manifest
-  const name = manifest?.short_name || manifest?.name || l`Tile`
+  const name = manifest?.short_name || manifest?.name || l`Dazzle`
 
   return (
     <View style={[a.align_center, a.py_md, {width}]}>

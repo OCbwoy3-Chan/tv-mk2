@@ -9,6 +9,7 @@ type DeltasPreferences = {
   showHiddenList: boolean
   showMdniBadge2: boolean
   showTealNowPlaying: boolean
+  showAddDazzleButton: boolean
   evenMoreCustomizablePostTids: boolean
   atprotoRkeyV2GenerationDefault: 'tid' | 'prefix' | 'suffix'
   atprotoRkeyV2PrefixDefault: string
@@ -30,6 +31,7 @@ const defaults: DeltasPreferences = {
   showHiddenList: true,
   showMdniBadge2: false,
   showTealNowPlaying: true,
+  showAddDazzleButton: false,
   evenMoreCustomizablePostTids: false,
   atprotoRkeyV2GenerationDefault: 'tid',
   atprotoRkeyV2PrefixDefault: '',

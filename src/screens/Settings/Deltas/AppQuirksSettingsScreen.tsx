@@ -6,7 +6,9 @@ import { type DeltasSetting } from '#/screens/Settings/Deltas/components/types'
 import { RunesScreenLayout } from '#/screens/Settings/RunesSettings/components/RunesScreenLayout'
 import { BellRinging_Stroke2_Corner0_Rounded as BellIcon } from '#/components/icons/Bell'
 import { Hashtag_Stroke2_Corner0_Rounded as HashtagIcon } from '#/components/icons/Hashtag'
+import { Window_Stroke2_Corner2_Rounded as WindowIcon } from '#/components/icons/Window'
 import { InlineLinkText } from '#/components/Link'
+import { TILES_AVAILABLE } from '#/features/tiles/availability'
 
 export function DeltasAppQuirksSettingsScreen() {
   const { t: l } = useLingui()
@@ -36,6 +38,16 @@ export function DeltasAppQuirksSettingsScreen() {
       icon: BellIcon,
     },
   ]
+
+  if (TILES_AVAILABLE) {
+    settings.push({
+      type: 'toggle',
+      label: l`Show "Add Dazzle" button`,
+      value: 'showAddDazzleButton',
+      info: l`Attach mini-apps to your posts, they are viewable on tenna.party and Mu.`,
+      icon: WindowIcon,
+    })
+  }
 
   return (
     <RunesScreenLayout titleText={l`App`}>

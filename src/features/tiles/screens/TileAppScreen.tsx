@@ -48,7 +48,7 @@ export function TileAppScreen({
   const {name, rkey} = route.params
   const uri = tileUriFromAppRoute(name, rkey)
   const {data: record, isLoading, isError} = useTileRecordQuery(uri)
-  const title = record?.manifest.name || record?.manifest.short_name || l`Tile`
+  const title = record?.manifest.name || record?.manifest.short_name || l`Dazzle`
   useSetTitle(record ? title : undefined)
 
   return (
@@ -69,7 +69,7 @@ export function TileAppScreen({
           <Notice>
             <NoticeText>
               <Trans>
-                This tile can't be found. Its author may have removed it.
+                This Dazzle can't be found. Its author may have removed it.
               </Trans>
             </NoticeText>
           </Notice>
@@ -113,9 +113,9 @@ function TileApp({record, title}: {record: TileRecord; title: string}) {
         <Notice>
           <NoticeText>
             {policy.message ? (
-              <Trans>Tiles are paused for now: {policy.message}</Trans>
+              <Trans>Dazzles are paused for now: {policy.message}</Trans>
             ) : (
-              <Trans>Tiles are paused for now.</Trans>
+              <Trans>Dazzles are paused for now.</Trans>
             )}
           </NoticeText>
         </Notice>
@@ -149,7 +149,7 @@ function TileApp({record, title}: {record: TileRecord; title: string}) {
             </Button>
           }>
           <NoticeText>
-            <Trans>Could not load this tile.</Trans>
+            <Trans>Could not load this Dazzle.</Trans>
           </NoticeText>
         </Notice>
       ) : (
