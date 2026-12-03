@@ -200,7 +200,7 @@ export function PdsDialog({
                   <DetailItem
                     label={l`Contact`}
                     valueText={
-                      <>
+                      <View>
                         {contactEmail && <InlineLinkText
                           to={`mailto:${contactEmail}`}
                           label={contactEmail}
@@ -213,7 +213,7 @@ export function PdsDialog({
                           style={[a.text_md, a.font_semi_bold]}>
                           {contactSms}
                         </InlineLinkText>}
-                      </>
+                      </View>
                     }
                   />
                 ) : null}
