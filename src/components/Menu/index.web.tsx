@@ -1,4 +1,12 @@
-import {forwardRef, useCallback, useId, useMemo, useRef, useState} from 'react'
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import {Pressable, type StyleProp, type TextStyle, View} from 'react-native'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
@@ -265,14 +273,26 @@ export function Item({
     onOut: onMouseLeave,
   } = useInteractionState()
   const {state: focused, onIn: onFocus, onOut: onBlur} = useInteractionState()
+  const itemRef = useRef<HTMLElement | null>(null)
+  const [textValue, setTextValue] = useState<string>()
+
+  /*
+   * Radix matches typeahead against the item's text. Handles start with "@",
+   * so drop it to let "e" jump to "@example.com".
+   */
+  useEffect(() => {
+    const text = itemRef.current?.textContent?.trim() ?? ''
+    setTextValue(text.replace(/^@/, ''))
+  }, [children])
 
   return (
-    <DropdownMenu.Item asChild>
+    <DropdownMenu.Item asChild textValue={textValue}>
       <Pressable
         {...rest}
         ref={node => {
           const element = node as unknown as HTMLElement | null
           element?.classList.add('wsky-menu__item')
+          itemRef.current = element
         }}
         className="radix-dropdown-item"
         accessibilityHint=""

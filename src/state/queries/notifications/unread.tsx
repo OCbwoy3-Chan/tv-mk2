@@ -16,6 +16,7 @@ import {type ISODatetimeString} from '@atproto/syntax'
 
 import BroadcastChannel from '#/lib/broadcast'
 import {resetBadgeCount} from '#/lib/notifications/notifications'
+import {logger} from '#/logger'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useAppviewClient, useSession} from '#/state/session'
 import {app} from '#/lexicons'
@@ -72,9 +73,14 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
     if (!hasSession || !checkUnreadRef.current) {
       return
     }
-    void checkUnreadRef.current() // fire on init
+    const runCheck = (opts?: {isPoll: boolean}) => {
+      void checkUnreadRef.current?.(opts).catch(error => {
+        logger.warn('notifications: unread check failed', {safeMessage: error})
+      })
+    }
+    runCheck()
     const interval = setInterval(
-      () => checkUnreadRef.current?.({isPoll: true}),
+      () => runCheck({isPoll: true}),
       UPDATE_INTERVAL,
     )
     return () => clearInterval(interval)

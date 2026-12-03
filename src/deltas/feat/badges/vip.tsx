@@ -1,11 +1,11 @@
 import { Image, type ImageSourcePropType, type Insets, View } from 'react-native'
 import { Trans, useLingui } from '@lingui/react/macro'
 
-import { useNavigationDeduped } from '#/lib/hooks/useNavigationDeduped'
 import { atoms as a, web } from '#/alf'
 import { Button, ButtonText } from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import { Text } from '#/components/Typography'
+import {navigateToPath} from '#/Navigation'
 import { type AnyProfileView } from '#/types/bsky/profile'
 
 const THE_BADGES: Record<string, { name: string; img: ImageSourcePropType }> = {
@@ -64,7 +64,6 @@ export function ProfileBadge({
 }) {
   const { t: l } = useLingui()
   const control = Dialog.useDialogControl()
-  const navigation = useNavigationDeduped()
 
   function icon(size: number) {
     return (
@@ -127,7 +126,7 @@ export function ProfileBadge({
                 label={l`Open settings`}
                 onPress={() =>
                   control.close(() => {
-                    navigation.navigate('DeltasBadgeSettingsScreen')
+                    void navigateToPath('/settings/deltas/badge')
                   })
                 }
                 color="secondary"

@@ -1,0 +1,26 @@
+import {z} from 'zod'
+
+export const deltasPreferencesZodSchema = z
+  .object({
+    showBlockedMessages: z.boolean().optional(),
+    showHiddenList: z.boolean().optional(),
+    showMdniBadge2: z.boolean().optional(),
+    showTealNowPlaying: z.boolean().optional(),
+    evenMoreCustomizablePostTids: z.boolean().optional(),
+    atprotoRkeyV2GenerationDefault: z
+      .enum(['tid', 'prefix', 'suffix'])
+      .optional(),
+    atprotoRkeyV2PrefixDefault: z.string().optional(),
+    atprotoRkeyV2SuffixDefault: z.string().optional(),
+
+    euroskyNotifWorkaround: z.boolean().optional(),
+
+    spoofFediversePost: z.boolean().optional(),
+
+    spoofViaEnabled: z.boolean().optional(),
+    spoofViaText: z.string().optional(),
+
+    gta6Font: z.boolean().optional(),
+    gta6FontBlobCid: z.string().optional(),
+  })
+  .optional()

@@ -94,6 +94,11 @@ export type Device = {
    */
   customAppViewUrl: string | undefined
   hiddenAccountsElsewhere?: string[]
+  /**
+   * Accounts whose likes and reposts from other accounts' switchers credit
+   * the repost a post was seen through, like normal interactions do.
+   */
+  viaRepostElsewhereAccounts?: string[]
   settingsAccountSwitcherSortBy?:
     'alphabetical' | 'dateModified' | 'dateAdded' | 'custom'
   settingsAccountSwitcherReverse?: boolean

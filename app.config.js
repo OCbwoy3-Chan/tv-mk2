@@ -796,7 +796,14 @@ module.exports = function (_config) {
       },
       experiments: {
         baseUrl: '/static',
-        buildCacheProvider: 'eas',
+        /*
+         * The EAS build cache is keyed by the native fingerprint, which
+         * ignores JS. Release builds embed the JS bundle, so the local
+         * production build script turns it off to get the current code.
+         */
+        buildCacheProvider: process.env.WITCHSKY_NO_BUILD_CACHE
+          ? undefined
+          : 'eas',
       },
     },
   }

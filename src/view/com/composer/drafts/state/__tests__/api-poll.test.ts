@@ -38,6 +38,7 @@ jest.mock('#/state/queries/threadgate/util', () => ({
 jest.mock('#/state/gallery', () => ({}))
 jest.mock('#/view/com/composer/state/composer', () => ({
   LEGACY_IMAGES_EMBED_MAX: 4,
+  getShortenedLength: (rt: RichText) => rt.graphemeLength,
 }))
 
 const POLL_KEY = 'communityBlackskyPoll'
@@ -74,7 +75,9 @@ function state(posts: PostDraft[]): ComposerState {
   }
 }
 
-function draftPost(extra: Record<string, unknown>): app.bsky.draft.defs.DraftPost {
+function draftPost(
+  extra: Record<string, unknown>,
+): app.bsky.draft.defs.DraftPost {
   return {
     $type: 'app.bsky.draft.defs#draftPost',
     text: 'hello',
@@ -82,7 +85,9 @@ function draftPost(extra: Record<string, unknown>): app.bsky.draft.defs.DraftPos
   }
 }
 
-function draftOf(posts: app.bsky.draft.defs.DraftPost[]): app.bsky.draft.defs.Draft {
+function draftOf(
+  posts: app.bsky.draft.defs.DraftPost[],
+): app.bsky.draft.defs.Draft {
   return {$type: 'app.bsky.draft.defs#draft', posts}
 }
 
@@ -92,7 +97,10 @@ describe('draft polls', () => {
       CLIENTS,
       state([post({poll: {options: ['one', ''], duration: '3d'}}, 'question')]),
     )
-    expect(savedPoll(draft)).toStrictEqual({options: ['one', ''], duration: '3d'})
+    expect(savedPoll(draft)).toStrictEqual({
+      options: ['one', ''],
+      duration: '3d',
+    })
   })
 
   it('leaves the record key out, since it belongs to a publish attempt', async () => {
@@ -122,7 +130,9 @@ describe('draft polls', () => {
   it('restores a poll, including unfinished choices', async () => {
     const {posts} = await draftToComposerPosts(
       draftOf([
-        draftPost({[POLL_KEY]: {options: ['', 'a'.repeat(150)], duration: '1h'}}),
+        draftPost({
+          [POLL_KEY]: {options: ['', 'a'.repeat(150)], duration: '1h'},
+        }),
       ]),
       new Map(),
     )
@@ -137,7 +147,13 @@ describe('draft polls', () => {
       CLIENTS,
       state([
         post(
-          {poll: {options: ['first', 'second'], duration: '1d', rkey: '3mpoll'}},
+          {
+            poll: {
+              options: ['first', 'second'],
+              duration: '1d',
+              rkey: '3mpoll',
+            },
+          },
           'question',
         ),
       ]),
@@ -271,5 +287,20 @@ describe('draft polls', () => {
       duration: '6h',
     })
     expect(summary.posts[1].poll).toBeUndefined()
+  })
+})
+
+describe('draft text', () => {
+  it('restores masked links as links', async () => {
+    const {posts} = await draftToComposerPosts(
+      draftOf([draftPost({text: '[balls](https://googleballs.com/)'})]),
+      new Map(),
+    )
+    // The label itself is linked, not just the bare URL inside the brackets
+    expect(
+      posts[0].richtext.facets?.some(
+        facet => facet.index.byteStart <= 1 && facet.index.byteEnd >= 6,
+      ),
+    ).toBe(true)
   })
 })

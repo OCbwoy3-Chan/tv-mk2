@@ -1,6 +1,7 @@
 import {useLingui} from '@lingui/react/macro'
 
 import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
+import {useTheme} from '#/alf'
 import {Button} from '#/components/Button'
 import {CalendarDays_Stroke2_Corner0_Rounded as CalendarIcon} from '#/components/icons/CalendarDays'
 import {DotGrid3x1_Stroke2_Corner0_Rounded as DotsIcon} from '#/components/icons/DotGrid'
@@ -24,7 +25,9 @@ export function ComposerExtrasMenu({
   onAddEvent: () => void
 }) {
   const {t: l} = useLingui()
+  const t = useTheme()
   const ax = useAnalytics()
+  const disabled = !canAddPoll && !canAddEvent
   const squareButtons = useEnableSquareButtons()
 
   return (
@@ -39,8 +42,8 @@ export function ComposerExtrasMenu({
             variant="ghost"
             shape={squareButtons ? 'square' : 'round'}
             color="primary"
-            disabled={!canAddPoll && !canAddEvent}>
-            <DotsIcon size="lg" />
+            disabled={disabled}>
+            <DotsIcon size="lg" style={disabled && t.atoms.text_contrast_low} />
           </Button>
         )}
       </Menu.Trigger>

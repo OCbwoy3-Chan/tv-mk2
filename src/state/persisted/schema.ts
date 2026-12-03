@@ -12,7 +12,7 @@ import {
 import {deviceLanguageCodes, deviceLocales} from '#/locale/deviceLocales'
 import {findSupportedAppLanguage} from '#/locale/languages'
 import {logger} from '#/logger'
-import { deltasPreferencesZodSchema } from '#/deltas/preferences'
+import {deltasPreferencesZodSchema} from '#/deltas/preferencesSchema'
 
 const externalEmbedOptions = ['show', 'hide'] as const
 

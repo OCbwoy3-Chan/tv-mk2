@@ -1,10 +1,28 @@
 import {type RichText} from '@bsky/sdk/richtext'
 
-import {type app} from '#/lexicons'
+import {app} from '#/lexicons'
+import * as bsky from '#/types/bsky'
 
 export type LinkFacetMatch = {
   rt: RichText
   facet: app.bsky.richtext.facet.Main
+}
+
+/**
+ * Links already in the text a composer opens with. They were either given a
+ * card or had it dismissed before (e.g. in a restored draft), so they aren't
+ * suggested again when the text is edited.
+ */
+export function initialLinkUris(rt: RichText) {
+  const uris = new Set<string>()
+  for (const facet of rt.facets ?? []) {
+    for (const feature of facet.features) {
+      if (bsky.isType(app.bsky.richtext.facet.link, feature)) {
+        uris.add(feature.uri)
+      }
+    }
+  }
+  return uris
 }
 
 export function suggestLinkCardUri(

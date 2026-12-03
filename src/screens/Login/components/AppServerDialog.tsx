@@ -124,6 +124,8 @@ export function AppServerHeaderControl() {
   const control = Dialog.useDialogControl()
   const title = getActiveAppViewTitle(did, url)
   const [isSwitching, setIsSwitching] = useState(false)
+  /** The pending web switch, which a newer attempt cancels. */
+  const pendingSwitchRef = useRef<AbortController | null>(null)
   const isOauth = !!currentAccount?.isOauthSession
   const applyMode: AppServerApplyMode = isOauth ? 'reauth' : 'restart'
 
@@ -144,22 +146,32 @@ export function AppServerHeaderControl() {
         return
       }
 
-      // Changing the AppView retains this account's authentication method.
-      // Commit routing only after authorization succeeds.
+      /*
+       * Changing the AppView retains this account's authentication method.
+       * Commit routing only after authorization succeeds. Everything before
+       * the popup opens must stay synchronous to keep the press's activation.
+       */
+      pendingSwitchRef.current?.abort()
+      const pendingSwitch = new AbortController()
+      pendingSwitchRef.current = pendingSwitch
       setIsSwitching(true)
       let applied = false
       try {
         if (IS_WEB) {
-          await startAppViewSwitch(currentAccount.did, selection, session =>
-            login(
-              {
-                service: '',
-                identifier: '',
-                password: '',
-                oauthSession: session,
-              },
-              'Settings',
-            ),
+          await startAppViewSwitch(
+            currentAccount.did,
+            selection,
+            session =>
+              login(
+                {
+                  service: '',
+                  identifier: '',
+                  password: '',
+                  oauthSession: session,
+                },
+                'Settings',
+              ),
+            pendingSwitch.signal,
           )
           await queryClient.resetQueries()
           return
@@ -186,6 +198,8 @@ export function AppServerHeaderControl() {
         })
       } catch (e: unknown) {
         if (applied) setAppViewSelection(previousSelection)
+        // Superseded by a newer attempt, which reports its own outcome.
+        if (pendingSwitch.signal.aborted) return
         const errMsg = String(e)
         if (errMsg.includes('cancelled') || errMsg.includes('dismiss')) return
         Toast.show(l`Unable to change app server: ${cleanError(errMsg)}`, {
@@ -195,7 +209,10 @@ export function AppServerHeaderControl() {
           error: isNetworkError(e) ? errMsg : cleanError(errMsg),
         })
       } finally {
-        setIsSwitching(false)
+        if (pendingSwitchRef.current === pendingSwitch) {
+          pendingSwitchRef.current = null
+          setIsSwitching(false)
+        }
       }
     },
     [
@@ -222,7 +239,11 @@ export function AppServerHeaderControl() {
               ? l`Change App server. You’ll need to sign in again.`
               : l`Change App server. The app will restart.`
           }
-          disabled={isSwitching}
+          /*
+           * A web popup closed without finishing never reports back, so the
+           * control stays usable there and a new switch replaces the old one.
+           */
+          disabled={isSwitching && !IS_WEB}
           size="small"
           variant="ghost"
           color="secondary"

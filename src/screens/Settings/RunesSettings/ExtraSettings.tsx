@@ -128,13 +128,13 @@ export function RunesExtraSettingsScreen() {
       </Toggle.Item>
       <Toggle.Item
         name="disable_via_repost_notification"
-        label={l`Disable via repost notifications`}
+        label={l`Disable via repost notifications from primary account`}
         value={disableViaRepostNotification}
         onChange={value => setDisableViaRepostNotification(value)}>
         <SettingsList.Item>
           <SettingsList.ItemIcon icon={BellRingingIcon} />
           <SettingsList.ItemText>
-            <Trans>Disable via repost notifications</Trans>
+            <Trans>Disable via repost notifications from primary account</Trans>
           </SettingsList.ItemText>
           <Toggle.Platform />
         </SettingsList.Item>
@@ -142,8 +142,10 @@ export function RunesExtraSettingsScreen() {
       <SettingsList.Item>
         <Admonition type="info" style={[a.flex_1]}>
           <Trans>
-            Forcefully disables the notifications other people receive when you
-            like/repost a post someone else has reposted for privacy.
+            Forcefully disables the notifications other people receive when your
+            primary account likes/reposts a post someone else has reposted, for
+            privacy. Other accounts in account switchers use “Notify reposters”
+            in their account options instead.
           </Trans>
         </Admonition>
       </SettingsList.Item>

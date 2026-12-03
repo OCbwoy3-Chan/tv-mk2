@@ -286,6 +286,7 @@ function PostControlsInner({
   const ephemeralPost = useEphemeralPostToggle({
     uri: post.uri,
     cid: post.cid,
+    via: feedItem.item?.via,
     autoLikeOnRepost,
   })
   const onSelectLikeAccount = (account: (typeof accounts)[number]) =>

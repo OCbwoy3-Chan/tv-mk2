@@ -37,9 +37,11 @@ import {
   applyFacetSyntax,
   applyMarkdownLinkFacets,
 } from '#/lib/strings/rich-text-manip'
+import {untrackedText, untrackedUrl} from '#/lib/strings/trackers'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useActorAutocompleteFn} from '#/state/queries/actor-autocomplete'
 import {
+  initialLinkUris,
   type LinkFacetMatch,
   suggestLinkCardUri,
 } from '#/view/com/composer/text-input/text-input-util'
@@ -229,7 +231,7 @@ export function TextInput({
     }
   }, [setIsDropping, isActive])
 
-  const pastSuggestedUris = useRef(new Set<string>())
+  const pastSuggestedUris = useRef(initialLinkUris(richtext))
   const prevDetectedUris = useRef(new Map<string, LinkFacetMatch>())
   const editor = useEditor(
     {
@@ -247,7 +249,8 @@ export function TextInput({
           class: modeClass,
         },
         clipboardTextParser: (text, context) => {
-          const blocks = text.split(/(?:\r\n?|\n)/)
+          // Pasted links go in without their tracking params
+          const blocks = untrackedText(text).split(/(?:\r\n?|\n)/)
           const nodes: Node[] = blocks.map(line => {
             return Node.fromJSON(
               context.doc.type.schema,
@@ -270,7 +273,9 @@ export function TextInput({
             const hasSelection = !selection.empty
 
             if (hasSelection && clipboardData.types.includes('text/plain')) {
-              const pastedText = clipboardData.getData('text/plain').trim()
+              const pastedText = untrackedUrl(
+                clipboardData.getData('text/plain').trim(),
+              )
               const urlPattern =
                 /^(?:(?:(?:https?|ftp):)?\/\/)?(?:\S+(?::\S*)?@)?(?:(?!(?:10|127)(?:\.\d{1,3}){3})(?!(?:169\.254|192\.168)(?:\.\d{1,3}){2})(?!172\.(?:1[6-9]|2\d|3[0-1])(?:\.\d{1,3}){2})(?:[1-9]\d?|1\d\d|2[01]\d|22[0-3])(?:\.(?:1?\d{1,2}|2[0-4]\d|25[0-5])){2}(?:\.(?:[1-9]\d?|1\d\d|2[0-4]\d|25[0-4]))|(?:(?:[a-z\u00a1-\uffff0-9]-*)*[a-z\u00a1-\uffff0-9]+)(?:\.(?:[a-z\u00a1-\uffff0-9]-*)*[a-z\u00a1-\uffff0-9]+)*(?:\.(?:[a-z\u00a1-\uffff]{2,})))(?::\d{2,5})?(?:[/?#]\S*)?$/i
 

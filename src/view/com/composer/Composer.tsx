@@ -203,6 +203,7 @@ import {
   IS_NATIVE,
   IS_WEB,
   IS_WEB_SAFARI,
+  IS_WEB_TOUCH_DEVICE,
 } from '#/env'
 import {BluemojiPickerButton} from '#/features/bluemoji/Picker'
 import {getBluemojiInsertionName} from '#/features/bluemoji/util'
@@ -2261,7 +2262,12 @@ let ComposerPost = memo(function ComposerPost({
               hasContent: postHasContent(post),
               isFirstPost,
               canRemovePost,
-              canCloseComposer: !!onCloseEmpty,
+              /*
+               * On touch devices (native and mobile web) an extra backspace
+               * on the on-screen keyboard is too easy to hit, so it never
+               * closes the composer there.
+               */
+              canCloseComposer: !!onCloseEmpty && !IS_WEB_TOUCH_DEVICE,
             })
             if (action === 'close-composer') {
               onCloseEmpty?.()
