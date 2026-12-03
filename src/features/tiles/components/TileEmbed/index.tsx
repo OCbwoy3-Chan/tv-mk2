@@ -16,13 +16,44 @@ import {Button, ButtonText} from '#/components/Button'
 import * as Toast from '#/components/Toast'
 import {type app} from '#/lexicons'
 import {useTileAuthor} from '../../author'
+import {TILES_AVAILABLE} from '../../availability'
+import {useTilePageFocused} from '../../focus'
 import {fetchTilesPaused, useTilesPolicy} from '../../policy'
 import {type TileRef} from '../../record'
 import {tileHeight, tileLimits, type TileSizing} from '../../sizing'
-import {useTileWarning} from '../../warning'
 import {useOpenTileLink} from '../../useOpenTileLink'
+import {useTilesWebOnlyAlert, useTileWarning} from '../../warning'
 import {TileCard} from '../TileCard'
 import {TilePlayer} from '../TilePlayer'
+
+export function TileEmbed(
+  props: React.ComponentProps<typeof PlayableTileEmbed>,
+) {
+  return TILES_AVAILABLE ? (
+    <PlayableTileEmbed {...props} />
+  ) : (
+    <WebOnlyTileCard link={props.link} style={props.style} />
+  )
+}
+
+function WebOnlyTileCard({
+  link,
+  style,
+}: {
+  link: app.bsky.embed.external.ViewExternal
+  style?: StyleProp<ViewStyle>
+}) {
+  const {t: l} = useLingui()
+  const showAlert = useTilesWebOnlyAlert()
+  const title = link.title || l`Dazzle`
+  return (
+    <Button label={l`Open ${title}`} onPress={showAlert} style={[a.rounded_md]}>
+      {({hovered, pressed}) => (
+        <TileCard link={link} style={style} hovered={hovered} pressed={pressed} />
+      )}
+    </Button>
+  )
+}
 
 /**
  * A tile post's embed on iOS and Android: the link card until it is tapped,
@@ -40,7 +71,7 @@ import {TilePlayer} from '../TilePlayer'
  * column's, and the height stops where the post's chrome above and below the
  * tile would leave the screen.
  */
-export function TileEmbed({
+function PlayableTileEmbed({
   link,
   tile,
   onOpen,
@@ -69,10 +100,12 @@ export function TileEmbed({
   const queryClient = useQueryClient()
   const author = useTileAuthor(tile)
   const policy = useTilesPolicy()
+  const focused = useTilePageFocused()
+  const canPlay = focused && policy.enabled
+  const pendingLoad = useRef<AbortController | null>(null)
   const {acknowledged, confirm, prompt} = useTileWarning()
   const [checking, setChecking] = useState(false)
   const [active, setActive] = useState(false)
-  const busyRef = useRef(false)
   const [width, setWidth] = useState(0)
   const [sizing, setSizing] = useState<TileSizing | undefined>()
   // The height the running tile last asked for, over the size protocol.
@@ -87,25 +120,27 @@ export function TileEmbed({
   }
 
   const activate = async () => {
-    if (preview || active || busyRef.current) return
-    busyRef.current = true
+    if (!canPlay || preview || active || pendingLoad.current) return
+    const load = new AbortController()
+    pendingLoad.current = load
     setChecking(true)
     try {
-      if (await fetchTilesPaused(queryClient)) {
+      const paused = await fetchTilesPaused(queryClient)
+      if (load.signal.aborted) return
+      if (paused) {
         Toast.show(l`Dazzles are paused right now.`, {type: 'warning'})
         return
       }
       onOpen?.()
       setActive(true)
     } finally {
-      setChecking(false)
-      busyRef.current = false
+      if (!load.signal.aborted) setChecking(false)
+      if (pendingLoad.current === load) pendingLoad.current = null
     }
   }
 
   /*
-   * The latest `activate` sits in a ref so the autoplay effect can call it
-   * without rerunning on every render.
+   * Autoplay and warning callbacks use the current focus and policy.
    */
   const activateRef = useRef(activate)
   useEffect(() => {
@@ -121,7 +156,7 @@ export function TileEmbed({
     if (
       !autoplay ||
       preview ||
-      !policy.enabled ||
+      !canPlay ||
       !mayAutoplay ||
       autoplayedRef.current
     ) {
@@ -129,7 +164,7 @@ export function TileEmbed({
     }
     autoplayedRef.current = true
     void activateRef.current()
-  }, [autoplay, preview, policy.enabled, mayAutoplay])
+  }, [autoplay, preview, canPlay, mayAutoplay])
 
   const deactivate = () => {
     setActive(false)
@@ -137,13 +172,18 @@ export function TileEmbed({
     setAsked(undefined)
   }
 
-  // Paused while running (the switch flipped under it): the tile comes down.
   useEffect(() => {
-    if (policy.enabled || !active) return
+    if (canPlay) {
+      return () => {
+        pendingLoad.current?.abort()
+        pendingLoad.current = null
+      }
+    }
     setActive(false)
+    setChecking(false)
     setSizing(undefined)
     setAsked(undefined)
-  }, [policy.enabled, active])
+  }, [canPlay])
 
   const onError = (message: string) => {
     logger.warn('tiles: could not load tile', {
@@ -154,7 +194,7 @@ export function TileEmbed({
     deactivate()
   }
 
-  if (active) {
+  if (canPlay && active) {
     return (
       <View style={[a.w_full]} onLayout={onLayout}>
         <TileCard
@@ -192,7 +232,7 @@ export function TileEmbed({
     <View style={[a.w_full]} onLayout={onLayout}>
       <Button
         label={l`Play ${title}`}
-        onPress={() => confirm(() => void activate())}
+        onPress={() => confirm(() => void activateRef.current())}
         style={[a.rounded_md]}>
         {({hovered, pressed}) => (
           <TileCard

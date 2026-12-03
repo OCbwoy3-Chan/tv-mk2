@@ -134,7 +134,7 @@ const MinimalHeader = memo(function MinimalHeader({
   const ctx = usePagerHeaderContext()
   const profile = useProfileShadow(profileUnshadowed)
   const moderationOpts = useModerationOpts()
-  const displayHandle = useDisplayHandle(profile)
+  const displayHandle = useDisplayHandle(profile, true)
   const moderation = useMemo(
     () => (moderationOpts ? moderateProfile(profile, moderationOpts) : null),
     [moderationOpts, profile],

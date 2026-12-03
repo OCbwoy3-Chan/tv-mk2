@@ -1,4 +1,5 @@
-import {useRef} from 'react'
+import {useCallback, useRef} from 'react'
+import {Alert} from 'react-native'
 import {useLingui} from '@lingui/react/macro'
 
 import * as Prompt from '#/components/Prompt'
@@ -67,4 +68,14 @@ export function useTileWarning() {
   )
 
   return {acknowledged, confirm, prompt}
+}
+
+export function useTilesWebOnlyAlert() {
+  const {t: l} = useLingui()
+  const title = l`Dazzles are web-only`
+  const description = l`Open TennaParty in a web browser to play Dazzles.`
+  const dismiss = l`OK`
+  return useCallback(() => {
+    Alert.alert(title, description, [{text: dismiss}])
+  }, [title, description, dismiss])
 }

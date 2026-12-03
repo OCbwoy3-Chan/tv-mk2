@@ -44,7 +44,7 @@ export function DeltasAppQuirksSettingsScreen() {
       type: 'toggle',
       label: l`Show "Add Dazzle" button`,
       value: 'showAddDazzleButton',
-      info: l`Attach mini-apps to your posts. They're not viewable on Mu unless Eurosky or any of their trusted verifiers verifies you.`,
+      info: l`Attach mini-apps to your posts. If they're not viewable on Mu, they have to verify you because Eurosky.`,
       icon: WindowIcon,
     })
   }

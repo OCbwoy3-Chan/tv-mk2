@@ -60,7 +60,7 @@ export function ProfileHeaderHandle({
   const showFollowsYouBadge = useShowFollowsYouBadge()
   const shouldShowProfileLink = useProfileHandleLink(profile.handle)
   const disableNewskieDialog = disableTaps || disableAuxiliaryTaps
-  const displayHandle = useDisplayHandle(profile)
+  const displayHandle = useDisplayHandle(profile, true)
   const sanitized = sanitizeHandle(
     displayHandle,
     '',

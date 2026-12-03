@@ -11,20 +11,22 @@ import * as Dialog from '#/components/Dialog'
 import {Apps_Stroke2_Corner0_Rounded as AppsIcon} from '#/components/icons/Apps'
 import {CircleInfo_Stroke2_Corner0_Rounded as InfoIcon} from '#/components/icons/CircleInfo'
 import * as Layout from '#/components/Layout'
-import {Link} from '#/components/Link'
+import {InlineLinkText, Link} from '#/components/Link'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
 import {useTileAuthor} from '../author'
+import {useTrendingTilesQuery} from '../catalogue'
 import {TileIcon} from '../components/TileIcon'
 import {TileInfoDialog} from '../components/TileInfoDialog'
 import {parseTileUri} from '../detect'
 import {
   installedTiles,
-  type TileInstall,
   useTileInstallsQuery,
   useTileRecordQuery,
 } from '../installs'
 import {makeTileAppLink} from '../links'
+import {type TileRef} from '../record'
+import { Admonition } from '#/components/Admonition'
 
 const ICON_SIZE = 64
 /** The width a cell's link and name get: the icon, and room either side for the name. */
@@ -43,6 +45,7 @@ const BADGE_OVERLAP = 10
 export function AppsScreen(
   _props: NativeStackScreenProps<CommonNavigatorParams, 'Apps'>,
 ) {
+  const {t: l} = useLingui();
   return (
     <Layout.Screen testID="appsScreen">
       <Layout.Header.Outer>
@@ -58,6 +61,20 @@ export function AppsScreen(
       </Layout.Header.Outer>
       <Layout.Content>
         <InstalledTiles />
+        <View style={[a.px_md, a.pb_md]}>
+          <Admonition type="apology">
+            {/* !!! mans pamatojums, kāpēc tenna.party ir labāka nekā eurosky un mu social !!! */}
+            <Trans>
+              Your own creations won't work on <InlineLinkText
+                to="/profile/mu.social"
+                label={l`The profile of mu.social`}>
+                Mu
+              </InlineLinkText> unless you're verified on there.
+              Painful, I know. We're not Eurosky, we can't do anything about it.
+            </Trans>
+          </Admonition>
+        </View>
+        <TrendingTiles />
       </Layout.Content>
     </Layout.Screen>
   )
@@ -66,10 +83,7 @@ export function AppsScreen(
 function InstalledTiles() {
   const t = useTheme()
   const {t: l} = useLingui()
-  const {gtMobile} = useBreakpoints()
   const {data, isLoading, isError, refetch} = useTileInstallsQuery()
-  // Four across, like a phone's home screen; one more where there is room.
-  const columns = gtMobile ? 5 : 4
 
   if (isLoading) {
     return (
@@ -125,12 +139,46 @@ function InstalledTiles() {
     )
   }
 
+  return <TileGrid tiles={installs.map(({tile}) => tile)} />
+}
+
+function TrendingTiles() {
+  const t = useTheme()
+  const {data, isLoading, isError} = useTrendingTilesQuery()
+
+  return (
+    <View style={[a.border_t, t.atoms.border_contrast_low]}>
+      <Text style={[a.px_lg, a.pt_lg, a.text_lg, a.font_bold]}>
+        <Trans>Trending (Eurosky)</Trans>
+      </Text>
+      {isLoading ? (
+        <View style={[a.p_lg, a.align_center]}>
+          <Loader size="lg" />
+        </View>
+      ) : data?.length ? (
+        <TileGrid tiles={data} />
+      ) : (
+        <Text style={[a.p_lg, t.atoms.text_contrast_medium]}>
+          {isError ? (
+            <Trans>Trending Dazzles could not be loaded.</Trans>
+          ) : (
+            <Trans>Nothing is trending right now.</Trans>
+          )}
+        </Text>
+      )}
+    </View>
+  )
+}
+
+function TileGrid({tiles}: {tiles: TileRef[]}) {
+  const {gtMobile} = useBreakpoints()
+  const columns = gtMobile ? 5 : 4
   return (
     <View style={[a.flex_row, a.flex_wrap, a.px_sm, a.py_xl]}>
-      {installs.map(install => (
-        <InstalledTile
-          key={install.tile.uri}
-          install={install}
+      {tiles.map(tile => (
+        <DazzleGridItem
+          key={tile.uri}
+          tile={tile}
           width={`${100 / columns}%`}
         />
       ))}
@@ -138,13 +186,7 @@ function InstalledTiles() {
   )
 }
 
-function InstalledTile({
-  install,
-  width,
-}: {
-  install: TileInstall
-  width: `${number}%`
-}) {
+function DazzleGridItem({tile, width}: {tile: TileRef; width: `${number}%`}) {
   const t = useTheme()
   const {t: l} = useLingui()
   const control = Dialog.useDialogControl()
@@ -152,10 +194,9 @@ function InstalledTile({
     data: record,
     isError,
     isLoading,
-  } = useTileRecordQuery(install.tile.uri)
-  const author = useTileAuthor(install.tile)
-  // An install always names a tile by DID: `parseTileInstall` sees to it.
-  const parsed = parseTileUri(install.tile.uri)!
+  } = useTileRecordQuery(tile.uri)
+  const author = useTileAuthor(tile)
+  const parsed = parseTileUri(tile.uri)!
   const manifest = record?.manifest
   const name = manifest?.short_name || manifest?.name || l`Dazzle`
 
@@ -220,7 +261,7 @@ function InstalledTile({
           <ButtonIcon icon={InfoIcon} />
         </Button>
       </View>
-      <TileInfoDialog control={control} uri={install.tile.uri} />
+      <TileInfoDialog control={control} uri={tile.uri} />
     </View>
   )
 }

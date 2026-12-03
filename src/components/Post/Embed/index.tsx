@@ -179,7 +179,9 @@ function MediaEmbed({
        * than following the link. The pointer lives in the record, so this
        * needs the owning post; without one the card renders as a plain link.
        */
-      const tileRef = getTileRef(rest.post)
+      const tileRef = getTileRef(rest.post, {
+        includeUnavailable: true,
+      })
       if (tileRef) {
         return (
           <ContentHider

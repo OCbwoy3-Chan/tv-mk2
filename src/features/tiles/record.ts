@@ -55,13 +55,14 @@ export function getTileRefFromRecordEmbed(embed: unknown): TileRef | undefined {
 }
 
 /**
- * The tile pointer of a post, read from its record. Never one in a build
- * without tiles (`availability.ts`), so the post is the link card it is.
+ * The tile pointer of a post, read from its record. Callers can opt in to
+ * detecting it in builds where playback is unavailable.
  */
 export function getTileRef(
   post: app.bsky.feed.defs.PostView | undefined,
+  {includeUnavailable = false} = {},
 ): TileRef | undefined {
-  if (!TILES_AVAILABLE) return undefined
+  if (!TILES_AVAILABLE && !includeUnavailable) return undefined
   if (!post || !bsky.isType(app.bsky.feed.post, post.record)) return undefined
   return getTileRefFromRecordEmbed(post.record.embed)
 }

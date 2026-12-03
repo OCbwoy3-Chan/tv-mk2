@@ -144,6 +144,7 @@ import {HomeScreen} from '#/features/followingV2/home'
 import {TILES_AVAILABLE} from '#/features/tiles/availability'
 import {AppsScreen} from '#/features/tiles/screens/AppsScreen'
 import {TileAppScreen} from '#/features/tiles/screens/TileAppScreen'
+import {TileWebOnlyScreen} from '#/features/tiles/screens/TileWebOnlyScreen'
 import {router} from '#/routes'
 import {DeltasCommonStacks} from './deltas/DeltasNavigation'
 
@@ -444,13 +445,12 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
       />
       <Stack.Screen
         name="Apps"
-        // EUROSKY: no tiles in this build (features/tiles/availability.ts).
-        getComponent={() => (TILES_AVAILABLE ? AppsScreen : NotFoundScreen)}
+        getComponent={() => (TILES_AVAILABLE ? AppsScreen : TileWebOnlyScreen)}
         options={{title: title(msg`Dazzles`), requireAuth: true}}
       />
       <Stack.Screen
         name="TileApp"
-        getComponent={() => (TILES_AVAILABLE ? TileAppScreen : NotFoundScreen)}
+        getComponent={() => (TILES_AVAILABLE ? TileAppScreen : TileWebOnlyScreen)}
         options={{title: title(msg`Dazzle`)}}
       />
       <Stack.Screen

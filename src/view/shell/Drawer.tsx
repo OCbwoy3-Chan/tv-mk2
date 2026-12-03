@@ -103,7 +103,6 @@ import {InviteFriendsDialog} from '#/features/inviteFriends'
 import {useActorStatus} from '#/features/liveNow'
 import {accentForeground} from '#/features/themes/accentForeground'
 import {useActiveThemeUpdate} from '#/features/themes/api'
-import {TILES_AVAILABLE} from '#/features/tiles/availability'
 
 const iconWidth = 26
 type SecondarySidebarTab =
@@ -501,7 +500,7 @@ let DrawerContent = ({}: React.PropsWithoutRef<{}>): React.ReactNode => {
                 onPress={onPressAtmosphere}
               />
             )}
-            {TILES_AVAILABLE && <AppsMenuItem onPress={onPressApps} />}
+            <AppsMenuItem onPress={onPressApps} />
             <FeedsMenuItem isActive={isAtFeeds} onPress={onPressMyFeeds} />
             <ListsMenuItem onPress={onPressLists} />
             <BookmarksMenuItem

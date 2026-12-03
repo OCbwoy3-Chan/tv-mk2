@@ -135,7 +135,6 @@ import {isFollowingV2HomeDotEnabled} from '#/features/followingV2/eligibility'
 import {useActorStatus} from '#/features/liveNow'
 import {accentForeground} from '#/features/themes/accentForeground'
 import {useActiveThemeUpdate} from '#/features/themes/api'
-import {TILES_AVAILABLE} from '#/features/tiles/availability'
 import {type app} from '#/lexicons'
 import {router} from '#/routes'
 import {useHiddenAccountsElsewhere} from '#/storage/hooks/hidden-accounts-elsewhere'
@@ -964,22 +963,20 @@ export function DesktopLeftNav({
             />
           )}
           {/* EUROSKY: the tiles the account has installed. */}
-          {TILES_AVAILABLE && (
-            <NavItem
-              label={l({
-                message: 'Dazzles',
-                context: 'link to the screen of installed Dazzles',
-              })}
-              href="/apps"
-              navItem="apps"
-              relatedRoutes={APPS_ROUTES}
-              minimal={leftNavMinimal}
-              icons={{
-                inactive: AppsIcon,
-                active: AppsFilledIcon,
-              }}
-            />
-          )}
+          <NavItem
+            label={l({
+              message: 'Dazzles',
+              context: 'link to the screen of installed Dazzles',
+            })}
+            href="/apps"
+            navItem="apps"
+            relatedRoutes={APPS_ROUTES}
+            minimal={leftNavMinimal}
+            icons={{
+              inactive: AppsIcon,
+              active: AppsFilledIcon,
+            }}
+          />
           <NavItem
             label={l`Feeds`}
             href="/feeds"

@@ -16,6 +16,7 @@ import {Button, ButtonText} from '#/components/Button'
 import * as Toast from '#/components/Toast'
 import {type app} from '#/lexicons'
 import {useTileAuthor} from '../../author'
+import {useTilePageFocused} from '../../focus'
 import {getTileMothership} from '../../mothership'
 import {fetchTilesPaused, useTilesPolicy} from '../../policy'
 import {type TileRef} from '../../record'
@@ -129,6 +130,9 @@ export function TileEmbed({
   const queryClient = useQueryClient()
   const author = useTileAuthor(tile)
   const policy = useTilesPolicy()
+  const focused = useTilePageFocused()
+  const canPlay = focused && policy.enabled
+  const pendingLoad = useRef<AbortController | null>(null)
   const {acknowledged, confirm, prompt} = useTileWarning()
   const [status, setStatus] = useState<Status>('card')
   const [width, setWidth] = useState(0)
@@ -136,7 +140,6 @@ export function TileEmbed({
   // The height the running tile last asked for, over the size protocol.
   const [asked, setAsked] = useState<number | undefined>()
   const [inset, setInset] = useState<Inset | undefined>()
-  const busyRef = useRef(false)
   const rootRef = useRef<React.ComponentRef<typeof View>>(null)
   // The loaded tile, while it runs: `TileFrame` puts it in the page.
   const [loaded, setLoaded] = useState<Tile | null>(null)
@@ -150,23 +153,31 @@ export function TileEmbed({
   }
 
   const activate = async () => {
-    if (preview || status === 'active' || busyRef.current) return
-    busyRef.current = true
+    if (!canPlay || preview || status === 'active' || pendingLoad.current) return
+    const load = new AbortController()
+    pendingLoad.current = load
     setStatus('loading')
     try {
-      if (await fetchTilesPaused(queryClient)) {
+      const paused = await fetchTilesPaused(queryClient)
+      if (load.signal.aborted) return
+      if (paused) {
         Toast.show(l`Dazzles are paused right now.`, {type: 'warning'})
         setStatus('card')
         return
       }
       onOpen?.()
       const started = await getTileMothership().loadTile(tile.uri)
+      if (load.signal.aborted) {
+        if (started) void started.close()
+        return
+      }
       if (!started) throw new Error(`No loader matched ${tile.uri}`)
       setLoaded(started)
       setSizing(started.manifest.sizing)
       setInset(fullWidth ? measureInset(rootRef.current) : undefined)
       setStatus('active')
     } catch (e) {
+      if (load.signal.aborted) return
       logger.warn('tiles: could not load tile', {
         safeMessage: e,
         uri: tile.uri,
@@ -174,13 +185,12 @@ export function TileEmbed({
       Toast.show(l`Could not load this Dazzle.`, {type: 'error'})
       setStatus('card')
     } finally {
-      busyRef.current = false
+      if (pendingLoad.current === load) pendingLoad.current = null
     }
   }
 
   /*
-   * The latest `activate` sits in a ref so the autoplay effect can call it
-   * without rerunning on every render.
+   * Autoplay and warning callbacks use the current focus and policy.
    */
   const activateRef = useRef(activate)
   useEffect(() => {
@@ -196,7 +206,7 @@ export function TileEmbed({
     if (
       !autoplay ||
       preview ||
-      !policy.enabled ||
+      !canPlay ||
       !mayAutoplay ||
       autoplayedRef.current
     ) {
@@ -204,7 +214,7 @@ export function TileEmbed({
     }
     autoplayedRef.current = true
     void activateRef.current()
-  }, [autoplay, preview, policy.enabled, mayAutoplay])
+  }, [autoplay, preview, canPlay, mayAutoplay])
 
   // Stopped: back to the card. Removing the frame tears the tile down.
   const deactivate = () => {
@@ -215,17 +225,21 @@ export function TileEmbed({
     setStatus('card')
   }
 
-  // Paused while running (the switch flipped under it): the tile comes down.
   useEffect(() => {
-    if (policy.enabled || status !== 'active') return
+    if (canPlay) {
+      return () => {
+        pendingLoad.current?.abort()
+        pendingLoad.current = null
+      }
+    }
     setLoaded(null)
-    setSizing(undefined)
-    setAsked(undefined)
     setInset(undefined)
     setStatus('card')
-  }, [policy.enabled, status])
+    setSizing(undefined)
+    setAsked(undefined)
+  }, [canPlay])
 
-  if (status === 'active' && loaded) {
+  if (canPlay && status === 'active' && loaded) {
     const spread = inset && {
       marginLeft: -inset.left,
       marginRight: -inset.right,
@@ -268,7 +282,7 @@ export function TileEmbed({
     <View ref={rootRef} style={[a.w_full]} onLayout={onLayout}>
       <Button
         label={l`Play ${title}`}
-        onPress={() => confirm(() => void activate())}
+        onPress={() => confirm(() => void activateRef.current())}
         style={[a.rounded_md]}>
         {({hovered, pressed}) => (
           <TileCard

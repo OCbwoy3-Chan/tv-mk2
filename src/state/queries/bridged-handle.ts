@@ -3,6 +3,7 @@ import {useQuery} from '@tanstack/react-query'
 import {getFediverseAddress, isBridgyApHandle} from '#/lib/strings/handles'
 import {useSlingshotInstance} from '#/state/preferences/slingshot-instance'
 import {STALE} from '#/state/queries'
+import {usePdsLabelQuery} from '#/state/queries/pds-label'
 import {createQueryKey} from '#/state/queries/util'
 
 const bridgedOriginalUrlQueryRoot = 'bridgedOriginalUrl'
@@ -42,20 +43,27 @@ async function getBridgedOriginalUrl(
  * The handle to display for a profile. For Bridgy Fed ActivityPub accounts this
  * is the real fediverse address (`user@example.com`), exact once the profile
  * record has loaded and a best guess from the handle until then. Everyone else
- * gets their handle back untouched and nothing is fetched.
+ * gets their handle back untouched.
  *
- * Feed the result to `sanitizeHandle`.
+ * Profile headers opt into custom-handle discovery. Other callers can reuse
+ * the cached bridge record. Feed the result to `sanitizeHandle`.
  */
-export function useDisplayHandle(profile: {did: string; handle: string}) {
+export function useDisplayHandle(
+  profile: {did: string; handle: string},
+  discoverCustomHandle = false,
+) {
   const slingshot = useSlingshotInstance()
   const {did, handle} = profile
-  const bridged = isBridgyApHandle(handle)
+  const hasBridgeSuffix = isBridgyApHandle(handle)
+  const {data: pds} = usePdsLabelQuery(
+    did,
+    discoverCustomHandle && !hasBridgeSuffix ? 'visible' : 'off',
+  )
   const {data: originalUrl} = useQuery({
     queryKey: createQueryKey(bridgedOriginalUrlQueryRoot, {did, slingshot}),
-    enabled: bridged,
+    enabled: hasBridgeSuffix || (discoverCustomHandle && pds?.isBridged === true),
     staleTime: STALE.HOURS.ONE,
     queryFn: () => getBridgedOriginalUrl(did, slingshot),
   })
-  if (!bridged) return handle
   return getFediverseAddress(handle, originalUrl ?? undefined) ?? handle
 }

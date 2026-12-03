@@ -20,6 +20,7 @@ import {usePostTile, useTileInstallToggle} from '../actions'
 import {useTileAuthor} from '../author'
 import {TileAuthorRow} from '../components/TileAuthor'
 import {TileRunner} from '../components/TileRunner'
+import {useTilePageFocused} from '../focus'
 import {useTileRecordQuery} from '../installs'
 import {tileUriFromAppRoute} from '../links'
 import {useTilesPolicy} from '../policy'
@@ -84,6 +85,7 @@ export function TileAppScreen({
 function TileApp({record, title}: {record: TileRecord; title: string}) {
   const {t: l} = useLingui()
   const policy = useTilesPolicy()
+  const focused = useTilePageFocused()
   const uri = record.ref.uri
   const author = useTileAuthor(record.ref)
   const {installed, pending, toggle} = useTileInstallToggle(record.ref)
@@ -152,14 +154,14 @@ function TileApp({record, title}: {record: TileRecord; title: string}) {
             <Trans>Could not load this Dazzle.</Trans>
           </NoticeText>
         </Notice>
-      ) : (
+      ) : focused ? (
         <TileRunner
           key={`${uri}#${attempt}`}
           uri={uri}
           title={title}
           onError={onError}
         />
-      )}
+      ) : null}
 
       {/* Under the tile, where a post has its controls. */}
       <View style={[a.flex_row, a.justify_end, a.gap_sm, a.px_lg, a.py_md]}>

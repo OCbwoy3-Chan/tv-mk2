@@ -12,8 +12,8 @@ export const TILES_NATIVE_ENABLED: boolean =
 /**
  * Whether this build has tiles at all. Every tiles gate asks this before
  * anything else, the remote policy included: when false nothing about a tile
- * is fetched or played, posts show their tile as the plain link card it is,
- * and the Apps tab and the tile routes are not there.
+ * is fetched or played. Dazzle cards and routes explain that playback is
+ * web-only.
  */
 export const TILES_AVAILABLE: boolean = !IS_NATIVE || TILES_NATIVE_ENABLED
 

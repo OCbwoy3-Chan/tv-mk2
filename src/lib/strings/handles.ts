@@ -51,8 +51,8 @@ export function isBridgyApHandle(handle: string): boolean {
 
 /**
  * Converts a Bridgy Fed ActivityPub handle (`user.example.com.ap.brid.gy`)
- * back to the original fediverse address (`user@example.com`). Returns
- * undefined for anything that isn't one.
+ * back to the original fediverse address (`user@example.com`). Custom handles
+ * require an original profile URL with a matching username.
  *
  * A dot in the original username is indistinguishable from the user/domain
  * separator in the handle alone, so without `originalUrl` the first label is
@@ -66,8 +66,11 @@ export function getFediverseAddress(
   originalUrl?: string,
 ): string | undefined {
   const lowercased = handle.toLowerCase()
-  if (!lowercased.endsWith(BRIDGY_AP_SUFFIX)) return undefined
-  const rest = lowercased.slice(0, -BRIDGY_AP_SUFFIX.length)
+  const hasBridgeSuffix = isBridgyApHandle(lowercased)
+  if (!hasBridgeSuffix && !originalUrl) return undefined
+  const rest = hasBridgeSuffix
+    ? lowercased.slice(0, -BRIDGY_AP_SUFFIX.length)
+    : lowercased
   const labels = rest.split('.')
   // username + at least a two-label domain
   if (labels.length < 3 || labels.some(label => !label)) return undefined
@@ -82,7 +85,7 @@ export function getFediverseAddress(
       }
     }
   }
-  return `${labels[0]}@${labels.slice(1).join('.')}`
+  if (hasBridgeSuffix) return `${labels[0]}@${labels.slice(1).join('.')}`
 }
 
 function usernameFromUrl(url: string | undefined): string | undefined {

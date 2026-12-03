@@ -47,7 +47,10 @@ export function TileRunner({
     getTileMothership()
       .loadTile(uri)
       .then(tile => {
-        if (!live) return
+        if (!live) {
+          if (tile) void tile.close()
+          return
+        }
         if (!tile) throw new Error(`No loader matched ${uri}`)
         setLoaded(tile)
       })
