@@ -97,6 +97,7 @@ function AutocompleteProfileCard({
         <View style={[a.flex_row, a.gap_sm, a.align_center, a.flex_1]}>
           <UserAvatar
             avatar={profile.avatar ?? null}
+            did={profile.did}
             size={24}
             type={profile.associated?.labeler ? 'labeler' : 'user'}
           />

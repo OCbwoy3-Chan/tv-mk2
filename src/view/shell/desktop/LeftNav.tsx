@@ -230,6 +230,7 @@ function ProfileCard({minimal}: {minimal: boolean}) {
                     ]}>
                     <UserAvatar
                       avatar={profile.avatar}
+                      did={profile.did}
                       size={LARGE_ELEMENT_SIZE}
                       type={profile?.associated?.labeler ? 'labeler' : 'user'}
                       live={live}
@@ -516,6 +517,7 @@ function SwitchMenuItemAvatar({
     <View>
       <UserAvatar
         avatar={profile?.avatar}
+        did={profile?.did}
         size={20}
         type={profile?.associated?.labeler ? 'labeler' : 'user'}
         live={live}

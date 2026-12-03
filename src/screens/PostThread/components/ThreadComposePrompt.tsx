@@ -109,6 +109,7 @@ export function ThreadComposePromptPill({onPress}: {onPress: () => void}) {
       <UserAvatar
         size={24}
         avatar={profile?.avatar}
+        did={profile?.did}
         type={profile?.associated?.labeler ? 'labeler' : 'user'}
       />
       <Text style={[a.text_md, t.atoms.text_contrast_medium]}>

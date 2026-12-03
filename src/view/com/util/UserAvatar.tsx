@@ -70,6 +70,8 @@ import {
   useAvatarDecoration,
   useAvatarShape,
 } from '#/deltas/feat/avatarDecorations'
+import {MdniBadge} from '#/deltas/feat/mdni/mdniBadge'
+import {useDeltasPreferences} from '#/deltas/preferences'
 import {IS_ANDROID, IS_NATIVE, IS_WEB, IS_WEB_TOUCH_DEVICE} from '#/env'
 import {useActorStatus} from '#/features/liveNow'
 import {LiveIndicator} from '#/features/liveNow/components/LiveIndicator'
@@ -97,6 +99,7 @@ interface BaseUserAvatarProps {
 
 interface UserAvatarProps extends BaseUserAvatarProps {
   type: UserAvatarType
+  did?: string
   moderation?: ModerationUI
   usePlainRNImage?: boolean
   noBorder?: boolean
@@ -298,6 +301,7 @@ let UserAvatar = ({
   shape: overrideShape,
   size,
   avatar,
+  did,
   moderation,
   usePlainRNImage = false,
   onLoad,
@@ -311,6 +315,7 @@ let UserAvatar = ({
 }: UserAvatarProps): React.ReactNode => {
   const t = useTheme()
 
+  const {showMdniBadge2} = useDeltasPreferences()
   const enableSquareAvatars = useEnableSquareAvatars()
   const avishapeforce =
     enableSquareAvatars === 'sharp'
@@ -465,10 +470,12 @@ let UserAvatar = ({
       />
     ) : undefined
 
-  return avatar &&
-    !(moderation?.blur && IS_ANDROID /* android crashes with blur */) ? (
-    <View style={containerStyle}>
-      {polygonImage ??
+  const showAvatarImage =
+    avatar && !(moderation?.blur && IS_ANDROID /* android crashes with blur */)
+  const contents = (
+    <>
+      {showAvatarImage ? (
+        polygonImage ??
         (usePlainRNImage ? (
           <RNImage
             accessibilityIgnoresInvertColors
@@ -489,24 +496,27 @@ let UserAvatar = ({
             onLoad={onLoad}
             useAppleWebpCodec
           />
-        ))}
-      {!noBorder && !polygon && <MediaInsetBorder style={borderStyle} />}
-      {!polygon && decorationRing}
+        ))
+      ) : (
+        <DefaultAvatar type={type} shape={finalShape} size={size} />
+      )}
+      {!noBorder && !(showAvatarImage && polygon) && (
+        <MediaInsetBorder style={borderStyle} />
+      )}
+      {!(showAvatarImage && polygon) && decorationRing}
       {live && size > 16 && !hideLiveBadge && (
         <LiveIndicator size={size > 32 ? 'small' : 'tiny'} />
       )}
       {alert}
-    </View>
+    </>
+  )
+
+  return showMdniBadge2 && did ? (
+    <MdniBadge did={did} size={size} hasAlert={!!alert} style={containerStyle}>
+      {contents}
+    </MdniBadge>
   ) : (
-    <View style={containerStyle}>
-      <DefaultAvatar type={type} shape={finalShape} size={size} />
-      {!noBorder && <MediaInsetBorder style={borderStyle} />}
-      {decorationRing}
-      {live && size > 16 && !hideLiveBadge && (
-        <LiveIndicator size={size > 32 ? 'small' : 'tiny'} />
-      )}
-      {alert}
-    </View>
+    <View style={containerStyle}>{contents}</View>
   )
 }
 UserAvatar = memo(UserAvatar)
@@ -788,6 +798,7 @@ let PreviewableUserAvatar = ({
   const avatarEl = (
     <UserAvatar
       avatar={profile.avatar}
+      did={profile.did}
       moderation={moderation}
       type={profile.associated?.labeler ? 'labeler' : 'user'}
       live={status.isActive || live}

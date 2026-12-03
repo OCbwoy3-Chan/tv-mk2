@@ -277,6 +277,7 @@ export function BottomBarWeb() {
                         ]}>
                         <UserAvatar
                           avatar={profile?.avatar}
+                          did={profile?.did}
                           size={iconWidth - 3}
                           type={
                             profile?.associated?.labeler ? 'labeler' : 'user'

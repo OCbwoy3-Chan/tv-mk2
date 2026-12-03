@@ -119,7 +119,12 @@ export function PetLabelSettingsScreen({}: Props) {
                   paddingRight: 20,
                 },
               ]}>
-              <UserAvatar size={42} avatar={profile.avatar} type="user" />
+              <UserAvatar
+                size={42}
+                avatar={profile.avatar}
+                did={profile.did}
+                type="user"
+              />
               <View>
                 <View style={[a.flex_row, a.align_baseline]}>
                   <View style={[a.flex_row, a.align_center, a.gap_xs]}>

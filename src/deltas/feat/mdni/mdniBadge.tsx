@@ -1,72 +1,108 @@
-import { View } from 'react-native'
-import { Trans, useLingui } from '@lingui/react/macro'
+import {Pressable, type StyleProp, View, type ViewStyle} from 'react-native'
+import {Image} from 'expo-image'
+import {Trans, useLingui} from '@lingui/react/macro'
+import {useQuery} from '@tanstack/react-query'
 
-import { STALE } from '#/state/queries'
-import { useProfileQuery } from '#/state/queries/profile'
-import { atoms as a, useTheme, web } from '#/alf'
-import { Button, ButtonText } from '#/components/Button'
+import {atoms as a, web} from '#/alf'
+import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
-import { Text } from '#/components/Typography'
-import { useDeltasPreferences } from '#/deltas/preferences'
-import { type AnyProfileView } from '#/types/bsky/profile'
-import { shouldShowMdniBadge } from './mdniChecker'
-import { Image } from 'expo-image'
+import {Text} from '#/components/Typography'
+import {fetchMdniLabel} from '#/deltas/feat/mdni/labeler'
+import {MdniAvatarLongPress} from '#/deltas/feat/mdni/MdniAvatarLongPress'
+import {IS_WEB} from '#/env'
+import {STALE} from '#/state/queries'
+import {createQueryKey} from '#/state/queries/util'
 
-export function useHasMdniBadge(profile: AnyProfileView) {
-  const { showMdniBadge2 } = useDeltasPreferences()
-  const hasDescription = 'description' in profile
-  const { data: fullProfile } = useProfileQuery({
-    did: showMdniBadge2 && !hasDescription ? profile.did : undefined,
-    staleTime: STALE.MINUTES.FIFTEEN,
-  })
-  const description = hasDescription
-    ? profile.description
-    : fullProfile?.description
-
-  return showMdniBadge2 && shouldShowMdniBadge({ ...profile, description })
-}
-
-export function MdniBadge({ width }: { width: number }) {
-  const { t: l } = useLingui()
-  const t = useTheme();
+export function MdniBadge({
+  did,
+  size,
+  hasAlert,
+  style,
+  children,
+}: React.PropsWithChildren<{
+  did: string
+  size: number
+  hasAlert: boolean
+  style: StyleProp<ViewStyle>
+}>) {
+  const {t: l} = useLingui()
   const control = Dialog.useDialogControl()
+  const {data: expiresAt} = useQuery({
+    queryKey: createQueryKey('mdniLabel', {did}),
+    queryFn: () => fetchMdniLabel(did),
+    staleTime: STALE.MINUTES.FIVE,
+  })
+  const showBadge = !!expiresAt && expiresAt > Date.now()
+
+  if (!showBadge) return <View style={style}>{children}</View>
+
+  const width = Math.min(32, Math.max(16, Math.round(size * 0.4)))
+  const label = l`Minors do not interact`
+  const hint = l`Show information about this badge`
+  const emoji = (
+    <Text
+      accessible={false}
+      allowFontScaling={false}
+      style={[a.text_center, {fontSize: width, lineHeight: width + 2}]}>
+      🔞
+    </Text>
+  )
+  const badgeStyle = [a.absolute, a.right_0, {bottom: hasAlert ? width : 0}]
+  const avatar = (
+    <View style={style} collapsable={false}>
+      {children}
+      {IS_WEB ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          accessibilityHint={hint}
+          style={badgeStyle}
+          onPress={event => {
+            event.preventDefault()
+            event.stopPropagation()
+            control.open()
+          }}>
+          {emoji}
+        </Pressable>
+      ) : (
+        <View
+          accessible
+          accessibilityLabel={label}
+          accessibilityHint={hint}
+          accessibilityActions={[{name: 'activate'}]}
+          onAccessibilityAction={() => control.open()}
+          pointerEvents="none"
+          style={badgeStyle}>
+          {emoji}
+        </View>
+      )}
+    </View>
+  )
+
   return (
     <>
-      <Text
-        emoji
-        accessibilityRole="button"
-        accessibilityLabel={l`Minors do not interact`}
-        accessibilityHint={l`Show information about this badge`}
-        allowFontScaling={false}
-        style={[a.leading_tight, { fontSize: width }]}
-        onPress={evt => {
-          evt.preventDefault()
-          control.open()
-        }}>
-        🔞
-      </Text>
-      <Dialog.Outer control={control} nativeOptions={{ preventExpansion: true }}>
+      <MdniAvatarLongPress onLongPress={() => control.open()}>
+        {avatar}
+      </MdniAvatarLongPress>
+      <Dialog.Outer control={control} nativeOptions={{preventExpansion: true}}>
         <Dialog.Handle />
-        <Dialog.ScrollableInner
-          label={l`Minors do not interact`}
-          style={[web({ maxWidth: 320 })]}>
+        <Dialog.ScrollableInner label={label} style={web({maxWidth: 320})}>
           <View style={[a.align_center, a.pb_md]}>
             <Image
               source={require('#/../assets/badges/telemoji-1f51e.webp')}
               accessible={false}
               accessibilityIgnoresInvertColors
               contentFit="contain"
-              style={{ width: 128, height: 128 }}
+              style={{width: 128, height: 128}}
             />
           </View>
-          <Text style={[a.text_center, a.text_md, a.pb_sm]}>
-            <Trans>
-              MDNI Account
-            </Trans>
+          <Text style={[a.text_center, a.font_bold, a.text_lg, a.pb_sm]}>
+            <Trans>Minors do not interact</Trans>
           </Text>
-          <Text style={[a.text_center, a.text_md, t.atoms.text_contrast_medium, a.pb_xl]}>
+          <Text style={[a.text_center, a.text_md, a.pb_xl]}>
             <Trans>
-              Do not interact if you're under 18.
+              This account is marked MDNI. Please do not interact with it if
+              you’re under 18.
             </Trans>
           </Text>
           <Button

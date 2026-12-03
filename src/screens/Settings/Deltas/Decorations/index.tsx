@@ -114,6 +114,7 @@ function DecorationsSettings() {
           type="user"
           size={80}
           avatar={profile?.avatar}
+          did={profile?.did}
           decoration={DECORATION_FRAMES.find(f => f.id === selected.avatar)}
           profileShape={selected.avatarShape}
         />

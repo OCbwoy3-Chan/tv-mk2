@@ -183,6 +183,7 @@ export function ComposerPrompt() {
       <SubtleHover hover={hover} />
       <UserAvatar
         avatar={profile.avatar}
+        did={profile.did}
         size={42}
         type={profile.associated?.labeler ? 'labeler' : 'user'}
       />

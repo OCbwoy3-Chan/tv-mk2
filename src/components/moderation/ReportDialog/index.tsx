@@ -1099,6 +1099,7 @@ function LabelerCard({
             type="labeler"
             size={36}
             avatar={labeler.creator.avatar}
+          did={labeler.creator.did}
           />
           <View style={[a.flex_1]}>
             <Text style={[a.text_md, a.font_semi_bold, a.leading_snug]}>

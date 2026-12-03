@@ -176,6 +176,7 @@ export function LivestreamCard({
                 type="user"
                 size={16}
                 avatar={authorProfile.avatar}
+                did={authorProfile.did}
                 moderation={moderation?.ui('avatar')}
               />
               <Text emoji style={[a.text_xs, a.font_medium]} numberOfLines={1}>

@@ -31,7 +31,6 @@ import {verifierColor} from '#/components/verification/verifier-color'
 import {KinBadge} from '#/deltas/feat/badges/kin'
 import {hasPremiumBadge, VipBadge} from '#/deltas/feat/badges/vip'
 import {getKinBadge} from '#/deltas/feat/kinBadges'
-import {MdniBadge, useHasMdniBadge} from '#/deltas/feat/mdni/mdniBadge'
 import {IS_WEB} from '#/env'
 import type * as bsky from '#/types/bsky'
 import {BetaBadge, BetaBadgeButton} from './BetaBadge'
@@ -91,7 +90,6 @@ type ProfileBadgesProps = ViewStyleProp & {
    */
   inline?: boolean
   size: Size
-  mdniFontSize?: number
   allowFontScaling?: boolean
 }
 
@@ -110,7 +108,6 @@ export function ProfileBadgesFromProfileShadow({
   pdsInteractive = true,
   inline = false,
   size,
-  mdniFontSize,
   style,
   allowFontScaling = true,
 }: Omit<ProfileBadgesProps, 'profile'> & {
@@ -145,7 +142,6 @@ export function ProfileBadgesFromProfileShadow({
     shouldShowPdsCandidate && (!pdsData || !(hideBskyPds && pdsData.isBsky))
 
   const showBetaBadge = false
-  const showMdniBadge = useHasMdniBadge(shadowed)
   const isBetaBadgeVisible = false // useIsBetaBadgeVisible(shadowed) && showBetaBadge
   /*
    * Only subscribe to the minute tick on the anniversary day, so the cake
@@ -166,7 +162,7 @@ export function ProfileBadgesFromProfileShadow({
   const badgeCount = badgeVisibility.filter(Boolean).length
 
   // if nothing to show, don't render the container at all
-  if (!showMdniBadge && !showPdsBadge && badgeCount < 1) return null
+  if (!showPdsBadge && badgeCount < 1) return null
 
   const isOnTheSmallSide = size === 'xs' || size === 'sm'
 
@@ -208,11 +204,6 @@ export function ProfileBadgesFromProfileShadow({
         ],
         style,
       ]}>
-      {showMdniBadge && (
-        <MdniBadge
-          width={mdniFontSize ? mdniFontSize * scaleMultiplier : botIconWidth}
-        />
-      )}
       {showPdsBadge && (
         <PdsInlineIcon
           size={size}

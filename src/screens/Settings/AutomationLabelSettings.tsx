@@ -129,6 +129,7 @@ export function AutomationLabelSettingsScreen({}: Props) {
               <UserAvatar
                 size={42}
                 avatar={profile.avatar}
+                did={profile.did}
                 type={profile.associated?.labeler ? 'labeler' : 'user'}
               />
               <View>

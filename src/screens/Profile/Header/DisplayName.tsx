@@ -66,7 +66,13 @@ export function ProfileHeaderDisplayName({
             {primaryName}
           </Text>
         )}
-        <ProfileBadges profile={profile} size="lg" mdniFontSize={gtMobile ? a.text_4xl.fontSize : a.text_3xl.fontSize} interactive showBetaBadge style={[a.pl_xs]} />
+        <ProfileBadges
+          profile={profile}
+          size="lg"
+          interactive
+          showBetaBadge
+          style={[a.pl_xs]}
+        />
       </View>
     </View>
   )
