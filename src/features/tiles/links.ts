@@ -1,5 +1,10 @@
 import {isInvalidHandle} from '#/lib/strings/handles'
-import {TILE_COLLECTION} from './constants'
+import {MU_TILE_POSTS_DOMAIN, TILE_COLLECTION} from './constants'
+
+/** Mu redirects the post's path to its playable web page. */
+export function tileCardLink(postUrl: string): string {
+  return `https://${MU_TILE_POSTS_DOMAIN}${new URL(postUrl).pathname}`
+}
 
 /**
  * The path of the page a tile runs on by itself, outside any post:

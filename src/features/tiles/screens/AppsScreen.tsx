@@ -149,7 +149,7 @@ function TrendingTiles() {
   return (
     <View style={[a.border_t, t.atoms.border_contrast_low]}>
       <Text style={[a.px_lg, a.pt_lg, a.text_lg, a.font_bold]}>
-        <Trans>Trending (Eurosky)</Trans>
+        <Trans>Trending (Eurosky or whatever)</Trans>
       </Text>
       {isLoading ? (
         <View style={[a.p_lg, a.align_center]}>

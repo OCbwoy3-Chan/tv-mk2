@@ -7,12 +7,11 @@ import {createQueryKey} from '#/state/queries/util'
 import {useAppviewClient, useSession} from '#/state/session'
 import {app} from '#/lexicons'
 import {TILES_AVAILABLE} from './availability'
+import {MU_TILE_POSTS_DOMAIN} from './constants'
 import {getTileRef, type TileRef} from './record'
 
-/** Mu links its tile posts through this domain, so post search can find them. */
-const MU_TILE_POSTS_DOMAIN = 'tiles.mu.social'
 const TRENDING_WINDOW_MS = 7 * 24 * 60 * 60 * 1000
-const TRENDING_LIMIT = 12
+const TRENDING_LIMIT = 1024 // L eurosky for capping it at 12
 
 async function fetchTrendingTiles(client: Client): Promise<TileRef[]> {
   const search = (sort: 'top' | 'latest') =>

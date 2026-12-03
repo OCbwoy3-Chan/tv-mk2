@@ -54,6 +54,7 @@ import {IS_IOS, IS_WEB} from '#/env'
 import {fetchBluemojiItemQuery} from '#/features/bluemoji/queries'
 import {detectBluemojiFacets} from '#/features/bluemoji/util'
 import {makeEventUrl} from '#/features/events/url'
+import {tileCardLink} from '#/features/tiles/links'
 import {fetchTilesPaused, TilesPausedError} from '#/features/tiles/policy'
 import {type TileExternal} from '#/features/tiles/record'
 import {app, chat, com} from '#/lexicons'
@@ -966,16 +967,15 @@ async function resolveMedia(
         blob = response.blob
       }
       /*
-       * EUROSKY: a tile card links to this very post and carries a pointer to
-       * the tile, so that the app can run it in place while any other client
-       * shows a card that leads here.
+       * The card links through Mu's tiles host to the post, so other clients
+       * can open it in a browser and the catalogue can discover it.
        */
       if (resolvedLink.tile) {
         if (await fetchTilesPaused(queryClient)) {
           throw new TilesPausedError()
         }
         const external: TileExternal = {
-          uri: postContext.postUrl as UriString,
+          uri: tileCardLink(postContext.postUrl) as UriString,
           title: resolvedLink.title,
           description: resolvedLink.description,
           thumb: blob,

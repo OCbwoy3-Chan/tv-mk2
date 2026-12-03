@@ -4,6 +4,9 @@
  */
 export const TILE_COLLECTION = 'ing.dasl.masl'
 
+/** Mu's redirect host for Dazzle post cards and catalogue searches. */
+export const MU_TILE_POSTS_DOMAIN = 'tiles.mu.social'
+
 /**
  * Host of the tile loading server (a `@dasl/tile-server`). The loader frames
  * tiles from a fresh random subdomain of it on every load, which is what keeps
