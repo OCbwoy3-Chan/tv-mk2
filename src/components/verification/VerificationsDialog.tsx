@@ -71,6 +71,18 @@ function Inner({
     profile.verification?.verifications.filter(
       v => !issuer || v.issuer === issuer,
     ) ?? []
+  const verificationsByIssuer = new Map<string, (typeof verifications)[number]>()
+  for (const verification of verifications) {
+    const previous = verificationsByIssuer.get(verification.issuer)
+    if (
+      !previous ||
+      (verification.isValid && !previous.isValid) ||
+      (verification.isValid === previous.isValid &&
+        Date.parse(verification.createdAt) > Date.parse(previous.createdAt))
+    ) {
+      verificationsByIssuer.set(verification.issuer, verification)
+    }
+  }
   const userName = getUserDisplayName(profile)
   const label = state.profile.isViewer
     ? isVerified
@@ -118,7 +130,7 @@ function Inner({
           </Text>
 
           <View style={[a.gap_lg]}>
-            {verifications.map(v => (
+            {Array.from(verificationsByIssuer.values(), v => (
               <VerifierCard
                 key={v.uri}
                 verification={v}

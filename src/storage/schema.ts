@@ -77,6 +77,7 @@ export type Device = {
    * show the viewer's IP address) - see `#/features/tiles/warning`.
    */
   tileWarningAcknowledged?: boolean
+  tileInviteDismissed?: boolean
   /**
    * Whether the trending topics widget was installed the last time we checked,
    * so `trendingWidget:installed` and `trendingWidget:uninstalled` are only

@@ -10,6 +10,7 @@ import {STALE} from '#/state/queries'
 import {type AnyProfileView} from '#/types/bsky/profile'
 import {useConstellationInstance} from '../preferences/constellation-instance'
 import {
+  TENNA_VERIFIER_DID,
   useDeerVerificationEnabled,
   useDeerVerificationTrustAppView,
   useDeerVerificationTrusted,
@@ -39,6 +40,45 @@ type LinkedRecord = {
 }
 
 const verificationCache = new LRU<string, any>()
+
+/** Read the first-party verifier's repo so new records do not wait for indexing. */
+async function fetchTennaVerifications() {
+  const service = await resolvePdsServiceUrl(TENNA_VERIFIER_DID)
+  if (!service) throw new Error('Could not resolve the tenna.party verifier PDS')
+  const collection = 'app.bsky.graph.verification'
+  const url = new URL('/xrpc/com.atproto.repo.listRecords', service)
+  url.searchParams.set('repo', TENNA_VERIFIER_DID)
+  url.searchParams.set('collection', collection)
+  url.searchParams.set('limit', '100')
+  const bySubject = new Map<string, LinkedRecord[]>()
+  let cursor: string | undefined
+  do {
+    if (cursor) url.searchParams.set('cursor', cursor)
+    const response = await fetch(url)
+    if (!response.ok) {
+      throw new Error(`Verification lookup failed (${response.status})`)
+    }
+    const page = (await response.json()) as {
+      records: {uri: string; value: unknown}[]
+      cursor?: string
+    }
+    for (const {uri, value} of page.records) {
+      const verified = AppBskyGraphVerification.validateRecord(value)
+      if (!verified.success) continue
+      const record = verified.value
+      const {rkey} = new AtUri(uri)
+      const records = bySubject.get(record.subject) ?? []
+      records.push({
+        link: {did: TENNA_VERIFIER_DID, collection, rkey},
+        record,
+      })
+      bySubject.set(record.subject, records)
+    }
+    cursor =
+      page.records.length > 0 && page.cursor !== cursor ? page.cursor : undefined
+  } while (cursor)
+  return bySubject
+}
 
 export function getTrustedConstellationVerifications(
   instance: string,
@@ -188,26 +228,39 @@ export function useDeerVerificationLookup({
   const trusted = useDeerVerificationTrusted()
   const trustAppView = useDeerVerificationTrustAppView()
   const deferredEnabled = useDeferredEnable(Boolean(enabled && profile))
+  const trustTenna = trusted.has(TENNA_VERIFIER_DID)
+  const constellationTrusted = new Set(trusted)
+  constellationTrusted.delete(TENNA_VERIFIER_DID)
+  const tennaRecords = useQuery({
+    queryKey: ['deer-verification-issuer', TENNA_VERIFIER_DID],
+    queryFn: fetchTennaVerifications,
+    staleTime: 5 * 60 * 1000,
+    enabled: deferredEnabled && trustTenna,
+    subscribed: Boolean(enabled && profile && trustTenna),
+  })
 
   const linkedRecords = useQuery<LinkedRecord[] | undefined>({
     staleTime: STALE.HOURS.ONE,
-    queryKey: RQKEY(profile?.did || '', trusted),
+    queryKey: RQKEY(profile?.did || '', constellationTrusted),
     async queryFn() {
       if (!profile) return undefined
 
       return await getDeerVerificationLinkedRecords(
         instance,
         profile.did,
-        trusted,
+        constellationTrusted,
       )
     },
-    enabled: deferredEnabled,
-    subscribed: Boolean(enabled && profile),
+    enabled: deferredEnabled && constellationTrusted.size > 0,
+    subscribed: Boolean(enabled && profile && constellationTrusted.size),
   })
 
   if (profile === undefined) return {state: undefined, isPending: false}
   const deerVerifications = createVerificationViews(
-    linkedRecords.data ?? [],
+    [
+      ...(linkedRecords.data ?? []),
+      ...(trustTenna ? (tennaRecords.data?.get(profile.did) ?? []) : []),
+    ],
     profile,
   )
   const verificationState = createVerificationState(
@@ -220,7 +273,10 @@ export function useDeerVerificationLookup({
 
   return {
     state: verificationState,
-    isPending: Boolean(enabled) && linkedRecords.isPending,
+    isPending:
+      Boolean(enabled) &&
+      ((constellationTrusted.size > 0 && linkedRecords.isPending) ||
+        (trustTenna && tennaRecords.isPending)),
   }
 }
 

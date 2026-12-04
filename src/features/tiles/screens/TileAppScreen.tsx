@@ -16,6 +16,7 @@ import {Trash_Stroke2_Corner0_Rounded as UninstallIcon} from '#/components/icons
 import * as Layout from '#/components/Layout'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
+import {EuroskyMiniAppInvite} from '#/deltas/components/EuroskyMiniAppInvite'
 import {usePostTile, useTileInstallToggle} from '../actions'
 import {useTileAuthor} from '../author'
 import {TileAuthorRow} from '../components/TileAuthor'
@@ -184,6 +185,7 @@ function TileApp({record, title}: {record: TileRecord; title: string}) {
           <ButtonIcon icon={installed ? UninstallIcon : InstallIcon} />
         </Button>
       </View>
+      <EuroskyMiniAppInvite style={[a.mx_lg, a.mb_lg]} />
     </View>
   )
 }

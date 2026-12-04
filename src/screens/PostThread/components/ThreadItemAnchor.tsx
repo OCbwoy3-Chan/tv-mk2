@@ -87,7 +87,9 @@ import {WhoCanReply} from '#/components/WhoCanReply'
 import {Features, useAnalytics} from '#/analytics'
 import {useNameGradient, useNameStyle} from '#/deltas/feat/avatarDecorations'
 import {useFeedItemFeedback} from '#/features/feedFeedback'
+import {EuroskyMiniAppInvite} from '#/deltas/components/EuroskyMiniAppInvite'
 import {useActorStatus} from '#/features/liveNow'
+import {getTileRef} from '#/features/tiles/record'
 import {PostPoll} from '#/features/pollblue/components/PostPoll'
 import {pollPostParts} from '#/features/pollblue/parse'
 import {app} from '#/lexicons'
@@ -569,6 +571,9 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
                       feedDescriptor={feedItem.feedDescriptor}
                     />
                   </View>
+                )}
+                {post.embed && getTileRef(post) && (
+                  <EuroskyMiniAppInvite style={[a.mt_md, a.mb_sm]} />
                 )}
                 <PostTags post={post} style={[a.pb_0]} />
               </ContentHider>

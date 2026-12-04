@@ -14,6 +14,14 @@ import {useSession} from '#/state/session'
 type StateContext = persisted.Schema['deerVerification']
 type SetContext = (v: persisted.Schema['deerVerification']) => void
 
+export const TENNA_VERIFIER_DID = 'did:plc:oktnkedznwwem3g6utonn664'
+
+const signedOutDefaults: NonNullable<StateContext> = {
+  ...persisted.defaults.deerVerification!,
+  enabled: true,
+  trusted: [TENNA_VERIFIER_DID],
+}
+
 const stateContext = createContext<StateContext>(
   persisted.defaults.deerVerification,
 )
@@ -48,7 +56,11 @@ export function Provider({children}: PropsWithChildren<{}>) {
 }
 
 export function useDeerVerification() {
-  return useContext(stateContext) ?? persisted.defaults.deerVerification!
+  const preferences = useContext(stateContext)
+  const {hasSession} = useSession()
+  return hasSession
+    ? (preferences ?? persisted.defaults.deerVerification!)
+    : signedOutDefaults
 }
 
 export function useDeerVerificationEnabled() {
