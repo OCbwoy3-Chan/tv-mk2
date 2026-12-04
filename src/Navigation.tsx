@@ -446,7 +446,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
       <Stack.Screen
         name="Apps"
         getComponent={() => (TILES_AVAILABLE ? AppsScreen : TileWebOnlyScreen)}
-        options={{title: title(msg`Minis`), requireAuth: true}}
+        options={{title: title(msg`Minis`)}}
       />
       <Stack.Screen
         name="TileApp"
