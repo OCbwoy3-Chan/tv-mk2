@@ -58,7 +58,7 @@ export function EuroskyMiniAppInvite({
           <Text
             style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
             <Trans>
-              Instead of Mu, why not try out tenna.party.
+              Instead of Bluesky or Mu, maybe try tenna.party?
             </Trans>
           </Text>
         </View>
