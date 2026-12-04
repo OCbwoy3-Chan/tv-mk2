@@ -34,6 +34,7 @@ import {Outlet as PortalOutlet} from '#/components/Portal'
 import {WelcomeModal} from '#/components/WelcomeModal'
 import {RedirectOverlay} from '#/ageAssurance/components/RedirectOverlay'
 import {PassiveAnalytics} from '#/analytics/PassiveAnalytics'
+import {PetCompanion} from '#/deltas/eurodeltas/PetCompanion'
 import {useReactionNotifications} from '#/features/bluemoji/reactions/notifications'
 import {SixSevenOutlet} from '#/features/sixSeven'
 import {FlatNavigator, RoutesContainer} from '#/Navigation'
@@ -214,6 +215,7 @@ function ShellInner() {
       <ErrorBoundary>
         <FlatNavigator layout={drawerLayout} />
       </ErrorBoundary>
+      {policyUpdateState.completed && <PetCompanion />}
       <Composer />
       <MutedWordsDialog />
       <SigninDialog />

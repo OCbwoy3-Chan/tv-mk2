@@ -1,6 +1,7 @@
 import {type Client} from '@atproto/lex'
 import {useQuery} from '@tanstack/react-query'
 
+import {createServiceClient} from '#/lib/lexClient'
 import {useCustomAppViewDid} from '#/state/preferences/custom-appview-did'
 import {STALE} from '#/state/queries'
 import {createQueryKey} from '#/state/queries/util'
@@ -11,7 +12,8 @@ import {MU_TILE_POSTS_DOMAIN} from './constants'
 import {getTileRef, type TileRef} from './record'
 
 const TRENDING_WINDOW_MS = 7 * 24 * 60 * 60 * 1000
-const TRENDING_LIMIT = 1024 // L eurosky for capping it at 12
+const TRENDING_LIMIT = 12 // 1024
+const publicSearchClient = createServiceClient('https://api.bsky.app')
 
 async function fetchTrendingTiles(client: Client): Promise<TileRef[]> {
   const search = (sort: 'top' | 'latest') =>
@@ -69,7 +71,10 @@ export function useTrendingTilesQuery() {
       did: currentAccount?.did,
       appview,
     }),
-    queryFn: () => fetchTrendingTiles(client),
+    queryFn: async () => {
+      const tiles = await fetchTrendingTiles(client).catch(() => [])
+      return tiles.length ? tiles : fetchTrendingTiles(publicSearchClient)
+    },
     enabled: TILES_AVAILABLE && !!currentAccount,
     staleTime: STALE.MINUTES.FIVE,
   })

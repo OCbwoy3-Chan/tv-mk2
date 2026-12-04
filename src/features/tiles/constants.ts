@@ -4,7 +4,7 @@
  */
 export const TILE_COLLECTION = 'ing.dasl.masl'
 
-/** Mu's redirect host for Dazzle post cards and catalogue searches. */
+/** Redirect host used by mu.social for app post cards and catalogue searches. */
 export const MU_TILE_POSTS_DOMAIN = 'tiles.mu.social'
 
 /**

@@ -15,8 +15,8 @@ import {device, useStorage} from '#/storage'
 export function useTileWarningCopy() {
   const {t: l} = useLingui()
   return {
-    title: l`Play this Dazzle?`,
-    description: l`A Dazzle is a small app made by the person who posted it. It runs in a sandbox and can't see your account or this app, but depending on your browser it may be able to see your IP address, and it can show anything inside the post. Only play Dazzles you are comfortable with.`,
+    title: l`Play this app?`,
+    description: l`This app was made by the person who posted it. It runs in a sandbox and can't see your account or this app, but depending on your browser it may be able to see your IP address, and it can show anything inside the post. Only play apps you are comfortable with.`,
     confirm: l`Play`,
   }
 }
@@ -72,8 +72,8 @@ export function useTileWarning() {
 
 export function useTilesWebOnlyAlert() {
   const {t: l} = useLingui()
-  const title = l`Dazzles are web-only`
-  const description = l`Open TennaParty in a web browser to play Dazzles.`
+  const title = l`Apps are web-only`
+  const description = l`Open TennaParty in a web browser to play apps.`
   const dismiss = l`OK`
   return useCallback(() => {
     Alert.alert(title, description, [{text: dismiss}])

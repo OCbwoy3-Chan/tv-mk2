@@ -965,8 +965,8 @@ export function DesktopLeftNav({
           {/* EUROSKY: the tiles the account has installed. */}
           <NavItem
             label={l({
-              message: 'Dazzles',
-              context: 'link to the screen of installed Dazzles',
+              message: 'Apps',
+              context: 'link to the screen of installed apps',
             })}
             href="/apps"
             navItem="apps"

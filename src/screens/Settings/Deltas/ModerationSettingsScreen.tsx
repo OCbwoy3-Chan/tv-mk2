@@ -42,7 +42,7 @@ export function DeltasModerationSettingsScreen() {
         </Trans>
       ),
       icon: ShieldIcon,
-    },
+    }
   ]
 
   return (

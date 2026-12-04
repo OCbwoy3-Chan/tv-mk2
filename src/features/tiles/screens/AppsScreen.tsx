@@ -52,8 +52,8 @@ export function AppsScreen(
         <Layout.Header.BackButton />
         <Layout.Header.Content>
           <Layout.Header.TitleText>
-            <Trans context="screen title: the Dazzles the user has installed">
-              Dazzles
+            <Trans context="screen title: the apps the user has installed">
+              Apps
             </Trans>
           </Layout.Header.TitleText>
         </Layout.Header.Content>
@@ -68,7 +68,7 @@ export function AppsScreen(
               Your own creations won't work on <InlineLinkText
                 to="/profile/mu.social"
                 label={l`The profile of mu.social`}>
-                Mu
+                mu.social
               </InlineLinkText> unless you're verified on there.
               Painful, I know. We're not Eurosky, we can't do anything about it.
             </Trans>
@@ -97,7 +97,7 @@ function InstalledTiles() {
     return (
       <View style={[a.p_2xl, a.align_center, a.gap_md]}>
         <Text style={[a.text_md, a.text_center]}>
-          <Trans>Your Dazzles could not be loaded.</Trans>
+          <Trans>Your apps could not be loaded.</Trans>
         </Text>
         <Button
           label={l`Try again`}
@@ -119,7 +119,7 @@ function InstalledTiles() {
       <View style={[a.px_2xl, a.py_5xl, a.align_center, a.gap_md]}>
         <AppsIcon size="3xl" style={t.atoms.text_contrast_low} />
         <Text style={[a.text_lg, a.font_semi_bold, a.text_center]}>
-          <Trans>No Dazzles yet</Trans>
+          <Trans>No apps yet</Trans>
         </Text>
         <Text
           style={[
@@ -130,9 +130,8 @@ function InstalledTiles() {
             {maxWidth: 360},
           ]}>
           <Trans>
-            A Dazzle is a small app that plays inside a post. When you come across
-            one you want to keep, press the install button under the post and it
-            will be here.
+            Apps run inside posts. When you come across one you want to keep,
+            press the install button under the post and it will be here.
           </Trans>
         </Text>
       </View>
@@ -149,7 +148,7 @@ function TrendingTiles() {
   return (
     <View style={[a.border_t, t.atoms.border_contrast_low]}>
       <Text style={[a.px_lg, a.pt_lg, a.text_lg, a.font_bold]}>
-        <Trans>Trending (Eurosky or whatever)</Trans>
+        <Trans>Trending</Trans>
       </Text>
       {isLoading ? (
         <View style={[a.p_lg, a.align_center]}>
@@ -160,7 +159,7 @@ function TrendingTiles() {
       ) : (
         <Text style={[a.p_lg, t.atoms.text_contrast_medium]}>
           {isError ? (
-            <Trans>Trending Dazzles could not be loaded.</Trans>
+            <Trans>Trending apps could not be loaded.</Trans>
           ) : (
             <Trans>Nothing is trending right now.</Trans>
           )}
@@ -176,7 +175,7 @@ function TileGrid({tiles}: {tiles: TileRef[]}) {
   return (
     <View style={[a.flex_row, a.flex_wrap, a.px_sm, a.py_xl]}>
       {tiles.map(tile => (
-        <DazzleGridItem
+        <TileGridItem
           key={tile.uri}
           tile={tile}
           width={`${100 / columns}%`}
@@ -186,7 +185,7 @@ function TileGrid({tiles}: {tiles: TileRef[]}) {
   )
 }
 
-function DazzleGridItem({tile, width}: {tile: TileRef; width: `${number}%`}) {
+function TileGridItem({tile, width}: {tile: TileRef; width: `${number}%`}) {
   const t = useTheme()
   const {t: l} = useLingui()
   const control = Dialog.useDialogControl()
@@ -198,7 +197,7 @@ function DazzleGridItem({tile, width}: {tile: TileRef; width: `${number}%`}) {
   const author = useTileAuthor(tile)
   const parsed = parseTileUri(tile.uri)!
   const manifest = record?.manifest
-  const name = manifest?.short_name || manifest?.name || l`Dazzle`
+  const name = manifest?.short_name || manifest?.name || l`App`
 
   return (
     <View style={[a.align_center, a.py_md, {width}]}>

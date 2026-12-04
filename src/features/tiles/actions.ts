@@ -24,10 +24,10 @@ export function useTileInstallToggle(tile: TileRef | string | undefined) {
   const onInstall = useCallback(async () => {
     try {
       await install()
-      Toast.show(l`Installed. You'll find it under Dazzles.`, {type: 'success'})
+      Toast.show(l`Installed. You'll find it under Apps.`, {type: 'success'})
     } catch (e) {
       logger.warn('tiles: could not install tile', {safeMessage: e, uri})
-      Toast.show(l`Could not install this Dazzle.`, {type: 'error'})
+      Toast.show(l`Could not install this app.`, {type: 'error'})
     }
   }, [install, l, uri])
 
@@ -37,7 +37,7 @@ export function useTileInstallToggle(tile: TileRef | string | undefined) {
       Toast.show(l`Uninstalled.`)
     } catch (e) {
       logger.warn('tiles: could not uninstall tile', {safeMessage: e, uri})
-      Toast.show(l`Could not uninstall this Dazzle.`, {type: 'error'})
+      Toast.show(l`Could not uninstall this app.`, {type: 'error'})
     }
   }, [uninstall, l, uri])
 
@@ -73,7 +73,7 @@ export function usePostTile(): (uri: string) => Promise<void> {
     async (uri: string) => {
       if (!TILES_AVAILABLE) return
       if (await fetchTilesPaused(queryClient)) {
-        Toast.show(l`Dazzles are paused right now, so one can't be posted.`, {
+        Toast.show(l`Apps are paused right now, so one can't be posted.`, {
           type: 'error',
         })
         return

@@ -45,7 +45,7 @@ function WebOnlyTileCard({
 }) {
   const {t: l} = useLingui()
   const showAlert = useTilesWebOnlyAlert()
-  const title = link.title || l`Dazzle`
+  const title = link.title || l`App`
   return (
     <Button label={l`Open ${title}`} onPress={showAlert} style={[a.rounded_md]}>
       {({hovered, pressed}) => (
@@ -110,7 +110,7 @@ function PlayableTileEmbed({
   const [sizing, setSizing] = useState<TileSizing | undefined>()
   // The height the running tile last asked for, over the size protocol.
   const [asked, setAsked] = useState<number | undefined>()
-  const title = link.title || l`Dazzle`
+  const title = link.title || l`App`
   const {height: windowHeight} = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const limits = tileLimits(width, windowHeight - insets.top - insets.bottom)
@@ -128,7 +128,7 @@ function PlayableTileEmbed({
       const paused = await fetchTilesPaused(queryClient)
       if (load.signal.aborted) return
       if (paused) {
-        Toast.show(l`Dazzles are paused right now.`, {type: 'warning'})
+        Toast.show(l`Apps are paused right now.`, {type: 'warning'})
         return
       }
       onOpen?.()
@@ -190,7 +190,7 @@ function PlayableTileEmbed({
       safeMessage: message,
       uri: tile.uri,
     })
-    Toast.show(l`Could not load this Dazzle.`, {type: 'error'})
+    Toast.show(l`Could not load this app.`, {type: 'error'})
     deactivate()
   }
 
@@ -216,7 +216,7 @@ function PlayableTileEmbed({
           }
           action={
             <Button
-              label={l`Stop this Dazzle`}
+              label={l`Stop this app`}
               size="tiny"
               color="secondary"
               onPress={deactivate}>

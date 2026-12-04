@@ -9,6 +9,7 @@ import { Hashtag_Stroke2_Corner0_Rounded as HashtagIcon } from '#/components/ico
 import { Window_Stroke2_Corner2_Rounded as WindowIcon } from '#/components/icons/Window'
 import { InlineLinkText } from '#/components/Link'
 import { TILES_AVAILABLE } from '#/features/tiles/availability'
+import { EuroskyIcon } from '#/components/icons/services/Eurosky'
 
 export function DeltasAppQuirksSettingsScreen() {
   const { t: l } = useLingui()
@@ -37,12 +38,19 @@ export function DeltasAppQuirksSettingsScreen() {
       info: l`Some AppViews might not have implemented Notifications V2.`,
       icon: BellIcon,
     },
+    {
+      type: 'toggle',
+      label: l`Eurosky mode`, // <-- evil!!!! did not verify me to have my tiles work!! just use tenna.party!
+      value: 'euroskyMigrationMode',
+      icon: EuroskyIcon,
+      info: l`Enables Mu features like pets under Eurodeltas. WIP, might not work.`
+    }
   ]
 
   if (TILES_AVAILABLE) {
     settings.push({
       type: 'toggle',
-      label: l`Show "Add Dazzle" button`,
+      label: l`Show "Add app" button`,
       value: 'showAddDazzleButton',
       info: l`Attach mini-apps to your posts. If they're not viewable on Mu, they have to verify you because Eurosky.`,
       icon: WindowIcon,

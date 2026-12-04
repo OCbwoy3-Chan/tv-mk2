@@ -4,6 +4,7 @@ export const deltasPreferencesZodSchema = z
   .object({
     showBlockedMessages: z.boolean().optional(),
     showHiddenList: z.boolean().optional(),
+    hidePolitics: z.boolean().optional(),
     showMdniBadge2: z.boolean().optional(),
     showTealNowPlaying: z.boolean().optional(),
     showAddDazzleButton: z.boolean().optional(),
@@ -14,6 +15,7 @@ export const deltasPreferencesZodSchema = z
     atprotoRkeyV2PrefixDefault: z.string().optional(),
     atprotoRkeyV2SuffixDefault: z.string().optional(),
 
+    euroskyMigrationMode: z.boolean().optional(),
     euroskyNotifWorkaround: z.boolean().optional(),
 
     spoofFediversePost: z.boolean().optional(),

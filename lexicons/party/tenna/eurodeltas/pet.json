@@ -1,0 +1,26 @@
+{
+  "lexicon": 1,
+  "id": "party.tenna.eurodeltas.pet",
+  "defs": {
+    "main": {
+      "type": "record",
+      "key": "literal:self",
+      "record": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "pet"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "pet": {
+            "type": "ref",
+            "ref": "party.tenna.eurodeltas.petCatalog#entry"
+          }
+        }
+      }
+    }
+  }
+}

@@ -43,6 +43,7 @@ import {
 import {Outlet as PortalOutlet} from '#/components/Portal'
 import {RedirectOverlay} from '#/ageAssurance/components/RedirectOverlay'
 import {PassiveAnalytics} from '#/analytics/PassiveAnalytics'
+import {PetCompanion} from '#/deltas/eurodeltas/PetCompanion'
 import {IS_ANDROID, IS_IOS, IS_LIQUID_GLASS} from '#/env'
 import {useReactionNotifications} from '#/features/bluemoji/reactions/notifications'
 import {SixSevenOutlet} from '#/features/sixSeven'
@@ -108,6 +109,7 @@ function ShellInner() {
           <TabsNavigator layout={drawerLayout} />
         </ErrorBoundary>
       </View>
+      {policyUpdateState.completed && <PetCompanion />}
       <Composer />
       <MutedWordsDialog />
       <SigninDialog />

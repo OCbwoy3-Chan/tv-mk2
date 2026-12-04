@@ -6,6 +6,7 @@ import { createNativeStackNavigatorWithAuth } from '#/view/shell/createNativeSta
 import { deltaDeferredNamedScreen } from './lib/DeltaNavigationLib'
 
 export type DeltasNavigatorParams = {
+  EurodeltasPets: undefined
   DeltasSettings: undefined
   DeltasDecorationsSettingsScreen: undefined
   DeltasBadgeSettingsScreen: undefined
@@ -23,6 +24,7 @@ export const DeltasRoutes: Record<
   keyof DeltasNavigatorParams,
   string | string[]
 > = {
+  EurodeltasPets: '/settings/deltas/eurodeltas/pets',
   DeltasSettings: '/settings/deltas',
   DeltasBadgeSettingsScreen: '/settings/deltas/badge',
   DeltasModerationSettingsScreen: '/settings/deltas/moderation',
@@ -67,6 +69,11 @@ const DeltasAtmosphereIntegrationsSettingsScreen = deltaDeferredNamedScreen(
   'DeltasAtmosphereIntegrationsSettingsScreen',
 )
 
+const EurodeltasPetsScreen = deltaDeferredNamedScreen(
+  () => require('#/deltas/eurodeltas/PetsSettings'),
+  'EurodeltasPetsScreen',
+)
+
 export function DeltasCommonStacks({
   props: { Stack, title },
 }: {
@@ -78,6 +85,11 @@ export function DeltasCommonStacks({
 }) {
   return (
     <>
+      <Stack.Screen
+        name="EurodeltasPets"
+        getComponent={() => EurodeltasPetsScreen}
+        options={{title: title(msg`Companion`)}}
+      />
       <Stack.Screen
         name="DeltasSettings"
         getComponent={() => DeltasSettingsScreen}

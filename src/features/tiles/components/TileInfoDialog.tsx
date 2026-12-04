@@ -58,7 +58,7 @@ function TileInfo({uri, canOpen}: {uri: string; canOpen: boolean}) {
   const postTile = usePostTile()
   const parsed = parseTileUri(uri)
   const manifest = record?.manifest
-  const name = manifest?.name || manifest?.short_name || l`Dazzle`
+  const name = manifest?.name || manifest?.short_name || l`App`
   const screenshot = record
     ? tileScreenshotUrl(record.manifest, record.pds, record.did)
     : undefined
@@ -104,7 +104,7 @@ function TileInfo({uri, canOpen}: {uri: string; canOpen: boolean}) {
           <Text
             style={[a.text_md, a.leading_snug, t.atoms.text_contrast_medium]}>
             <Trans>
-              This Dazzle can't be found any more. Its author may have removed it.
+              This app can't be found any more. Its author may have removed it.
             </Trans>
           </Text>
         ) : (

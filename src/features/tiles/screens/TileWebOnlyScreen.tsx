@@ -17,7 +17,7 @@ export function TileWebOnlyScreen() {
         <Layout.Header.BackButton />
         <Layout.Header.Content>
           <Layout.Header.TitleText>
-            <Trans>Dazzles</Trans>
+            <Trans>Apps</Trans>
           </Layout.Header.TitleText>
         </Layout.Header.Content>
         <Layout.Header.Slot />
@@ -25,7 +25,7 @@ export function TileWebOnlyScreen() {
       <Layout.Content>
         <View style={[a.p_lg]}>
           <Text style={a.text_md}>
-            <Trans>Open TennaParty in a web browser to play Dazzles.</Trans>
+            <Trans>Open tenna.party in a web browser to play apps.</Trans>
           </Text>
         </View>
       </Layout.Content>

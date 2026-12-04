@@ -1610,7 +1610,7 @@ export const ComposePost = ({
       } else if (e instanceof EmbeddingDisabledError) {
         err = l`This post's author has disabled quote posts.`
       } else if (e instanceof TilesPausedError) {
-        err = l`Dazzles are paused right now, so this one can't be posted.`
+        err = l`Apps are paused right now, so this one can't be posted.`
       }
       setError(err)
       setIsPublishing(false)
@@ -2968,7 +2968,7 @@ function ComposerFooter({
   const hasPoll = !!post.embed.poll
   const hasEvent = !!post.embed.event
   const {showAddDazzleButton} = useDeltasPreferences()
-  const showDazzleButton = TILES_AVAILABLE && showAddDazzleButton
+  const showTileButton = TILES_AVAILABLE && showAddDazzleButton
   const showEmojiPicker = IS_WEB && gtPhone
   const [footerWidth, setFooterWidth] = useState(0)
   const [trailingWidth, setTrailingWidth] = useState(0)
@@ -2978,7 +2978,7 @@ function ComposerFooter({
    * are fixed (icon plus padding), so the fit is computed rather than measured
    * per button, which would flip back and forth as the row changed.
    */
-  const leadingSlots = 3 + Number(showEmojiPicker) + Number(showDazzleButton)
+  const leadingSlots = 3 + Number(showEmojiPicker) + Number(showTileButton)
   const foldExtras =
     footerWidth > 0 &&
     (leadingSlots + 2) * TOOLBAR_SLOT_WIDTH >
@@ -3114,7 +3114,7 @@ function ComposerFooter({
                 onSelectGif={onSelectGif}
                 disabled={!!media || hasPoll || hasEvent}
               />
-              {showDazzleButton && (
+              {showTileButton && (
                 <AddTileButton
                   disabled={!!media || !!post.embed.link}
                   onAttach={attachTile}

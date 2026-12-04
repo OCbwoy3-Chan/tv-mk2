@@ -1,29 +1,28 @@
-import { Trans, useLingui } from '@lingui/react/macro'
-import { type NativeStackScreenProps } from '@react-navigation/native-stack'
-import { DeltasNavigatorParams } from '#/deltas/DeltasNavigation'
+import {View} from 'react-native'
+import {Image} from 'expo-image'
+import {Trans, useLingui} from '@lingui/react/macro'
+import {type NativeStackScreenProps} from '@react-navigation/native-stack'
 
+import {useNavigationDeduped} from '#/lib/hooks/useNavigationDeduped'
+import {useSession} from '#/state/session'
 import * as SettingsList from '#/screens/Settings/components/SettingsList'
-import { atoms as a, useBreakpoints, useTheme } from '#/alf'
-import { Admonition } from '#/components/Admonition'
-import { RunesScreenLayout } from '../RunesSettings/components/RunesScreenLayout'
-import { createStaticClick, InlineLinkText, Link } from '#/components/Link'
-import { useNavigationDeduped } from '#/lib/hooks/useNavigationDeduped'
-import { View } from 'react-native'
-import { Text } from '#/components/Typography'
-import { DeltasSubItem } from './components/SettingsSubItem'
-import { Divider } from '#/components/Divider'
-import { PaintRoller_Stroke2_Corner2_Rounded as PaintRollerIcon } from '#/components/icons/PaintRoller'
-import { UserCircle_Stroke2_Corner0_Rounded as UserCircleIcon } from '#/components/icons/UserCircle'
-import { ShieldCheck_Stroke2_Corner0_Rounded as ShieldCheckIcon } from '#/components/icons/Shield'
-import { Hashtag_Stroke2_Corner0_Rounded as HashtagIcon } from '#/components/icons/Hashtag'
-import { useSession } from '#/state/session'
-import { useVipStatusQuery } from '#/deltas/lib/vipEntitlement'
-import { Star_Stroke2_Corner0_Rounded as StarIcon } from '#/components/icons/Star'
-import { Globe_Stroke2_Corner0_Rounded as GlobeIcon } from '#/components/icons/Globe'
-import * as Device from 'expo-device'
-import { IS_WEB } from '#/env'
-import { Image } from 'expo-image'
-import { Pressable } from '#/components/Pressable'
+import {RunesScreenLayout} from '#/screens/Settings/RunesSettings/components/RunesScreenLayout'
+import {atoms as a, useBreakpoints, useTheme} from '#/alf'
+import {Admonition} from '#/components/Admonition'
+import {Divider} from '#/components/Divider'
+import {Globe_Stroke2_Corner0_Rounded as GlobeIcon} from '#/components/icons/Globe'
+import {Hashtag_Stroke2_Corner0_Rounded as HashtagIcon} from '#/components/icons/Hashtag'
+import {PaintRoller_Stroke2_Corner2_Rounded as PaintRollerIcon} from '#/components/icons/PaintRoller'
+import {EuroskyIcon} from '#/components/icons/services/Eurosky'
+import {ShieldCheck_Stroke2_Corner0_Rounded as ShieldCheckIcon} from '#/components/icons/Shield'
+import {Star_Stroke2_Corner0_Rounded as StarIcon} from '#/components/icons/Star'
+import {UserCircle_Stroke2_Corner0_Rounded as UserCircleIcon} from '#/components/icons/UserCircle'
+import {createStaticClick, InlineLinkText, Link} from '#/components/Link'
+import {Text} from '#/components/Typography'
+import {type DeltasNavigatorParams} from '#/deltas/DeltasNavigation'
+import {useEurodeltasAvailable} from '#/deltas/eurodeltas/petQueries'
+import {useVipStatusQuery} from '#/deltas/lib/vipEntitlement'
+import {DeltasSubItem} from './components/SettingsSubItem'
 
 type Props = NativeStackScreenProps<DeltasNavigatorParams>
 
@@ -33,6 +32,7 @@ export function DeltasSettingsScreen({ }: Props) {
     const { gtMobile } = useBreakpoints();
     const navigation = useNavigationDeduped();
 
+    const showEurodeltas = useEurodeltasAvailable();
     const user = useSession();
     const { data: hasVip, isLoading } = useVipStatusQuery(user.currentAccount?.did);
 
@@ -197,6 +197,24 @@ export function DeltasSettingsScreen({ }: Props) {
                     </>}
                 </View>
             </View>
+            {showEurodeltas && (
+                <View style={[a.pt_lg, a.px_lg, gtMobile && a.px_2xl]}>
+                    <Text style={[a.text_md, a.font_semi_bold, a.pb_md, t.atoms.text_contrast_high]}>
+                        <Trans>Eurodeltas</Trans>
+                    </Text>
+                    <View style={[a.rounded_md, a.overflow_hidden, t.atoms.bg_contrast_25]}>
+                        <Link to="/settings/deltas/eurodeltas/pets" label={l`Pets`}>
+                            {state => (
+                                <DeltasSubItem
+                                    title={l`Pets`}
+                                    icon={EuroskyIcon}
+                                    style={[(state.hovered || state.pressed) && t.atoms.bg_contrast_50]}
+                                />
+                            )}
+                        </Link>
+                    </View>
+                </View>
+            )}
             <View style={[a.pt_lg]}>
                 <Image
                     source={require('#/../assets/kris_overworld_splat.png')}

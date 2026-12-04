@@ -12,7 +12,7 @@ export const TILES_NATIVE_ENABLED: boolean =
 /**
  * Whether this build has tiles at all. Every tiles gate asks this before
  * anything else, the remote policy included: when false nothing about a tile
- * is fetched or played. Dazzle cards and routes explain that playback is
+ * is fetched or played. App cards and routes explain that playback is
  * web-only.
  */
 export const TILES_AVAILABLE: boolean = !IS_NATIVE || TILES_NATIVE_ENABLED

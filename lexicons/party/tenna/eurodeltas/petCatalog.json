@@ -1,0 +1,251 @@
+{
+  "lexicon": 1,
+  "id": "party.tenna.eurodeltas.petCatalog",
+  "defs": {
+    "main": {
+      "type": "record",
+      "key": "literal:self",
+      "record": {
+        "type": "object",
+        "required": [
+          "pets"
+        ],
+        "properties": {
+          "pets": {
+            "type": "array",
+            "items": {
+              "type": "ref",
+              "ref": "#entry"
+            },
+            "maxLength": 32
+          }
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "required": [
+        "species",
+        "variant",
+        "label",
+        "frame",
+        "cols",
+        "rows",
+        "size",
+        "clips",
+        "loopStates",
+        "behavior",
+        "sheet"
+      ],
+      "properties": {
+        "species": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "variant": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "frame": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        },
+        "cols": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 160
+        },
+        "hitbox": {
+          "type": "ref",
+          "ref": "#hitbox"
+        },
+        "clips": {
+          "type": "array",
+          "items": {
+            "type": "ref",
+            "ref": "#clip"
+          },
+          "maxLength": 48
+        },
+        "loopStates": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 48
+          },
+          "maxLength": 48
+        },
+        "behavior": {
+          "type": "ref",
+          "ref": "#behavior"
+        },
+        "sheet": {
+          "type": "blob",
+          "accept": [
+            "image/png"
+          ],
+          "maxSize": 1000000
+        }
+      }
+    },
+    "hitbox": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 127
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 127
+        },
+        "w": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        },
+        "h": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        }
+      }
+    },
+    "clip": {
+      "type": "object",
+      "required": [
+        "name",
+        "row",
+        "frames",
+        "fps",
+        "pad"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "row": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 63
+        },
+        "col": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 63
+        },
+        "frames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        },
+        "fps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "pad": {
+          "type": "integer",
+          "minimum": -128,
+          "maximum": 128
+        }
+      }
+    },
+    "behavior": {
+      "type": "object",
+      "required": [
+        "idle",
+        "walk",
+        "walkSpeed",
+        "ambient",
+        "reactions"
+      ],
+      "properties": {
+        "idle": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "walk": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "walkSpeed": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "walkFacesRight": {
+          "type": "boolean"
+        },
+        "ambient": {
+          "type": "array",
+          "items": {
+            "type": "ref",
+            "ref": "#ambient"
+          },
+          "maxLength": 32
+        },
+        "reactions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 48
+          },
+          "maxLength": 32
+        }
+      }
+    },
+    "ambient": {
+      "type": "object",
+      "required": [
+        "state",
+        "min",
+        "max"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "enter": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "min": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60000
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60000
+        }
+      }
+    }
+  }
+}

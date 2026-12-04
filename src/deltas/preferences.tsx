@@ -15,6 +15,7 @@ type DeltasPreferences = {
   atprotoRkeyV2PrefixDefault: string
   atprotoRkeyV2SuffixDefault: string
 
+  euroskyMigrationMode: boolean
   euroskyNotifWorkaround: boolean
 
   spoofFediversePost: boolean
@@ -37,6 +38,7 @@ const defaults: DeltasPreferences = {
   atprotoRkeyV2PrefixDefault: '',
   atprotoRkeyV2SuffixDefault: '',
 
+  euroskyMigrationMode: false,
   euroskyNotifWorkaround: false,
 
   spoofFediversePost: false,

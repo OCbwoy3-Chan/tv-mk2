@@ -54,7 +54,7 @@ function TileInstallControl({
       big={big}
       active={!!installed}
       activeColor={t.palette.primary_500}
-      label={installed ? l`Uninstall this Dazzle` : l`Install this Dazzle`}
+      label={installed ? l`Uninstall this app` : l`Install this app`}
       onPress={toggle}
       hitSlop={hitSlop}>
       <PostControlButtonIcon icon={installed ? InstalledIcon : InstallIcon} />
