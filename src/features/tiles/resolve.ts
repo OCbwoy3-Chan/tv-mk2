@@ -6,7 +6,7 @@ import {com} from '#/lexicons'
 import {TILES_AVAILABLE, TilesUnavailableError} from './availability'
 import {TILE_COLLECTION} from './constants'
 import {parseTileUri} from './detect'
-import {resolveDidAndPds} from './identity'
+import {resolveTileRepo} from './pds'
 import {type TileManifest, tileScreenshotUrl} from './manifest'
 import {type TileRef} from './record'
 import {makeTileThumb} from './thumb'
@@ -35,7 +35,7 @@ export async function fetchTileRecord(uri: string): Promise<TileRecord> {
   if (!TILES_AVAILABLE) throw new TilesUnavailableError()
   const parsed = parseTileUri(uri)
   if (!parsed) throw new NotATileError(uri)
-  const {did, pds} = await resolveDidAndPds(parsed.repo)
+  const {did, pds} = await resolveTileRepo(parsed.repo)
   const client = createServiceClient(pds)
   const record = await client.call(com.atproto.repo.getRecord, {
     repo: did as AtIdentifierString,
