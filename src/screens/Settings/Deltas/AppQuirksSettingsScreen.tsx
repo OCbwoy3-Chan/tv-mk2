@@ -8,6 +8,7 @@ import { BellRinging_Stroke2_Corner0_Rounded as BellIcon } from '#/components/ic
 import { Hashtag_Stroke2_Corner0_Rounded as HashtagIcon } from '#/components/icons/Hashtag'
 import { Window_Stroke2_Corner2_Rounded as WindowIcon } from '#/components/icons/Window'
 import { InlineLinkText } from '#/components/Link'
+import { MuffinIcon } from '#/components/icons/Muffin'
 import { TILES_AVAILABLE } from '#/features/tiles/availability'
 import { EuroskyIcon } from '#/components/icons/services/Eurosky'
 
@@ -44,6 +45,22 @@ export function DeltasAppQuirksSettingsScreen() {
       value: 'euroskyMigrationMode',
       icon: EuroskyIcon,
       info: l`Enables Mu features like pets under Eurodeltas. WIP, might not work.`
+    },
+    {
+      type: 'toggle',
+      label: l`Muffin`,
+      value: 'muffin',
+      icon: MuffinIcon,
+      info: (
+        <Trans>
+          muffin button.{' '}
+          <InlineLinkText
+            to="/profile/did:plc:sgi76z3gpjpxcdg6ohrmaahz/post/3n3u7y4dvhk2j"
+            label={l`a post asking this to be added`}>
+            hell yeah
+          </InlineLinkText>.
+        </Trans>
+      )
     }
   ]
 
@@ -52,7 +69,7 @@ export function DeltasAppQuirksSettingsScreen() {
       type: 'toggle',
       label: l`Show "Add app" button`,
       value: 'showAddDazzleButton',
-      info: l`Attach mini-apps to your posts. If they're not viewable on Mu, they have to verify you because Eurosky.`,
+      info: l`Add mini-apps to your posts. Not supported on software made by Eurosky.`,
       icon: WindowIcon,
     })
   }

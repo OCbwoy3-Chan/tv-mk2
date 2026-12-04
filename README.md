@@ -20,6 +20,9 @@ Fixes and changes:
 - Custom emojis in DMs
 - [Parfait](https://parfait.social) and [pckt](https://pckt.blog) rich text support (from [purrsky](https://github.com/uwx/purrsky))
 
+Eurosky (needs eurodeltas to be enabled):
+- Pets (manual uploads)
+
 Profile stuff:
 - Profile Bages (character + kin)
 - *Enhanced* Eurosky+ Profile Decorations (for free)
@@ -32,7 +35,8 @@ Moderation options:
 App quirk options:
 - More customizable & vanity post TIDs/rkeys (e.g. `deltarunetmrw`)
 - Notifications V2 AppView compat workaround
-- AppView notification prefs migrator 
+- AppView notification prefs migrator
+- [Muffin button](https://tenna.party/profile/did:plc:sgi76z3gpjpxcdg6ohrmaahz/post/3n3u7y4dvhk2j)
 
 [Deltas+](http://tenna.party/settings/deltas/plus) gated options:
 - Spoof Fediverse (Bridgy Fed) posts and their text

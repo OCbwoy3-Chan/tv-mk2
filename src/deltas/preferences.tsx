@@ -18,6 +18,8 @@ type DeltasPreferences = {
   euroskyMigrationMode: boolean
   euroskyNotifWorkaround: boolean
 
+  muffin: boolean,
+
   spoofFediversePost: boolean
 
   spoofViaEnabled: boolean
@@ -40,6 +42,8 @@ const defaults: DeltasPreferences = {
 
   euroskyMigrationMode: false,
   euroskyNotifWorkaround: false,
+
+  muffin: false,
 
   spoofFediversePost: false,
 

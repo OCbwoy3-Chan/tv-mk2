@@ -18,6 +18,8 @@ export const deltasPreferencesZodSchema = z
     euroskyMigrationMode: z.boolean().optional(),
     euroskyNotifWorkaround: z.boolean().optional(),
 
+    muffin: z.boolean().optional(),
+
     spoofFediversePost: z.boolean().optional(),
 
     spoofViaEnabled: z.boolean().optional(),

@@ -37,10 +37,12 @@ import {atoms as a, useBreakpoints, useTheme} from '#/alf'
 import {EphemeralAccountSwitcherFromScope} from '#/components/EphemeralAccountSwitcher'
 import {useEphemeralAccountError} from '#/components/hooks/useEphemeralAccountError'
 import {useEphemeralPostToggle} from '#/components/hooks/useEphemeralPostToggle'
+import {MuffinIcon} from '#/components/icons/Muffin'
 import {useFormatPostStatCount} from '#/components/PostControls/util'
 import * as Skele from '#/components/Skeleton'
 import * as Toast from '#/components/Toast'
 import {useAnalytics} from '#/analytics'
+import {useDeltasPreferences} from '#/deltas/preferences'
 import {ReactionBar} from '#/features/bluemoji/reactions/ReactionBar'
 import {useFeedItemFeedback} from '#/features/feedFeedback'
 import {TileInstallButton} from '#/features/tiles/components/TileInstallButton'
@@ -89,6 +91,7 @@ function PostControlsInner({
   const ax = useAnalytics()
   const t = useTheme()
   const {t: l} = useLingui()
+  const {muffin} = useDeltasPreferences()
   const {openComposer} = useOpenComposer()
   const feedItem = useFeedItemFeedback()
   const {feedDescriptor} = feedItem
@@ -535,6 +538,19 @@ function PostControlsInner({
                 right: secondaryControlSpacingStyles.gap / 2,
               }}
             />
+          )}
+          {muffin && (
+            <PostControlButton
+              testID="postMuffinBtn"
+              big={big}
+              label={l`Muffin`}
+              onPress={() => Toast.show(l`Muffin!`)}
+              hitSlop={{
+                left: secondaryControlSpacingStyles.gap / 2,
+                right: secondaryControlSpacingStyles.gap / 2,
+              }}>
+              <PostControlButtonIcon icon={MuffinIcon} />
+            </PostControlButton>
           )}
           {/* EUROSKY: a post that carries a tile can install it; renders nothing otherwise. */}
           <TileInstallButton
