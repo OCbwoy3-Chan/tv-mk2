@@ -24,7 +24,7 @@ export function useTileInstallToggle(tile: TileRef | string | undefined) {
   const onInstall = useCallback(async () => {
     try {
       await install()
-      Toast.show(l`Installed. You'll find it under Apps.`, {type: 'success'})
+      Toast.show(l`Installed. You'll find it under Minis. The apps you install are public, like your follows.`, {type: 'success'})
     } catch (e) {
       logger.warn('tiles: could not install tile', {safeMessage: e, uri})
       Toast.show(l`Could not install this app.`, {type: 'error'})
