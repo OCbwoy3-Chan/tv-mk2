@@ -132,6 +132,7 @@ bskyogcard/src/assets/fonts/noto-*
 # Witchsky maybe
 .direnv
 .wrangler
+.cloudflare/
 
 # bskyweb build output
 bskyweb/static/media/*.webp

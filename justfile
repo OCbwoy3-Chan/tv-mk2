@@ -42,7 +42,7 @@ dev-web:
 
 [group('dev')]
 dev-web-functions: build-web
-    wrangler pages dev ./dist
+    pnpm exec cf dev --mode main
 
 [group('lint')]
 typecheck:

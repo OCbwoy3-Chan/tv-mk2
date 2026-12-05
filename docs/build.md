@@ -18,6 +18,8 @@ The production Browserslist policy in `package.json` sets fixed minimums:
 | Safari (macOS and iOS) | 15.4 |
 | Samsung Internet | 18 |
 
+For the TennaParty web deployment and local Worker preview, see [Deploy the web app](deploy-web.md).
+
 Run `pnpm build-web` and then `pnpm check-web-browser-support` to check every
 Metro JavaScript chunk against these targets. The existing PR bundle-analyzer
 job runs the check after its web export, without building a second bundle.

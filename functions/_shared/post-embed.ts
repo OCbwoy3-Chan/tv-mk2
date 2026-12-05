@@ -1,3 +1,4 @@
+import {type RouteContext} from '../worker'
 import {
   renderPostComponentEmbed,
   serializeComponentEmbed,
@@ -9,6 +10,16 @@ import {
   type ProfileView,
   renderHandleString,
 } from './profile-embed.ts'
+
+type RewriterElement = {
+  append(content: string, options: {html: boolean}): void
+  setInnerContent(content: string): void
+}
+
+declare class HTMLRewriter {
+  on(selector: string, handler: {element(element: RewriterElement): void}): this
+  transform(response: Response): Response
+}
 
 type Facet = {
   features?: Array<{$type?: string; uri?: string}>
@@ -341,9 +352,12 @@ function renderVideoComponentEmbed({
    * Script content is not HTML-escaped, and the payload has no raw `<` left,
    * so it is appended as markup rather than through the escaping template.
    */
-  return new HtmlSafeString([
-    `<script id="discord:component-embed" type="application/json">${serializeComponentEmbed(embed)}</script>`,
-  ])
+  return new HtmlSafeString(
+    [
+      `<script id="discord:component-embed" type="application/json">${serializeComponentEmbed(embed)}</script>`,
+    ],
+    [],
+  )
 }
 
 /**
@@ -395,6 +409,7 @@ export function renderHeadMeta({
     ? html`
         <link rel="alternate" href="${uri}" />
         <meta name="at:canonical" content="${uri}" />
+        <meta name="at:author" content="at://${author.did}" />
       `
     : ''
 
@@ -421,14 +436,14 @@ class HeadHandler {
     this.url = url
     this.postTextString = postTextString
   }
-  async element(element) {
+  element(element: RewriterElement) {
     element.append(
       renderHeadMeta({
         appName: 'tenna.party',
         postText: this.postTextString,
         thread: this.thread,
         url: this.url,
-      }),
+      }).toString(),
       {html: true},
     )
   }
@@ -439,7 +454,7 @@ class TitleHandler {
   constructor(thread: Thread) {
     this.thread = thread
   }
-  async element(element) {
+  element(element: RewriterElement) {
     element.setInnerContent(renderHandleString(this.thread.post.author))
   }
 }
@@ -451,7 +466,7 @@ class NoscriptHandler {
     this.thread = thread
     this.postTextString = postTextString
   }
-  async element(element) {
+  element(element: RewriterElement) {
     element.append(
       html`
         <div id="bsky_post_summary">
@@ -464,16 +479,15 @@ class NoscriptHandler {
           <p id="bsky_post_text">${this.postTextString}</p>
           <p id="bsky_post_indexedat">${this.thread.post.indexedAt}</p>
         </div>
-      `,
+      `.toString(),
       {html: true},
     )
   }
 }
 
-export async function handlePostEmbed(context) {
+export async function handlePostEmbed(context: RouteContext) {
   const {request, env} = context
-  const {handleOrDID, rkey}: {handleOrDID: string; rkey: string} =
-    context.params
+  const {handleOrDID, rkey} = context.params
 
   return renderCachedEmbed({
     request,

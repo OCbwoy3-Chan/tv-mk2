@@ -1,8 +1,7 @@
+import {type RouteContext} from '../../../worker'
 import {escapeHtml, resolveTheme, themeColorSets} from '../../../theme/_shared'
 
-type Env = {ASSETS?: Fetcher}
-
-export const onRequestGet: PagesFunction<Env> = async context => {
+export const onRequestGet = async (context: RouteContext) => {
   try {
     const name = String(context.params.name)
     const rkey = String(context.params.rkey)

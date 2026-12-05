@@ -1,8 +1,8 @@
 # Cloudflare embed routing
 
-The Pages Functions bundle is intentionally limited by `web/_routes.json` to
-URLs below `/__embed/profile/`. Normal `/profile/...` navigation is served by
-Pages as a static SPA request and does not count as a Workers request.
+Workers Static Assets serves ordinary `/profile/…` navigation from the SPA.
+The embed handlers run on `/__embed/profile/…`, and theme share links have
+their own Worker route in `cloudflare.config.ts`.
 
 The public URL still needs Open Graph metadata when a social service fetches a
 shared link. Configure one zone-level **URL Rewrite Transform Rule** before
@@ -10,13 +10,13 @@ deploying these routes.
 
 ## Transform Rule
 
-In **Cloudflare Dashboard > witchsky.app > Rules > Overview**, create a **URL
+In **Cloudflare Dashboard > tenna.party > Rules > Overview**, create a **URL
 Rewrite Rule** named `Route link preview bots to embed functions`.
 
 Use this custom filter expression:
 
 ```text
-http.host eq "witchsky.app"
+http.host eq "tenna.party"
 and http.request.method in {"GET" "HEAD"}
 and starts_with(http.request.uri.path, "/profile/")
 and (
@@ -54,35 +54,44 @@ starts_with(raw.http.request.uri.path, "/__embed/")
 
 `raw.http.request.uri.path` remains the visitor's original path. It is
 `/profile/...` for a request changed by the Transform Rule, but `/__embed/...`
-for someone attempting to call the Function route directly.
+for someone attempting to call the Worker route directly.
 
 ## Rollout and verification
 
-Create the Transform Rule first, then deploy the Pages project. After deploy:
+During the [Workers cutover](deploy-web.md), verify the Transform Rule and then check both request paths.
 
 ```sh
-# Browser navigation: static SPA response; should not appear in Functions metrics.
-curl -I -A 'Mozilla/5.0' https://witchsky.app/profile/<handle>
+# Browser navigation should bypass the Worker.
+curl -I -H 'Sec-Fetch-Mode: navigate' -A 'Mozilla/5.0' https://tenna.party/profile/HANDLE
 
-# Link preview: rewritten to the cached Pages Function response.
-curl -I -A 'Twitterbot/1.0' https://witchsky.app/profile/<handle>
+# A link preview is rewritten to the Worker.
+curl -A 'Twitterbot/1.0' https://tenna.party/profile/HANDLE
 ```
 
 Verify the crawler response contains the Open Graph tags with a GET request.
 Repeat it in the same region and check `X-Witchsky-Embed-Cache`: the first
 response should be `MISS` and a warmed response should be `HIT`.
 
-In **Workers & Pages > witchsky > Functions Metrics**, only crawler requests
-should remain. Cache hits still invoke a Pages Function, but they avoid the
-Bluesky API call and HTML rendering. Profile previews are cached for one hour;
-immutable post previews are cached for one day. The route split is what removes
-ordinary browser requests from the daily Workers request quota.
+In **Workers & Pages > tenna-party > Observability**, check that ordinary
+profile navigation bypasses the Worker while rewritten crawler requests invoke
+it. A cache hit skips the Bluesky API call and HTML rendering. Profile previews
+are cached for one hour and immutable post previews for one day.
 
-If Functions ever exhaust the free daily quota, set the Pages project to
-**Fail open** under **Settings > Runtime** so static application pages continue
-to work.
+## AT Protocol tags
 
-## Video posts
+Post preview HTML includes `at:canonical` with the DID-based
+`app.bsky.feed.post` URI and `at:author` with the author’s DID URI. The
+ATProto Touchers Discord integration uses the canonical URI to look up the
+post. These tags are part of the existing cached HTML response and use the
+same AppView lookup as the Open Graph preview. There is no separate metadata
+endpoint. If a separate Discord bot fetches the shared URL itself, its user
+agent must match the Transform Rule to receive the server-rendered tags.
+
+Normal profile and post navigation bypasses Worker code. Rewritten crawler
+requests count toward Workers usage, including Cache API hits. Cache hits
+avoid repeated AppView lookups and HTML generation.
+
+## Open Graph fallback for video posts
 
 A post with a video cannot use Open Graph alone. Discord switches to its player
 layout whenever `og:video` or `twitter:card` is `player`, and that layout renders
@@ -100,6 +109,5 @@ component embed is omitted and the card carries the text instead.
 Discord fetches the media itself, so the video URL must be playable: the PDS
 serves blobs with `Content-Disposition: attachment` and without range support.
 `functions/video/[did]/[cid].ts` re-serves the blob with a video content type,
-`Accept-Ranges`, and range slicing for files up to 50 MB. `/video/*` is in the
-`web/_routes.json` include list, so these fetches are Pages Function requests
-(Cloudflare caches them for a day, keyed by the immutable blob URL).
+`Accept-Ranges`, and range slicing for files up to 50 MB. The Worker handles `/video/*/*` and caches responses for a day, keyed by the
+immutable blob URL.

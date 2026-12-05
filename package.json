@@ -65,6 +65,7 @@
     "use-build-number": "./scripts/useBuildNumberEnv.sh",
     "use-build-number-with-bump": "./scripts/useBuildNumberEnvWithBump.sh",
     "build-web": "EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH=${EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH:-1} EXPO_UNSTABLE_TREE_SHAKING=${EXPO_UNSTABLE_TREE_SHAKING:-1} expo export --platform web --source-maps && node ./scripts/post-web-build.js && node ./scripts/build-pwa.js",
+    "build-workers": "node ./scripts/prepare-workers-assets.js && cf build",
     "pwa:icons": "node ./scripts/build-pwa-icons.js",
     "check-web-browser-support": "es-check checkBrowser 'dist/static/_expo/static/js/web/**/*.js' --module --checkFeatures --browserslistEnv=production --ignore=Uint8ArrayFromBase64,Uint8ArrayToBase64 --noColor --ignoreFile scripts/web-browser-feature-exceptions.json",
     "build-all": "pnpm intl:build && pnpm use-build-number-with-bump eas build --local --platform all",
@@ -350,6 +351,7 @@
     "babel-plugin-module-resolver": "^5.0.2",
     "babel-plugin-react-compiler": "1.0.0",
     "babel-preset-expo": "~58.0.24",
+    "cf": "1.0.0-rc.7",
     "eas-build-cache-provider": "24.8.0",
     "es-check": "9.8.1",
     "eslint-plugin-bsky-internal": "link:lint-rules",
@@ -371,7 +373,7 @@
     "ts-plugin-sort-import-suggestions": "^1.0.4",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "workbox-build": "^7.4.1",
-    "wrangler": "^4.120.0"
+    "wrangler": "4.171.0"
   },
   "browserslist": {
     "production": [

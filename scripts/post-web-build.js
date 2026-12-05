@@ -188,7 +188,9 @@ for (const [source, target] of [
   ['bskyweb/static/.well-known', '.well-known'],
   ['witchsky-static-about', 'about'],
   ['web/_headers', '_headers'],
-  ['web/_routes.json', '_routes.json'],
+  ...(fs.existsSync(path.join(projectRoot, 'web/_redirects'))
+    ? [['web/_redirects', '_redirects']]
+    : []),
 ]) {
   const destination = path.join(distDir, target)
   fs.mkdirSync(path.dirname(destination), {recursive: true})
@@ -203,7 +205,7 @@ copyDir(
   path.join(bskywebStatic, 'fonts'),
 )
 
-/* Metro embeds /static in chunk and asset URLs for the Go server. Pages needs
+/* Metro embeds /static in chunk and asset URLs for the Go server. Workers needs
  * that same directory layout when dist is served directly. */
 for (const directory of ['_expo', 'assets', 'favicon.ico']) {
   const destination = path.join(distDir, 'static', directory)

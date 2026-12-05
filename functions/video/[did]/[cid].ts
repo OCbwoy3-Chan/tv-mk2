@@ -1,3 +1,5 @@
+import {type RouteContext} from '../../worker'
+
 /*
  * /video/<did>/<cid> - playable URL for a video blob.
  *
@@ -32,7 +34,7 @@ export function parseRange(
   return start <= end && start < size ? [start, end] : null
 }
 
-export const onRequestGet: PagesFunction = context =>
+export const onRequestGet = (context: RouteContext) =>
   serve(
     String(context.params.did),
     String(context.params.cid),
@@ -40,7 +42,7 @@ export const onRequestGet: PagesFunction = context =>
     'GET',
   )
 
-export const onRequestHead: PagesFunction = context =>
+export const onRequestHead = (context: RouteContext) =>
   serve(
     String(context.params.did),
     String(context.params.cid),

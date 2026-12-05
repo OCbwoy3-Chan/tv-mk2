@@ -72,8 +72,8 @@ export function useTileWarning() {
 
 export function useTilesWebOnlyAlert() {
   const {t: l} = useLingui()
-  const title = l`Apps are web-only`
-  const description = l`Open TennaParty in a web browser to play apps.`
+  const title = l`Web-only :(`
+  const description = l`apps are web only, maybe try using tenna.party in the web browser? :3`
   const dismiss = l`OK`
   return useCallback(() => {
     Alert.alert(title, description, [{text: dismiss}])

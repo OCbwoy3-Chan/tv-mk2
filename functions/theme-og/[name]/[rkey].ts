@@ -1,6 +1,6 @@
+import {type RouteContext} from '../../worker'
 import {escapeHtml, resolveTheme, themeColorSets} from '../../theme/_shared'
 
-type Env = Record<string, never>
 type Colors = Record<string, string>
 
 const PREVIEW = {x: 630, y: 155, width: 500, height: 320}
@@ -31,7 +31,7 @@ function truncate(value: string, length: number) {
     : value
 }
 
-export const onRequestGet: PagesFunction<Env> = async context => {
+export const onRequestGet = async (context: RouteContext) => {
   try {
     const name = String(context.params.name)
     const rkey = String(context.params.rkey)
