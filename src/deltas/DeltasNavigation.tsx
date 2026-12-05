@@ -7,6 +7,7 @@ import { deltaDeferredNamedScreen } from './lib/DeltaNavigationLib'
 
 export type DeltasNavigatorParams = {
   EurodeltasPets: undefined
+  EurodeltasEurosky: undefined
   DeltasSettings: undefined
   DeltasDecorationsSettingsScreen: undefined
   DeltasBadgeSettingsScreen: undefined
@@ -25,6 +26,7 @@ export const DeltasRoutes: Record<
   string | string[]
 > = {
   EurodeltasPets: '/settings/deltas/eurodeltas/pets',
+  EurodeltasEurosky: '/settings/deltas/eurodeltas/eurosky',
   DeltasSettings: '/settings/deltas',
   DeltasBadgeSettingsScreen: '/settings/deltas/badge',
   DeltasModerationSettingsScreen: '/settings/deltas/moderation',
@@ -74,6 +76,11 @@ const EurodeltasPetsScreen = deltaDeferredNamedScreen(
   'EurodeltasPetsScreen',
 )
 
+const EurodeltasEuroskyScreen = deltaDeferredNamedScreen(
+  () => require('#/screens/Settings/Deltas/EuroskySettingsScreen'),
+  'EuroskySettingsScreen',
+)
+
 export function DeltasCommonStacks({
   props: { Stack, title },
 }: {
@@ -89,6 +96,11 @@ export function DeltasCommonStacks({
         name="EurodeltasPets"
         getComponent={() => EurodeltasPetsScreen}
         options={{title: title(msg`Companion`)}}
+      />
+      <Stack.Screen
+        name="EurodeltasEurosky"
+        getComponent={() => EurodeltasEuroskyScreen}
+        options={{title: title(msg`Eurosky`)}}
       />
       <Stack.Screen
         name="DeltasSettings"

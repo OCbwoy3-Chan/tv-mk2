@@ -1,4 +1,4 @@
-import {type Client} from '@atproto/lex'
+import {Client} from '@atproto/lex'
 import {type AtUriString} from '@atproto/syntax'
 import {
   type QueryClient,
@@ -10,7 +10,6 @@ import {
 import {getErrorStatus, isRecordNotFoundError} from '#/lib/xrpc-error'
 import {STALE} from '#/state/queries'
 import {createQueryKey} from '#/state/queries/util'
-import {useAppviewClient} from '#/state/session'
 import {app} from '#/lexicons'
 import {TILES_AVAILABLE} from './availability'
 import {MU_TILE_POSTS_DOMAIN} from './constants'
@@ -23,7 +22,6 @@ import {
 import {parseTileUri} from './detect'
 import {tileRecordQueryOptions} from './installs'
 import {TileRepoGoneError} from './pds'
-import {fetchIsTrustedTileAuthor, fetchTileAuthorVerdict} from './permissions'
 import {getTileCard} from './record'
 import {NotATileError} from './resolve'
 
@@ -39,8 +37,7 @@ import {NotATileError} from './resolve'
  * here because someone posted it, and it trends because those posts are
  * liked, reposted, quoted and answered.
  *
- * Only tiles by verified authors are listed, as only those run. A search
- * finds every one of them. Trending is narrower: it leaves out the tiles the
+ * Search includes tiles from any author. Trending leaves out the tiles the
  * curation hides, those with no icon of their own and the articles
  * (`tileIsListable` in `curation.ts`), so that it reads as a list of minis
  * worth keeping. The categories are not worked out here at all: they are
@@ -70,6 +67,12 @@ type PostView = app.bsky.feed.defs.PostView
 
 /** The redirect domain written into tile post cards. */
 export const TILE_POSTS_DOMAIN: string = MU_TILE_POSTS_DOMAIN
+
+/** Mu's default index for Minis, independent of TennaParty's AppView selection. */
+const muCatalogueClient = new Client(
+  {service: 'https://api.bsky.app'},
+  {appLabelers: null, strictResponseProcessing: false},
+)
 
 function engagement(post: PostView): number {
   return (
@@ -288,36 +291,6 @@ async function fetchTilePosts(
   return []
 }
 
-/** Keeps the posts whose tile is by a verified author; the verdicts are the app's cached ones. */
-async function trustedTilePosts(
-  queryClient: QueryClient,
-  client: Client,
-  posts: PostView[],
-): Promise<PostView[]> {
-  const author = (post: PostView) => {
-    const card = getTileCard(post)
-    return card ? parseTileUri(card.ref.uri)?.repo : undefined
-  }
-  const authors = [
-    ...new Set(posts.map(author).filter((d): d is string => !!d)),
-  ]
-  const trusted = new Set<string>()
-  // A few at a time: each verdict is a request of its own.
-  for (let i = 0; i < authors.length; i += 8) {
-    await Promise.all(
-      authors.slice(i, i + 8).map(async did => {
-        if (await fetchIsTrustedTileAuthor(queryClient, client, did)) {
-          trusted.add(did)
-        }
-      }),
-    )
-  }
-  return posts.filter(post => {
-    const did = author(post)
-    return !!did && trusted.has(did)
-  })
-}
-
 function uniquePosts(posts: PostView[]): PostView[] {
   const seen = new Set<string>()
   return posts.filter(post => !seen.has(post.uri) && !!seen.add(post.uri))
@@ -399,20 +372,12 @@ function isTileGone(e: unknown): boolean {
   )
 }
 
-/**
- * Whether a tile may sit in a list: it is by a verified author, as only
- * those run, its record can be read, and it is listable (`tileIsListable`).
- * Throws when either could not be found out.
- */
+/** Whether the tile's record is available and passes the curation rules. */
 async function fetchIsListable(
   queryClient: QueryClient,
-  client: Client,
   uri: string,
   hidden: TilesHidden,
 ): Promise<boolean> {
-  const did = parseTileUri(uri)?.repo
-  if (!did) return false
-  if (!(await fetchTileAuthorVerdict(queryClient, client, did))) return false
   let record
   try {
     record = await queryClient.fetchQuery(tileRecordQueryOptions(uri))
@@ -426,8 +391,6 @@ async function fetchIsListable(
 /**
  * The tile posts there are to go by: the best-faring and the latest, a few
  * hundred at most. Trending and the search are both worked out from these.
- * Whoever posted them: which tiles are by verified authors is found out by
- * what uses them, for the tiles it needs.
  */
 export async function fetchCataloguePosts(client: Client): Promise<PostView[]> {
   const [top, latest] = await Promise.all([
@@ -439,7 +402,7 @@ export async function fetchCataloguePosts(client: Client): Promise<PostView[]> {
 
 function cataloguePostsQueryOptions(client: Client) {
   return queryOptions({
-    queryKey: createQueryKey('tile-posts', {domain: TILE_POSTS_DOMAIN}),
+    queryKey: createQueryKey('mu-tile-posts', {domain: TILE_POSTS_DOMAIN}),
     queryFn: () => fetchCataloguePosts(client),
     staleTime: STALE.MINUTES.FIVE,
   })
@@ -451,9 +414,8 @@ function cataloguePostsQueryOptions(client: Client) {
  * posts, which take longest, need not wait for that.
  */
 export function useCataloguePostsQuery(enabled: boolean) {
-  const client = useAppviewClient()
   return useQuery({
-    ...cataloguePostsQueryOptions(client),
+    ...cataloguePostsQueryOptions(muCatalogueClient),
     enabled: enabled && TILES_AVAILABLE && !!TILE_POSTS_DOMAIN,
   })
 }
@@ -473,7 +435,7 @@ export async function fetchTrendingTiles(
   const candidates = trendingTiles(posts).slice(0, TRENDING_CANDIDATES)
   const trending = await keep(
     candidates,
-    tile => fetchIsListable(queryClient, client, tile.uri, hidden),
+    tile => fetchIsListable(queryClient, tile.uri, hidden),
     {enough: TRENDING_LENGTH},
   )
   return trending.slice(0, TRENDING_LENGTH)
@@ -481,37 +443,33 @@ export async function fetchTrendingTiles(
 
 export function useTrendingTilesQuery(hidden: TilesHidden) {
   const queryClient = useQueryClient()
-  const client = useAppviewClient()
   return useQuery({
-    queryKey: createQueryKey('tile-trending', {
+    queryKey: createQueryKey('mu-tile-trending', {
       domain: TILE_POSTS_DOMAIN,
       hidden: hiddenKey(hidden),
     }),
-    queryFn: () => fetchTrendingTiles(queryClient, client, hidden),
+    queryFn: () => fetchTrendingTiles(queryClient, muCatalogueClient, hidden),
     enabled: TILES_AVAILABLE && !!TILE_POSTS_DOMAIN,
     staleTime: STALE.MINUTES.FIVE,
   })
 }
 
 /**
- * Every tile by a verified author among the tile posts: what a search is
- * matched against. Nothing is left out for being unlisted, and no record is
- * read.
+ * The tiles in the indexed posts, used for local search matching.
  */
 export async function fetchTileCatalogue(
   queryClient: QueryClient,
   client: Client,
 ): Promise<CatalogueTile[]> {
   const posts = await queryClient.fetchQuery(cataloguePostsQueryOptions(client))
-  return tilesFromPosts(await trustedTilePosts(queryClient, client, posts))
+  return tilesFromPosts(posts)
 }
 
 function useTileCatalogueQuery({enabled}: {enabled: boolean}) {
   const queryClient = useQueryClient()
-  const client = useAppviewClient()
   return useQuery({
-    queryKey: createQueryKey('tile-catalogue', {domain: TILE_POSTS_DOMAIN}),
-    queryFn: () => fetchTileCatalogue(queryClient, client),
+    queryKey: createQueryKey('mu-tile-catalogue', {domain: TILE_POSTS_DOMAIN}),
+    queryFn: () => fetchTileCatalogue(queryClient, muCatalogueClient),
     enabled: TILES_AVAILABLE && !!TILE_POSTS_DOMAIN && enabled,
     staleTime: STALE.MINUTES.FIVE,
   })
@@ -519,10 +477,7 @@ function useTileCatalogueQuery({enabled}: {enabled: boolean}) {
 
 /**
  * The tiles of a category that can be shown, in the order the curation has
- * them: by a verified author, as only those run, with a record that can
- * still be read, and listable. A tile that has been deleted, or whose
- * author is no longer verified, drops out here without the curation having
- * to be touched.
+ * them, with a readable record that passes the curation rules.
  *
  * With `first`, the tiles are checked in order only until there is one more
  * than that: what the first rows show, and whether there is more to ask
@@ -530,7 +485,6 @@ function useTileCatalogueQuery({enabled}: {enabled: boolean}) {
  */
 export async function fetchTileCategory(
   queryClient: QueryClient,
-  client: Client,
   tiles: string[],
   hidden: TilesHidden,
   first?: number,
@@ -538,7 +492,7 @@ export async function fetchTileCategory(
   const enough = first === undefined ? Infinity : first + 1
   const kept = await keep(
     tiles,
-    uri => fetchIsListable(queryClient, client, uri, hidden),
+    uri => fetchIsListable(queryClient, uri, hidden),
     {enough},
   )
   return kept.slice(0, enough)
@@ -550,16 +504,15 @@ export function useTileCategoryQuery(
   first?: number,
 ) {
   const queryClient = useQueryClient()
-  const client = useAppviewClient()
   return useQuery({
-    queryKey: createQueryKey('tile-category', {
+    queryKey: createQueryKey('mu-tile-category', {
       id: category.id,
       tiles: category.tiles.join(' '),
       hidden: hiddenKey(hidden),
       first: first ?? 0,
     }),
     queryFn: () =>
-      fetchTileCategory(queryClient, client, category.tiles, hidden, first),
+      fetchTileCategory(queryClient, category.tiles, hidden, first),
     enabled: TILES_AVAILABLE,
     staleTime: STALE.MINUTES.FIVE,
   })
@@ -580,16 +533,18 @@ export function useTileSearchQuery(query: string): {
   isError: boolean
 } {
   const q = query.trim()
-  const queryClient = useQueryClient()
-  const client = useAppviewClient()
   const enabled =
     TILES_AVAILABLE && !!TILE_POSTS_DOMAIN && q.length >= MIN_SEARCH_LENGTH
   const catalogue = useTileCatalogueQuery({enabled})
   const more = useQuery({
-    queryKey: createQueryKey('tile-search', {q, domain: TILE_POSTS_DOMAIN}),
+    queryKey: createQueryKey('mu-tile-search', {q, domain: TILE_POSTS_DOMAIN}),
     queryFn: async () => {
-      const posts = await fetchTilePosts(client, {q, sort: 'top', pages: 1})
-      return tilesFromPosts(await trustedTilePosts(queryClient, client, posts))
+      const posts = await fetchTilePosts(muCatalogueClient, {
+        q,
+        sort: 'top',
+        pages: 1,
+      })
+      return tilesFromPosts(posts)
     },
     enabled,
     staleTime: STALE.MINUTES.FIVE,

@@ -10,7 +10,6 @@ import { Window_Stroke2_Corner2_Rounded as WindowIcon } from '#/components/icons
 import { InlineLinkText } from '#/components/Link'
 import { MuffinIcon } from '#/components/icons/Muffin'
 import { TILES_AVAILABLE } from '#/features/tiles/availability'
-import { EuroskyIcon } from '#/components/icons/services/Eurosky'
 
 export function DeltasAppQuirksSettingsScreen() {
   const { t: l } = useLingui()
@@ -41,13 +40,6 @@ export function DeltasAppQuirksSettingsScreen() {
     },
     {
       type: 'toggle',
-      label: l`Eurosky mode`, // <-- evil!!!! did not verify me to have my tiles work!! just use tenna.party!
-      value: 'euroskyMigrationMode',
-      icon: EuroskyIcon,
-      info: l`Enables Mu features like pets under Eurodeltas. WIP, might not work.`
-    },
-    {
-      type: 'toggle',
       label: l`Muffin`,
       value: 'muffin',
       icon: MuffinIcon,
@@ -69,7 +61,7 @@ export function DeltasAppQuirksSettingsScreen() {
       type: 'toggle',
       label: l`Show "Add app" button`,
       value: 'showAddDazzleButton',
-      info: l`Add mini-apps to your posts. Not supported on software made by Eurosky.`,
+      info: l`Add mini-apps to your posts. Won't work on mu unless you're verified on there.`,
       icon: WindowIcon,
     })
   }

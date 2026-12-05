@@ -20,12 +20,12 @@ Fixes and changes:
 - Custom emojis in DMs
 - [Parfait](https://parfait.social) and [pckt](https://pckt.blog) rich text support (from [purrsky](https://github.com/uwx/purrsky))
 
-Eurosky (needs eurodeltas to be enabled):
-- Pets (manual uploads)
-
-Profile stuff:
+Our own stuff:
 - Profile Bages (character + kin)
-- *Enhanced* Eurosky+ Profile Decorations (for free)
+
+Eurosky (and the things we *stole* i mean borrowed from them):
+- Pets (manual uploads)
+- Free Eurosky+ Profile Decorations (ENHANCED!!!)
 
 Moderation options:
 - Show blocked messages in group chats

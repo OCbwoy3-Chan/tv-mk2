@@ -1,0 +1,36 @@
+diff --git a/android/src/main/java/expo/modules/pixelperfect/ExpoPixelPerfectView.kt b/android/src/main/java/expo/modules/pixelperfect/ExpoPixelPerfectView.kt
+index 9e5965aa7dfe5606e2b804d411cf555230cca6b0..697c9d112a3ca25baca6612ce565b8631f64ebfd 100644
+--- a/android/src/main/java/expo/modules/pixelperfect/ExpoPixelPerfectView.kt
++++ b/android/src/main/java/expo/modules/pixelperfect/ExpoPixelPerfectView.kt
+@@ -5,6 +5,7 @@ import android.graphics.Bitmap
+ import android.graphics.BitmapFactory
+ import android.graphics.Canvas
+ import android.graphics.Paint
++import android.graphics.drawable.BitmapDrawable
+ import android.widget.ImageView
+ import expo.modules.kotlin.AppContext
+ import expo.modules.kotlin.views.ExpoView
+@@ -116,6 +117,7 @@ class ExpoPixelPerfectView(context: Context, appContext: AppContext) : ExpoView(
+         displayBitmap?.let { 
+             if (!it.isRecycled) {
+                 imageView.setImageBitmap(it)
++                (imageView.drawable as? BitmapDrawable)?.isFilterBitmap = false
+             } else {
+                 Log.w(TAG, "Display bitmap is recycled, not setting")
+             }
+diff --git a/ios/ExpoPixelPerfectView.swift b/ios/ExpoPixelPerfectView.swift
+index 356048b457562890ef471e1654f42108eab7e112..abfdbb94e19cbae4242edb492cd0db1386142653 100644
+--- a/ios/ExpoPixelPerfectView.swift
++++ b/ios/ExpoPixelPerfectView.swift
+@@ -99,6 +99,11 @@ class ExpoPixelPerfectView: ExpoView {
+     }
+ 
+     private func scaleImage(_ image: UIImage) {
++        if scale == 1 {
++            imageView.image = image
++            return
++        }
++
+         NSLog("Scaling image by factor: \(scale), renderMode: \(renderMode), scaleMode: \(scaleMode)")
+         
+         let targetSize = CGSize(

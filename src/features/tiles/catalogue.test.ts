@@ -19,23 +19,6 @@ jest.mock('#/state/queries/util', () => ({
 jest.mock('#/state/session', () => ({}))
 // The suite runs as iOS; read the catalogue as a build with tiles does.
 jest.mock('./availability', () => ({TILES_AVAILABLE: true}))
-/*
- * Who is verified: everyone but the authors named here. An author named as
- * unreachable is one whose verification cannot be read.
- */
-const mockUntrusted = new Set<string>()
-const mockUnreachable = new Set<string>()
-jest.mock('./permissions', () => {
-  const verdict = (_q: unknown, _c: unknown, did: string) =>
-    mockUnreachable.has(did)
-      ? Promise.reject(new Error('offline'))
-      : Promise.resolve(!mockUntrusted.has(did))
-  return {
-    fetchTileAuthorVerdict: verdict,
-    fetchIsTrustedTileAuthor: (...args: [unknown, unknown, string]) =>
-      verdict(...args).catch(() => false),
-  }
-})
 class MockNotATileError extends Error {}
 class MockTileRepoGoneError extends Error {}
 jest.mock('./pds', () => ({
@@ -85,8 +68,6 @@ jest.mock('./curation', () => ({
 const HIDDEN = {tiles: [], text: [], categories: []}
 
 beforeEach(() => {
-  mockUntrusted.clear()
-  mockUnreachable.clear()
   mockUnlisted.clear()
   mockGone.clear()
   mockDown.clear()
@@ -293,13 +274,11 @@ describe('fetchTrendingTiles', () => {
     expect(await trending(client)).toEqual([PONG])
   })
 
-  it('leaves out a tile whose record is gone, and one by an unverified author', async () => {
+  it('leaves out a tile whose record is gone', async () => {
     mockGone.add(DOOM)
-    mockUntrusted.add('did:plc:author1')
     const client = appView([recent(DOOM, 50), recent(PONG, 5)])
-    expect(await trending(client)).toEqual([])
-    // The record of a tile nobody may run is not read at all.
-    expect(mockRecordsRead).toEqual([DOOM])
+    expect(await trending(client)).toEqual([PONG])
+    expect(mockRecordsRead).toEqual([DOOM, PONG])
   })
 
   it('stops reading records once there are enough to show', async () => {
@@ -314,7 +293,7 @@ describe('fetchTrendingTiles', () => {
 
   it('is an error, not an empty list, when nothing could be checked', async () => {
     mockDown.add(DOOM)
-    mockUnreachable.add('did:plc:author1')
+    mockDown.add(PONG)
     const client = appView([recent(DOOM, 50), recent(PONG, 5)])
     await expect(trending(client)).rejects.toThrow('offline')
   })
@@ -366,33 +345,28 @@ describe('fetchTrendingTiles', () => {
 describe('fetchTileCatalogue', () => {
   type Client = Parameters<typeof fetchTileCatalogue>[1]
 
-  it('holds every tile by a verified author, listable or not, and reads no record', async () => {
+  it('holds every posted tile, listable or not, and reads no record', async () => {
     mockUnlisted.add(DOOM)
-    mockUntrusted.add('did:plc:author1')
     const client = appView([recent(DOOM, 50), recent(PONG, 5)])
     const tiles = await fetchTileCatalogue(
       queryClient(),
       client as unknown as Client,
     )
-    expect(tiles.map(t => t.uri)).toEqual([DOOM])
+    expect(tiles.map(t => t.uri)).toEqual([DOOM, PONG])
     expect(mockRecordsRead).toEqual([])
   })
 })
 
 describe('fetchTileCategory', () => {
-  type Client = Parameters<typeof fetchTileCategory>[1]
   const GONE = 'at://did:plc:author3/ing.dasl.masl/gone'
   const BARE = 'at://did:plc:author4/ing.dasl.masl/bare'
-  const BAD = 'at://did:plc:author5/ing.dasl.masl/bad'
 
   it('keeps the order, less what cannot be shown', async () => {
     mockGone.add(GONE)
     mockUnlisted.add(BARE)
-    mockUntrusted.add('did:plc:author5')
     const tiles = await fetchTileCategory(
       queryClient(),
-      {} as Client,
-      [DOOM, GONE, BARE, BAD, PONG],
+      [DOOM, GONE, BARE, PONG],
       HIDDEN,
     )
     expect(tiles).toEqual([DOOM, PONG])
@@ -406,7 +380,6 @@ describe('fetchTileCategory', () => {
     mockGone.add(tiles[1])
     const first = await fetchTileCategory(
       queryClient(),
-      {} as Client,
       tiles,
       HIDDEN,
       4,
@@ -420,25 +393,24 @@ describe('fetchTileCategory', () => {
     mockDown.add(DOOM)
     mockDown.add(PONG)
     await expect(
-      fetchTileCategory(queryClient(), {} as Client, [DOOM, PONG], HIDDEN),
+      fetchTileCategory(queryClient(), [DOOM, PONG], HIDDEN),
     ).rejects.toThrow('offline')
   })
 
   it('is empty, and no error, when the only tile left is by an account that no longer resolves', async () => {
     mockNoRepo.add(DOOM)
     expect(
-      await fetchTileCategory(queryClient(), {} as Client, [DOOM], HIDDEN),
+      await fetchTileCategory(queryClient(), [DOOM], HIDDEN),
     ).toEqual([])
   })
 
   it('is empty, and no error, when its tiles are gone', async () => {
     mockGone.add(DOOM)
-    mockUntrusted.add('did:plc:author1')
+    mockGone.add(PONG)
     expect(
       await fetchTileCategory(
         queryClient(),
-        {} as Client,
-        [DOOM, PONG],
+          [DOOM, PONG],
         HIDDEN,
       ),
     ).toEqual([])

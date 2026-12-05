@@ -336,8 +336,7 @@ function TileGrid({
 /**
  * What a search found among the tiles that have been posted: one row per
  * tile, with its icon, its name, what it says of itself and who made it.
- * Every tile by a verified author can be found here, the ones the lists
- * leave out included.
+ * Search includes tiles that the curated lists leave out.
  */
 export function TileSearchResults({
   query,

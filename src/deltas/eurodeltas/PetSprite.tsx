@@ -1,8 +1,8 @@
 import {useEffect, useState} from 'react'
-import {Image, View} from 'react-native'
+import {View} from 'react-native'
 
-import {web} from '#/alf'
 import {type PetEntry} from './petData'
+import {PetSpriteImage} from './PetSpriteImage'
 
 export function PetSprite({
   pet,
@@ -80,22 +80,16 @@ function Frames({
           overflow: 'hidden',
           transform: [{translateY: (clip.pad * size) / frame}, {scaleX: facing}],
         }}>
-        <Image
-          accessible={false}
-          accessibilityIgnoresInvertColors
+        <PetSpriteImage
+          uri={uri}
           onError={onError}
-          source={{uri}}
-          resizeMode="stretch"
-          style={[
-            {
-              position: 'absolute',
-              width: size * cols,
-              height: size * rows,
-              left: -(cell % cols) * size,
-              top: -Math.floor(cell / cols) * size,
-            },
-            web({imageRendering: 'pixelated'}),
-          ]}
+          style={{
+            position: 'absolute',
+            width: size * cols,
+            height: size * rows,
+            left: -(cell % cols) * size,
+            top: -Math.floor(cell / cols) * size,
+          }}
         />
       </View>
     </View>

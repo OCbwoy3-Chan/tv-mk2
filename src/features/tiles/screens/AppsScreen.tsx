@@ -388,6 +388,10 @@ function InstalledTiles({onPreview}: {onPreview: (uri: string) => void}) {
           The minis you install are public: like your follows, they are part of
           your account's data, which anyone can read.
         </Trans>
+        {' '}
+        <Trans>
+          Unlike Eurosky, tenna.party does not care about an arbitrary blue checkmark.
+        </Trans>
       </Text>
     </View>
   )

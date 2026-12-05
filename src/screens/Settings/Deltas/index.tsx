@@ -22,8 +22,6 @@ import {Text} from '#/components/Typography'
 import {type DeltasNavigatorParams} from '#/deltas/DeltasNavigation'
 import {useEurodeltasAvailable} from '#/deltas/eurodeltas/petQueries'
 import {useVipStatusQuery} from '#/deltas/lib/vipEntitlement'
-import {TILES_AVAILABLE} from '#/features/tiles/availability'
-import {ToggleSetting} from './components/ToggleSetting'
 import {DeltasSubItem} from './components/SettingsSubItem'
 
 type Props = NativeStackScreenProps<DeltasNavigatorParams>
@@ -199,44 +197,36 @@ export function DeltasSettingsScreen({ }: Props) {
                     </>}
                 </View>
             </View>
-            {showEurodeltas && (
-                <View style={[a.pt_lg, a.px_lg, gtMobile && a.px_2xl]}>
-                    <Text style={[a.text_md, a.font_semi_bold, a.pb_md, t.atoms.text_contrast_high]}>
-                        <Trans>Eurodeltas</Trans>
-                    </Text>
-                    <View style={[a.rounded_md, a.overflow_hidden, t.atoms.bg_contrast_25]}>
-                        <Link to="/settings/deltas/eurodeltas/pets" label={l`Pets`}>
-                            {state => (
-                                <DeltasSubItem
-                                    title={l`Pets`}
-                                    icon={EuroskyIcon}
-                                    style={[(state.hovered || state.pressed) && t.atoms.bg_contrast_50]}
-                                />
-                            )}
-                        </Link>
-                        {TILES_AVAILABLE && (
-                            <>
-                                <ToggleSetting
-                                    setting={{
-                                        type: 'toggle',
-                                        value: 'tileRecommendations',
-                                        label: l`Show mini recommendations`,
-                                        icon: StarIcon,
-                                    }}
-                                />
-                                <ToggleSetting
-                                    setting={{
-                                        type: 'toggle',
-                                        value: 'tileHiddenWordCheck',
-                                        label: l`Filter recommendations by hidden words`,
-                                        icon: ShieldCheckIcon,
-                                    }}
-                                />
-                            </>
+            <View style={[a.pt_lg, a.px_lg, gtMobile && a.px_2xl]}>
+                <Text style={[a.text_md, a.font_semi_bold, a.pb_md, t.atoms.text_contrast_high]}>
+                    <Trans>Eurodeltas</Trans>
+                </Text>
+                <View style={[a.rounded_md, a.overflow_hidden, t.atoms.bg_contrast_25]}>
+                    <Link to="/settings/deltas/eurodeltas/eurosky" label={l`Eurosky`}>
+                        {state => (
+                            <DeltasSubItem
+                                title={l`Eurosky`}
+                                icon={EuroskyIcon}
+                                style={[(state.hovered || state.pressed) && t.atoms.bg_contrast_50]}
+                            />
                         )}
-                    </View>
+                    </Link>
+                    {showEurodeltas && (
+                        <>
+                            <Divider />
+                            <Link to="/settings/deltas/eurodeltas/pets" label={l`Pets`}>
+                                {state => (
+                                    <DeltasSubItem
+                                        title={l`Pets`}
+                                        icon={EuroskyIcon}
+                                        style={[(state.hovered || state.pressed) && t.atoms.bg_contrast_50]}
+                                    />
+                                )}
+                            </Link>
+                        </>
+                    )}
                 </View>
-            )}
+            </View>
             <View style={[a.pt_lg]}>
                 <Image
                     source={require('#/../assets/kris_overworld_splat.png')}
@@ -249,6 +239,9 @@ export function DeltasSettingsScreen({ }: Props) {
                         a.mt_md
                     ]}
                 />
+                <Text style={[a.text_xs, a.pt_lg, a.px_3xl, t.atoms.text_contrast_low, a.text_center]}>
+                    every day i wake up to some bullshit on atproto
+                </Text>
             </View>
         </RunesScreenLayout>
     )

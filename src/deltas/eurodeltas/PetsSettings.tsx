@@ -6,7 +6,7 @@ import {Trans, useLingui} from '@lingui/react/macro'
 import {useSession} from '#/state/session'
 import * as SettingsList from '#/screens/Settings/components/SettingsList'
 import {RunesScreenLayout} from '#/screens/Settings/RunesSettings/components/RunesScreenLayout'
-import {atoms as a} from '#/alf'
+import {atoms as a, useTheme} from '#/alf'
 import {Admonition} from '#/components/Admonition'
 import {Button, ButtonText} from '#/components/Button'
 import * as Toggle from '#/components/forms/Toggle'
@@ -20,6 +20,7 @@ import {PetSprite} from './PetSprite'
 
 export function EurodeltasPetsScreen() {
   const {t: l} = useLingui()
+  const t = useTheme();
   const available = useEurodeltasAvailable()
   const did = useSession().currentAccount?.did
 
@@ -30,6 +31,11 @@ export function EurodeltasPetsScreen() {
           <Trans>Enable Eurosky mode in Deltas → App to use pets.</Trans>
         </Text>
       )}
+      <View style={[a.py_lg]}>
+        <Text style={[a.text_xs, a.px_3xl, t.atoms.text_contrast_low, a.text_center]}>
+          The tenna.party application and its developers are not affiliated with Eurosky.
+        </Text>
+      </View>
     </RunesScreenLayout>
   )
 }

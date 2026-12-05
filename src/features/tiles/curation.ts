@@ -20,11 +20,8 @@ import {type TileRecord} from './resolve'
  * tiles picked by hand, and what is kept out of the lists that fill
  * themselves (the trending ones).
  *
- * Any tile by a verified author can be searched for and played. The lists
- * are narrower on purpose: a category holds what someone chose to put in it,
- * and Trending leaves out what `hidden` names, tiles with no icon of their
- * own, and articles, so that a first experiment or a one-off does not sit
- * beside the minis worth keeping.
+ * Search includes tiles from any author. Trending excludes tiles with no
+ * icon and anything matched by the curation's hidden rules.
  *
  * The curation is a `social.mu.tiles.curation` record
  * (lexicons/social/mu/tiles/curation.json) in the brand's admin repo, the
