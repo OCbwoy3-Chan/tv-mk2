@@ -78,7 +78,7 @@ steps:
       pnpm intl:build
       pnpm build-web
 
-  - name: Build and optionally publish to Cloudflare Workers
+  - name: Build and publish to Cloudflare Workers
     command: |
       set -eu
       export PATH="$HOME/.local/bin:$PATH"
@@ -96,14 +96,8 @@ steps:
         *) echo "Refusing to deploy unexpected branch: $ref_name" >&2; exit 1 ;;
       esac
 
-      pnpm build-workers --mode "$worker_mode"
-
-      if [ "${CLOUDFLARE_WORKERS_DEPLOY:-}" != "1" ]; then
-        echo "Workers build validated. Publishing is disabled."
-        exit 0
-      fi
-
       : "${CLOUDFLARE_ACCOUNT_ID:?CLOUDFLARE_ACCOUNT_ID must be configured in Tangled's pipeline secrets}"
       : "${CLOUDFLARE_API_TOKEN:?CLOUDFLARE_API_TOKEN must be configured in Tangled's pipeline secrets}"
 
+      pnpm build-workers --mode "$worker_mode"
       pnpm exec cf deploy --prebuilt --mode "$worker_mode" --tag "$commit_sha"

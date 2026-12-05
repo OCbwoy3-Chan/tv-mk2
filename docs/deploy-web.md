@@ -37,9 +37,8 @@ Cloudflare credentials.
 
 CI builds the selected mode on pushes in an AlmaLinux microVM so the Worker
 toolchain has glibc. CI installs Node and pnpm into the runner’s
-`$HOME/.local`. Once the hostnames are ready for cutover, set
-`CLOUDFLARE_WORKERS_DEPLOY=1` in the Tangled pipeline secrets to publish
-automatically. Set `CLOUDFLARE_ACCOUNT_ID` and a
+`$HOME/.local`. CI publishes automatically on pushes to the branches above using
+`CLOUDFLARE_ACCOUNT_ID` and a
 `CLOUDFLARE_API_TOKEN` with Workers Scripts Write and the zone’s Workers
 Routes Write permissions for Custom Domains. The same build mode must be
 passed to `cf deploy --prebuilt`. CI tags the deployed Worker version with the
@@ -47,10 +46,9 @@ commit SHA.
 
 ## Pages cutover
 
-Keep publishing disabled until the cutover. Confirm the four current Pages
-domain mappings and capture their DNS settings for rollback. During the
-approved cutover, release the hostname being moved from Pages and clear any
-conflicting CNAME. Deploy the corresponding prebuilt mode with
+Before pushing a branch whose hostname is still attached to Pages, capture
+its DNS settings for rollback, release that hostname from Pages, and clear
+any conflicting CNAME. Deploy the corresponding prebuilt mode with
 `pnpm exec cf deploy --prebuilt --mode MODE`. Cloudflare provisions the Custom
 Domain DNS record and certificate. Keep the Pages project available for
 rollback by removing the Worker Custom Domain and restoring the previous
