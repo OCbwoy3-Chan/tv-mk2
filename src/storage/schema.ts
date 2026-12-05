@@ -9,6 +9,8 @@ import {type app} from '#/lexicons'
  * Data that's specific to the device and does not vary based account
  */
 export type Device = {
+  /** When each mini was last opened, by AT URI. */
+  tilesOpened?: Record<string, number>
   /**
    * Formerly managed by StatSig, this is the migrated stable ID for the
    * device, used with our logging and metrics tracking.

@@ -5,7 +5,7 @@ import {type ComposerImage} from '#/state/gallery'
 import {com} from '#/lexicons'
 import {TILES_AVAILABLE, TilesUnavailableError} from './availability'
 import {TILE_COLLECTION} from './constants'
-import {parseTileUri} from './detect'
+import {canonicalTileUri, parseTileUri} from './detect'
 import {resolveTileRepo} from './pds'
 import {type TileManifest, tileScreenshotUrl} from './manifest'
 import {type TileRef} from './record'
@@ -47,7 +47,7 @@ export async function fetchTileRecord(uri: string): Promise<TileRecord> {
     throw new NotATileError(uri)
   }
   return {
-    ref: {uri: record.uri, cid: record.cid},
+    ref: {uri: canonicalTileUri(did, parsed.rkey), cid: record.cid},
     did,
     pds,
     manifest,

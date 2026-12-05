@@ -13,7 +13,7 @@ import {createQueryKey} from '#/state/queries/util'
 import {useAppviewClient} from '#/state/session'
 import {app} from '#/lexicons'
 import {TILES_AVAILABLE} from './availability'
-import {TILES_BLOB_URL} from './constants'
+import {MU_TILE_POSTS_DOMAIN} from './constants'
 import {
   hiddenKey,
   type TileCategory,
@@ -68,19 +68,8 @@ export type CatalogueTile = {
 
 type PostView = app.bsky.feed.defs.PostView
 
-/**
- * The host tile cards link through, which is what marks a post as a tile
- * post for the search. Empty when there is no tiles host: cards then link to
- * the app itself, like any other link to it, and there is nothing to find
- * tile posts by, so the Apps tab has neither search nor trending.
- */
-export const TILE_POSTS_DOMAIN: string = (() => {
-  try {
-    return TILES_BLOB_URL ? new URL(TILES_BLOB_URL).hostname : ''
-  } catch {
-    return ''
-  }
-})()
+/** The redirect domain written into tile post cards. */
+export const TILE_POSTS_DOMAIN: string = MU_TILE_POSTS_DOMAIN
 
 function engagement(post: PostView): number {
   return (
@@ -461,11 +450,11 @@ function cataloguePostsQueryOptions(client: Client) {
  * it opens: Trending cannot start before the curation is read, and the
  * posts, which take longest, need not wait for that.
  */
-export function useCataloguePostsQuery() {
+export function useCataloguePostsQuery(enabled: boolean) {
   const client = useAppviewClient()
   return useQuery({
     ...cataloguePostsQueryOptions(client),
-    enabled: TILES_AVAILABLE && !!TILE_POSTS_DOMAIN,
+    enabled: enabled && TILES_AVAILABLE && !!TILE_POSTS_DOMAIN,
   })
 }
 

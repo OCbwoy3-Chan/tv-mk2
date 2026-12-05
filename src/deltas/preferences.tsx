@@ -15,6 +15,8 @@ type DeltasPreferences = {
   atprotoRkeyV2PrefixDefault: string
   atprotoRkeyV2SuffixDefault: string
 
+  tileRecommendations: boolean
+  tileHiddenWordCheck: boolean
   euroskyMigrationMode: boolean
   euroskyNotifWorkaround: boolean
 
@@ -40,6 +42,8 @@ const defaults: DeltasPreferences = {
   atprotoRkeyV2PrefixDefault: '',
   atprotoRkeyV2SuffixDefault: '',
 
+  tileRecommendations: false,
+  tileHiddenWordCheck: true,
   euroskyMigrationMode: false,
   euroskyNotifWorkaround: false,
 

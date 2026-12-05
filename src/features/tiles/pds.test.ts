@@ -15,7 +15,7 @@ jest.mock('#/state/session/identity-resolver', () => ({
   },
   resolveDidServiceEndpoint: (args: {did: string}) => mockEndpoint(args.did),
 }))
-jest.mock('#/state/session/resolve-pds', () => ({
+jest.mock('./identity', () => ({
   resolveDidAndPds: (actor: string) => mockResolveDidAndPds(actor),
 }))
 

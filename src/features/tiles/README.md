@@ -126,21 +126,19 @@ place, so every button agrees.
   bookmark (`TileInstallButton`): an arrow into a tray, and a check in the
   brand colour once the tile is installed, on every post of that tile.
   Pressing it again uninstalls.
-- **The Apps tab** (`/apps`, under News in the left nav and the drawer) lists
-  the installed tiles the way a phone lists its apps: a grid of icons, four
-  across (five where there is room), each with its name under it, the latest
-  first. The icon is the biggest one the manifest's `icons` declares
-  (`tileIconUrl`), or the author's avatar in the same shape when it declares
-  none; the name is its `short_name`, or else its `name`. The info button on
-  the icon's top right corner opens `TileInfoDialog`: the screenshot, the
-  whole description, the author with avatar, name and handle, and three
-  buttons, icons alone, to open the tile, to post it and to uninstall it. A
-  tile whose record is gone shows as unavailable and can still be
-  uninstalled from there.
+- **The Minis tab** (`/apps`, under News in the left nav and the drawer) lists
+  the installed minis on the device. Eurodeltas can enable Trending and curated
+  categories. Its hidden-word check is on by default and applies to the names
+  and descriptions of recommended minis. Search and installed minis are
+  independent of the recommendation settings.
+
+  Installed minis are ordered by recent use on the device. Their info sheet
+  shows the screenshot, description, download size, author, and actions to
+  open, post, share, install, or uninstall the mini.
 - **A tile's own page** (`/<author handle or DID>/app/<rkey>`, the `TileApp`
   route) runs the tile with no post around it, laid out like one all the same:
-  its author above it, and under it two buttons, icons alone: post, and
-  install or uninstall. The page works for any tile,
+  its author above it and actions to post, share, or install it below it.
+  The page works for any tile,
   installed or not, and applies the rules of a post's embed: nothing runs
   while tiles are paused or before this device has been told what a tile is
   (`warning.tsx`). The tile takes the column's width and the height its
@@ -254,7 +252,8 @@ restarted) depends on the server running a recent `@dasl/tile-server`.
 ## Blob CDN
 
 Every resource of a tile is a blob on its author's PDS, and the web loader
-fetches each one when the tile runs. With `TILES_BLOB_URL`
+fetches each one when the tile runs. On the web, a CDN response of HTTP 451
+stops playback and shows a takedown notice. With `TILES_BLOB_URL`
 (`EXPO_PUBLIC_TILES_BLOB_URL`) set to a CDN that answers
 `GET /blob/<did>/<cid>` by resolving the DID to its PDS and passing
 `com.atproto.sync.getBlob` through, `tileBlobUrl` (`manifest.ts`) points those
@@ -273,11 +272,9 @@ page a blob base URL is a change to that package.
 is a build-time switch that every gate asks before the policy record: unless a
 build sets it to `true`, iOS and Android never fetch, play or install a tile,
 tile posts are plain link cards, the composer attaches none, and the Apps tab
-and the tile routes are gone (Not Found). No build sets it today. The web
-ignores it. Turn it on only once the native path below is safe: the host page's
-messages can be forged by a tile, WebRTC is open on iOS, the player lacks
-error, teardown and media handling, and the store rules for mini-apps are not
-met.
+and the tile routes show a web-only notice. The EAS production and TestFlight
+profiles enable it. The player checks the host origin on incoming messages and
+reports load timeouts and WebView process exits. WebRTC remains open on iOS.
 
 The loader needs iframes and a service worker, which React Native has no
 equivalent of, so iOS and Android run the tile in a WebView on a hosted page:

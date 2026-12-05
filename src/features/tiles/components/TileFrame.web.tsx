@@ -9,6 +9,7 @@ import {Trans, useLingui} from '@lingui/react/macro'
 import {atoms as a, useTheme} from '#/alf'
 import {Button, ButtonText} from '#/components/Button'
 import {Text} from '#/components/Typography'
+import {MU_TILE_POSTS_DOMAIN, TILE_CDN_TAKEDOWN_EVENT, TILES_BLOB_URL} from '../constants'
 import {useOpenTileLink} from '../useOpenTileLink'
 
 /**
@@ -53,6 +54,8 @@ export function TileFrame({
   /** The running tile asks for a height, in CSS pixels. */
   onAsk: (height: number) => void
 }) {
+  const [takenDown, setTakenDown] = useState<Tile>()
+  const blocked = takenDown === tile
   const openTileLink = useOpenTileLink()
   /*
    * The latest of what the frame's callbacks use sits in refs, so that the
@@ -73,7 +76,7 @@ export function TileFrame({
 
   useEffect(() => {
     const host = hostRef.current
-    if (!host) return
+    if (!host || blocked) return
     const frame = tile.renderContent()
     frame.style.height = '100%'
     frame.title = title
@@ -99,17 +102,21 @@ export function TileFrame({
     })
     // `frame`: the runtime could not put the tile in its frame, in two tries.
     const onError = (ev: Event) => {
-      if ((ev as TileErrorEvent).reason === 'frame') setUnframed(tile)
+      const {reason} = ev as TileErrorEvent
+      if (reason === 'frame' || reason === 'content') setUnframed(tile)
     }
+    const onTakedown = () => setTakenDown(tile)
+    tile.addEventListener(TILE_CDN_TAKEDOWN_EVENT, onTakedown)
     tile.addEventListener('error', onError)
     return () => {
       sizerRef.current = null
       sizer.stop()
       links.stop()
+      tile.removeEventListener(TILE_CDN_TAKEDOWN_EVENT, onTakedown)
       tile.removeEventListener('error', onError)
       void tile.close()
     }
-  }, [tile, title])
+  }, [tile, title, blocked])
 
   /*
    * The limits follow the column and the window, so the tile is told of them
@@ -123,15 +130,18 @@ export function TileFrame({
   return (
     <div style={{position: 'relative', width: '100%', height}}>
       <div ref={hostRef} style={{width: '100%', height: '100%'}} />
-      {unframed === tile && <ReloadNotice />}
+      {(blocked || unframed === tile) && <ReloadNotice blocked={blocked} />}
     </div>
   )
 }
 
 /** In the tile's place, when the tile could not be put there. */
-function ReloadNotice() {
+function ReloadNotice({blocked}: {blocked: boolean}) {
   const t = useTheme()
   const {t: l} = useLingui()
+  const isEurosky =
+    URL.canParse(TILES_BLOB_URL) &&
+    new URL(TILES_BLOB_URL).hostname === MU_TILE_POSTS_DOMAIN
   return (
     <View
       testID="tileReloadNotice"
@@ -145,27 +155,35 @@ function ReloadNotice() {
         t.atoms.bg_contrast_25,
       ]}>
       <Text style={[a.text_md, a.font_semi_bold, a.text_center]}>
-        <Trans>This app didn't load</Trans>
+        {blocked
+          ? isEurosky
+            ? l`Eurosky took down this mini`
+            : l`The tile CDN took down this mini`
+          : l`This mini didn’t load`}
       </Text>
-      <Text
-        style={[
-          a.text_sm,
-          a.leading_snug,
-          a.text_center,
-          t.atoms.text_contrast_medium,
-        ]}>
-        <Trans>Reloading the page should bring it back.</Trans>
-      </Text>
-      <Button
-        testID="tileReloadBtn"
-        label={l`Reload the page`}
-        size="small"
-        color="primary"
-        onPress={() => window.location.reload()}>
-        <ButtonText>
-          <Trans>Reload the page</Trans>
-        </ButtonText>
-      </Button>
+      {!blocked && (
+        <>
+          <Text
+            style={[
+              a.text_sm,
+              a.leading_snug,
+              a.text_center,
+              t.atoms.text_contrast_medium,
+            ]}>
+            <Trans>Reloading the page should bring it back.</Trans>
+          </Text>
+          <Button
+            testID="tileReloadBtn"
+            label={l`Reload the page`}
+            size="small"
+            color="primary"
+            onPress={() => window.location.reload()}>
+            <ButtonText>
+              <Trans>Reload the page</Trans>
+            </ButtonText>
+          </Button>
+        </>
+      )}
     </View>
   )
 }

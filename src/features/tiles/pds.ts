@@ -2,7 +2,7 @@ import {
   DidNotFoundError,
   resolveDidServiceEndpoint,
 } from '#/state/session/identity-resolver'
-import {resolveDidAndPds} from '#/state/session/resolve-pds'
+import {resolveDidAndPds} from './identity'
 
 /**
  * Where a repo is: the PDS its DID document names.

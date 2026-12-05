@@ -287,3 +287,22 @@ export function getPdsServiceUrlFromIdentityInfo(
     'AtprotoPersonalDataServer',
   )?.serviceEndpoint
 }
+
+export async function resolveDidServiceEndpoint({
+  did,
+  id,
+  type,
+  signal,
+}: {
+  did: string
+  id: `#${string}`
+  type?: string
+  signal?: AbortSignal
+}) {
+  if (!isDid(did)) {
+    throw new Error(`Invalid service DID "${did}"`)
+  }
+
+  const didDoc = await resolveDidDocument(did as AtprotoDid, signal)
+  return findService(didDoc, id, type)?.serviceEndpoint
+}

@@ -20,6 +20,8 @@ import {type TileSizing} from '../sizing'
  * that runs the loader, sandbox and all. The page reports the manifest's
  * requested size, the sizes the tile asks for as it runs, readiness and
  * errors over the message bridge, and is told mu's limits on the tile's size.
+ * Messages are only taken from the host page itself, not from the frames
+ * under it.
  * A link out of the tile comes up the same way, as a request (`onLink`): the
  * tile opens nothing itself, and nothing is opened from here either.
  */
@@ -67,6 +69,18 @@ function Player({
   style?: StyleProp<ViewStyle>
 }) {
   const [ready, setReady] = useState(false)
+  const onErrorRef = useRef(onError)
+  useEffect(() => {
+    onErrorRef.current = onError
+  })
+  useEffect(() => {
+    if (ready) return
+    const timeout = setTimeout(
+      () => onErrorRef.current?.('The tile did not load in time'),
+      45_000,
+    )
+    return () => clearTimeout(timeout)
+  }, [ready])
   const source = tileHostUrl(uri)
   const hostOrigin = tileHostOrigin()
   /*
@@ -87,6 +101,24 @@ function Player({
   }, [listening, limitsMessage])
 
   const onMessage = (e: WebViewMessageEvent) => {
+    /*
+     * Only the host page speaks for the tile. The bridge can be reached from
+     * every frame in the WebView, the tile's own included, and a tile could
+     * post what the host page would: a link request that claims a tap, say.
+     * Each message comes with where it was sent from (the sending frame's
+     * URL on iOS, its origin on Android), so one from anywhere but the host
+     * page's origin is dropped. Tiles run on origins of their own, never on
+     * the host page's.
+     */
+    if (!isOnTileHostOrigin(e.nativeEvent.url, hostOrigin)) {
+      if (__DEV__) {
+        console.warn(
+          'tiles: dropped a message from a frame that is not the host page',
+          e.nativeEvent.url,
+        )
+      }
+      return
+    }
     const event = parseTileHostEvent(e.nativeEvent.data)
     if (!event) return
     switch (event.event) {
@@ -162,6 +194,8 @@ function Player({
         nestedScrollEnabled
         pullToRefreshEnabled={false}
         webviewDebuggingEnabled={__DEV__}
+        onRenderProcessGone={() => onError?.('The tile stopped running')}
+        onContentProcessDidTerminate={() => onError?.('The tile stopped running')}
         onError={e => onError?.(e.nativeEvent.description)}
         onHttpError={e =>
           onError?.(`${e.nativeEvent.statusCode} from ${e.nativeEvent.url}`)

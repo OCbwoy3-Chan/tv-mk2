@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useEffect, useState} from 'react'
 import {View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
 
@@ -9,21 +9,20 @@ import {
 } from '#/lib/routes/types'
 import {logger} from '#/logger'
 import {atoms as a, useTheme} from '#/alf'
-import {Button, ButtonIcon, ButtonText} from '#/components/Button'
-import {Download_Stroke2_Corner0_Rounded as InstallIcon} from '#/components/icons/Download'
-import {PaperPlane_Stroke2_Corner0_Rounded as PostIcon} from '#/components/icons/PaperPlane'
-import {Trash_Stroke2_Corner0_Rounded as UninstallIcon} from '#/components/icons/Trash'
+import {Button, ButtonText} from '#/components/Button'
 import * as Layout from '#/components/Layout'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
 import {EuroskyMiniAppInvite} from '#/deltas/components/EuroskyMiniAppInvite'
-import {usePostTile, useTileInstallToggle} from '../actions'
+import {usePostTile} from '../actions'
 import {useTileAuthor} from '../author'
+import {TileActions} from '../components/TileActions'
 import {TileAuthorRow} from '../components/TileAuthor'
 import {TileRunner} from '../components/TileRunner'
 import {useTilePageFocused} from '../focus'
 import {useTileRecordQuery} from '../installs'
 import {tileUriFromAppRoute} from '../links'
+import {noteTileOpened} from '../recent'
 import {useTilesPolicy} from '../policy'
 import {type TileRecord} from '../resolve'
 import {useTileWarningAcknowledged, useTileWarningCopy} from '../warning'
@@ -35,8 +34,7 @@ const AUTHOR_HEIGHT = 42 + 2 * a.py_md.paddingTop
  * A tile running by itself, at `/<author>/app/<rkey>`: where an installed
  * tile opens from the Apps tab. There is no post here, but the page is laid
  * out like one: the tile's author above it, where a post's would be, and
- * under it, where a post has its controls, two buttons, icons alone, to
- * write a post that embeds the tile and to install or uninstall it. The page can be
+ * under it, controls for posting, installing, and sharing the tile. The page can be
  * reached for any tile, installed or not.
  *
  * The same rules decide whether the tile runs as in a post: not while tiles
@@ -50,7 +48,7 @@ export function TileAppScreen({
   const {name, rkey} = route.params
   const uri = tileUriFromAppRoute(name, rkey)
   const {data: record, isLoading, isError} = useTileRecordQuery(uri)
-  const title = record?.manifest.name || record?.manifest.short_name || l`App`
+  const title = record?.manifest.name || record?.manifest.short_name || l`Mini`
   useSetTitle(record ? title : undefined)
 
   return (
@@ -71,7 +69,7 @@ export function TileAppScreen({
           <Notice>
             <NoticeText>
               <Trans>
-                This app can't be found. Its author may have removed it.
+                This mini can't be found. Its author may have removed it.
               </Trans>
             </NoticeText>
           </Notice>
@@ -84,12 +82,12 @@ export function TileAppScreen({
 }
 
 function TileApp({record, title}: {record: TileRecord; title: string}) {
+  const t = useTheme()
   const {t: l} = useLingui()
   const policy = useTilesPolicy()
   const focused = useTilePageFocused()
   const uri = record.ref.uri
   const author = useTileAuthor(record.ref)
-  const {installed, pending, toggle} = useTileInstallToggle(record.ref)
   const postTile = usePostTile()
   const [error, setError] = useState(false)
   // Bumped by "Try again", so the runner mounts afresh.
@@ -98,6 +96,15 @@ function TileApp({record, title}: {record: TileRecord; title: string}) {
   const copy = useTileWarningCopy()
   const [acknowledged, setAcknowledged] = useTileWarningAcknowledged()
 
+  const running = policy.enabled && acknowledged && focused && !error
+  useEffect(() => {
+    if (running) noteTileOpened(uri)
+  }, [running, uri])
+
+  const description =
+    typeof record.manifest.description === 'string'
+      ? record.manifest.description.trim()
+      : undefined
   const onError = (message: string) => {
     logger.warn('tiles: could not load tile', {safeMessage: message, uri})
     setError(true)
@@ -116,9 +123,9 @@ function TileApp({record, title}: {record: TileRecord; title: string}) {
         <Notice>
           <NoticeText>
             {policy.message ? (
-              <Trans>Apps are paused for now: {policy.message}</Trans>
+              <Trans>Minis are paused for now: {policy.message}</Trans>
             ) : (
-              <Trans>Apps are paused for now.</Trans>
+              <Trans>Minis are paused for now.</Trans>
             )}
           </NoticeText>
         </Notice>
@@ -152,7 +159,7 @@ function TileApp({record, title}: {record: TileRecord; title: string}) {
             </Button>
           }>
           <NoticeText>
-            <Trans>Could not load this app.</Trans>
+            <Trans>Could not load this mini.</Trans>
           </NoticeText>
         </Notice>
       ) : focused ? (
@@ -164,27 +171,18 @@ function TileApp({record, title}: {record: TileRecord; title: string}) {
         />
       ) : null}
 
-      {/* Under the tile, where a post has its controls. */}
-      <View style={[a.flex_row, a.justify_end, a.gap_sm, a.px_lg, a.py_md]}>
-        <Button
-          label={l`Post ${title}`}
-          size="large"
-          shape="round"
-          color="secondary"
-          onPress={() => void postTile(uri)}>
-          <ButtonIcon icon={PostIcon} />
-        </Button>
-        <Button
-          testID="tileAppInstallBtn"
-          label={installed ? l`Uninstall ${title}` : l`Install ${title}`}
-          size="large"
-          shape="round"
-          color={installed ? 'negative_subtle' : 'primary'}
-          disabled={pending}
-          onPress={toggle}>
-          <ButtonIcon icon={installed ? UninstallIcon : InstallIcon} />
-        </Button>
-      </View>
+      <TileActions
+        uri={uri}
+        name={title}
+        handle={author?.profile.handle}
+        onPost={() => void postTile(uri)}
+        style={[a.px_lg, a.py_md]}
+      />
+      {description ? (
+        <Text emoji selectable style={[a.px_lg, a.pb_lg, t.atoms.text]}>
+          {description}
+        </Text>
+      ) : null}
       <EuroskyMiniAppInvite style={[a.mx_lg, a.mb_lg]} />
     </View>
   )

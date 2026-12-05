@@ -10,7 +10,7 @@ import {
   type TilePathLoader,
 } from '@dasl/tile-loader'
 
-import {TILES_LOAD_DOMAIN} from './constants'
+import {TILE_CDN_TAKEDOWN_EVENT, TILES_BLOB_URL, TILES_LOAD_DOMAIN} from './constants'
 import {isTileUri} from './detect'
 import {
   tileBlobUrl,
@@ -38,18 +38,32 @@ class MuTilePathLoader implements TilePathLoader {
   #pds: string
   #did: string
   #manifest: TileManifest
+  #onTakedown: () => void
 
-  constructor(pds: string, did: string, manifest: TileManifest) {
+  constructor(
+    pds: string,
+    did: string,
+    manifest: TileManifest,
+    onTakedown: () => void,
+  ) {
     this.#pds = pds
     this.#did = did
     this.#manifest = manifest
+    this.#onTakedown = onTakedown
   }
 
   async resolvePath(path: string): Promise<MaslResponse> {
     const entry = tileResource(this.#manifest, path)
     const cid = tileResourceCid(this.#manifest, path)
     if (!entry || !cid) return NOT_FOUND
-    const res = await fetch(tileBlobUrl(this.#pds, this.#did, cid))
+    const res = await fetch(
+      tileBlobUrl(this.#pds, this.#did, cid),
+      {credentials: 'omit'},
+    )
+    if (TILES_BLOB_URL && res.status === 451) {
+      this.#onTakedown()
+      return {ok: false, status: 451, statusText: 'Unavailable'}
+    }
     if (!res.ok) return NOT_FOUND
     const headers: MaslHeaders = {}
     for (const name of HEADER_NAMES) {
@@ -70,13 +84,16 @@ class MuTilePathLoader implements TilePathLoader {
 class MuTileLoader implements TileLoader {
   async load(url: string, mothership: TileMothership) {
     if (!isTileUri(url)) return false
-    const record = await fetchTileRecord(url)
-    return new Tile(
+    const {ref, pds, did, manifest} = await fetchTileRecord(url)
+    const tile = new Tile(
       mothership,
-      record.ref.uri,
-      record.manifest,
-      new MuTilePathLoader(record.pds, record.did, record.manifest),
+      ref.uri,
+      manifest,
+      new MuTilePathLoader(pds, did, manifest, () => {
+        tile.dispatchEvent(new Event(TILE_CDN_TAKEDOWN_EVENT))
+      }),
     )
+    return tile
   }
 }
 

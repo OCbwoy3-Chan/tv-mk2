@@ -22,6 +22,8 @@ import {Text} from '#/components/Typography'
 import {type DeltasNavigatorParams} from '#/deltas/DeltasNavigation'
 import {useEurodeltasAvailable} from '#/deltas/eurodeltas/petQueries'
 import {useVipStatusQuery} from '#/deltas/lib/vipEntitlement'
+import {TILES_AVAILABLE} from '#/features/tiles/availability'
+import {ToggleSetting} from './components/ToggleSetting'
 import {DeltasSubItem} from './components/SettingsSubItem'
 
 type Props = NativeStackScreenProps<DeltasNavigatorParams>
@@ -212,6 +214,26 @@ export function DeltasSettingsScreen({ }: Props) {
                                 />
                             )}
                         </Link>
+                        {TILES_AVAILABLE && (
+                            <>
+                                <ToggleSetting
+                                    setting={{
+                                        type: 'toggle',
+                                        value: 'tileRecommendations',
+                                        label: l`Show mini recommendations`,
+                                        icon: StarIcon,
+                                    }}
+                                />
+                                <ToggleSetting
+                                    setting={{
+                                        type: 'toggle',
+                                        value: 'tileHiddenWordCheck',
+                                        label: l`Filter recommendations by hidden words`,
+                                        icon: ShieldCheckIcon,
+                                    }}
+                                />
+                            </>
+                        )}
                     </View>
                 </View>
             )}

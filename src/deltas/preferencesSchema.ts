@@ -15,6 +15,8 @@ export const deltasPreferencesZodSchema = z
     atprotoRkeyV2PrefixDefault: z.string().optional(),
     atprotoRkeyV2SuffixDefault: z.string().optional(),
 
+    tileRecommendations: z.boolean().optional(),
+    tileHiddenWordCheck: z.boolean().optional(),
     euroskyMigrationMode: z.boolean().optional(),
     euroskyNotifWorkaround: z.boolean().optional(),
 

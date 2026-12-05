@@ -19,6 +19,8 @@ import * as Layout from '#/components/Layout'
 import {Link} from '#/components/Link'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
+import {useEurodeltasAvailable} from '#/deltas/eurodeltas/petQueries'
+import {useDeltasPreferences} from '#/deltas/preferences'
 import {useTileAuthor} from '../author'
 import {
   MIN_SEARCH_LENGTH,
@@ -36,7 +38,7 @@ import {TileIcon} from '../components/TileIcon'
 import {TileInfoDialog} from '../components/TileInfoDialog'
 import {type TileCategory, useTilesCuration} from '../curation'
 import {parseTileUri} from '../detect'
-import {useIsScreenFocused} from '../focus'
+import {useTilePageFocused} from '../focus'
 import {
   installedTiles,
   type TileInstall,
@@ -77,8 +79,15 @@ export function AppsScreen(
 ) {
   const {t: l} = useLingui()
   const {hasSession} = useSession()
-  const curation = useTilesCuration()
-  useCataloguePostsQuery()
+  const eurodeltasAvailable = useEurodeltasAvailable()
+  const {tileRecommendations, tileHiddenWordCheck} = useDeltasPreferences()
+  const showRecommendations = eurodeltasAvailable && tileRecommendations
+  const curation = useTilesCuration(showRecommendations)
+  useCataloguePostsQuery(showRecommendations)
+  const hidden = curation && {
+    ...curation.hidden,
+    text: tileHiddenWordCheck ? curation.hidden.text : [],
+  }
   const columns = useTileColumns()
   const [query, setQuery] = useState('')
   const [chosen, setChosen] = useState<string | undefined>()
@@ -128,7 +137,7 @@ export function AppsScreen(
           <TileSearchResults query={settled} onPreview={onPreview} />
         ) : (
           <>
-            {!curation ? (
+            {showRecommendations && !hidden ? (
               // Room for the chips, so that what is under them does not jump.
               <View style={{height: CHIPS_HEIGHT}} />
             ) : categories.length > 0 ? (
@@ -138,11 +147,11 @@ export function AppsScreen(
                 onChoose={setChosen}
               />
             ) : null}
-            {curation && category ? (
+            {hidden && category ? (
               <CategoryTiles
                 key={category.id}
                 category={category}
-                hidden={curation.hidden}
+                hidden={hidden}
                 onPreview={onPreview}
               />
             ) : (
@@ -155,7 +164,7 @@ export function AppsScreen(
                     <InstalledTiles onPreview={onPreview} />
                   </>
                 ) : null}
-                {!curation ? (
+                {!showRecommendations ? null : !hidden ? (
                   <View style={[a.p_2xl, a.align_center]}>
                     <Loader size="lg" />
                   </View>
@@ -169,7 +178,7 @@ export function AppsScreen(
                           </Trans>
                         </SectionTitleText>
                         <TrendingTiles
-                          hidden={curation.hidden}
+                          hidden={hidden}
                           onPreview={onPreview}
                         />
                       </>
@@ -178,7 +187,7 @@ export function AppsScreen(
                       <CategoryTiles
                         key={c.id}
                         category={c}
-                        hidden={curation.hidden}
+                        hidden={hidden}
                         heading={
                           <SectionTitleText>
                             <CategoryName category={c} />
@@ -297,7 +306,7 @@ function InstalledTiles({onPreview}: {onPreview: (uri: string) => void}) {
    * whenever the tab is come back to: this screen stays mounted under the
    * page a tile was opened on.
    */
-  const focused = useIsScreenFocused()
+  const focused = useTilePageFocused()
   const [opened, setOpened] = useState(tilesOpenedAt)
   const [wasFocused, setWasFocused] = useState(focused)
   if (focused !== wasFocused) {

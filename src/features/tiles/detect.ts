@@ -1,3 +1,5 @@
+import {type AtUriString} from '@atproto/syntax'
+
 import {TILE_COLLECTION} from './constants'
 
 const COLLECTION = TILE_COLLECTION.replace(/\./g, '\\.')
@@ -53,4 +55,8 @@ export function findTileUris(text: string): string[] {
     if (!found.includes(uri)) found.push(uri)
   }
   return found
+}
+
+export function canonicalTileUri(did: string, rkey: string): AtUriString {
+  return `at://${did}/${TILE_COLLECTION}/${rkey}`
 }

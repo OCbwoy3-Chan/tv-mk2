@@ -49,6 +49,7 @@
       "channel": "production",
       "env": {
         "EXPO_PUBLIC_ENV": "production",
+        "EXPO_PUBLIC_ENABLE_TILES_NATIVE": "true",
         "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     },
@@ -66,6 +67,7 @@
       "channel": "testflight",
       "env": {
         "EXPO_PUBLIC_ENV": "testflight",
+        "EXPO_PUBLIC_ENABLE_TILES_NATIVE": "true",
         "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     },
@@ -83,6 +85,7 @@
       "channel": "testflight",
       "env": {
         "EXPO_PUBLIC_ENV": "testflight",
+        "EXPO_PUBLIC_ENABLE_TILES_NATIVE": "true",
         "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     },

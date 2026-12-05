@@ -1,3 +1,5 @@
+import {IS_WEB} from '#/env'
+
 /**
  * The AT Protocol collection a tile's MASL manifest is published under. See
  * https://dasl.ing/ and `@dasl/tile-lexicon`.
@@ -34,10 +36,13 @@ export const TILES_HOST_URL =
 /**
  * Base URL of a tile blob CDN that answers `GET /blob/<did>/<cid>` for the
  * resources of a tile, so that they are cached at the edge, keyed on their
- * CIDs, instead of each viewer fetching them from the author's PDS. Unset or
- * empty means the PDS.
+ * CIDs, instead of each viewer fetching them from the author's PDS. Web defaults to the Eurosky CDN. An empty value selects the PDS.
  */
-export const TILES_BLOB_URL = process.env.EXPO_PUBLIC_TILES_BLOB_URL ?? ''
+export const TILES_BLOB_URL =
+  process.env.EXPO_PUBLIC_TILES_BLOB_URL ??
+  (IS_WEB ? `https://${MU_TILE_POSTS_DOMAIN}` : '')
+
+export const TILE_CDN_TAKEDOWN_EVENT = 'cdn-takedown'
 
 /** Aspect ratio of a rendered tile whose manifest requests no size. */
 export const DEFAULT_TILE_ASPECT_RATIO = 16 / 9

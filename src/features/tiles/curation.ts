@@ -248,8 +248,12 @@ export function tilesCurationQueryOptions() {
  * so that the build's lists do not flash before the record's; the build's
  * own once the record turns out to be out of reach.
  */
-export function useTilesCuration(): TilesCuration | undefined {
-  const {data, isError} = useQuery(tilesCurationQueryOptions())
+export function useTilesCuration(enabled: boolean): TilesCuration | undefined {
+  const {data, isError} = useQuery({
+    ...tilesCurationQueryOptions(),
+    enabled: enabled && TILES_AVAILABLE,
+  })
+  if (!enabled) return undefined
   if (data) return data
   return isError ? BUILT_IN_TILES_CURATION : undefined
 }
