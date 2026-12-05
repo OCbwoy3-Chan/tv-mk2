@@ -65,6 +65,21 @@ class MuTilePathLoader implements TilePathLoader {
       return {ok: false, status: 451, statusText: 'Unavailable'}
     }
     if (!res.ok) return NOT_FOUND
+    let body = await res.arrayBuffer()
+    // The CDN can return an empty HTTP 200 for a non-empty blob.
+    if (
+      TILES_BLOB_URL &&
+      body.byteLength === 0 &&
+      'size' in entry.src &&
+      entry.src.size > 0
+    ) {
+      const direct = await fetch(tileBlobUrl(this.#pds, this.#did, cid, ''), {
+        credentials: 'omit',
+      })
+      if (!direct.ok) return NOT_FOUND
+      body = await direct.arrayBuffer()
+      if (body.byteLength !== entry.src.size) return NOT_FOUND
+    }
     const headers: MaslHeaders = {}
     for (const name of HEADER_NAMES) {
       const value = entry[name]
@@ -75,7 +90,7 @@ class MuTilePathLoader implements TilePathLoader {
       status: 200,
       statusText: 'Ok',
       headers,
-      body: await res.arrayBuffer(),
+      body,
     }
   }
 }
