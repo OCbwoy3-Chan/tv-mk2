@@ -36,9 +36,10 @@ Cloudflare credentials.
 | `kris/fork` | `two` | `tenna-party-two` | `two.tenna.party` |
 
 CI builds the selected mode on pushes in an AlmaLinux microVM so the Worker
-toolchain has glibc. Once the hostnames have been cleared
-for cutover, set `CLOUDFLARE_WORKERS_DEPLOY=1` in the Tangled pipeline secrets
-to publish automatically. Set `CLOUDFLARE_ACCOUNT_ID` and a
+toolchain has glibc. CI installs Node and pnpm into the runner’s
+`$HOME/.local`. Once the hostnames are ready for cutover, set
+`CLOUDFLARE_WORKERS_DEPLOY=1` in the Tangled pipeline secrets to publish
+automatically. Set `CLOUDFLARE_ACCOUNT_ID` and a
 `CLOUDFLARE_API_TOKEN` with Workers Scripts Write and the zone’s Workers
 Routes Write permissions for Custom Domains. The same build mode must be
 passed to `cf deploy --prebuilt`. CI tags the deployed Worker version with the

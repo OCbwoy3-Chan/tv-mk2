@@ -9,20 +9,39 @@ steps:
   - name: Install toolchain
     command: |
       set -eu
-      # workerd needs glibc.
-      dnf -y --setopt=install_weak_deps=False install nodejs24 nodejs24-npm
-      ln -s /usr/bin/node-24 /usr/local/bin/node
+      export PATH="$HOME/.local/bin:$PATH"
+      node_version=24.22.3
+      case "$(uname -m)" in
+        x86_64) node_arch=x64 ;;
+        aarch64) node_arch=arm64 ;;
+        *) echo "Unsupported Node architecture: $(uname -m)" >&2; exit 1 ;;
+      esac
+
+      archive="node-v$node_version-linux-$node_arch.tar.gz"
+      node_dist="https://nodejs.org/dist/v$node_version"
+      download_dir="$(mktemp -d)"
+      (
+        cd "$download_dir"
+        curl -fsSLo "$archive" "$node_dist/$archive"
+        curl -fsSLo SHASUMS256.txt "$node_dist/SHASUMS256.txt"
+        grep -F "  $archive" SHASUMS256.txt | sha256sum --check
+        mkdir -p "$HOME/.local"
+        tar -xzf "$archive" -C "$HOME/.local" --strip-components=1
+      )
       pnpm_version="$(node --print "require('./package.json').devEngines.packageManager.version")"
-      npm-24 install --global --prefix /usr/local "pnpm@$pnpm_version"
+      npm install --global --prefix "$HOME/.local" "pnpm@$pnpm_version"
       node --version
       pnpm --version
 
   - name: Install dependencies
-    command: pnpm install --frozen-lockfile
+    command: |
+      export PATH="$HOME/.local/bin:$PATH"
+      pnpm install --frozen-lockfile
 
   - name: Write build environment
     command: |
       set -eu
+      export PATH="$HOME/.local/bin:$PATH"
 
       ref_name="${TANGLED_REF_NAME:-${TANGLED_REF:-$(git symbolic-ref --quiet --short HEAD || true)}}"
       ref_name="${ref_name#refs/heads/}"
@@ -55,12 +74,14 @@ steps:
       EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH: "0"
       EXPO_UNSTABLE_TREE_SHAKING: "0"
     command: |
+      export PATH="$HOME/.local/bin:$PATH"
       pnpm intl:build
       pnpm build-web
 
   - name: Build and optionally publish to Cloudflare Workers
     command: |
       set -eu
+      export PATH="$HOME/.local/bin:$PATH"
 
       ref_name="${TANGLED_REF_NAME:-${TANGLED_REF:-$(git symbolic-ref --quiet --short HEAD || true)}}"
       ref_name="${ref_name#refs/heads/}"
