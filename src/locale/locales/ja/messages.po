@@ -925,6 +925,11 @@ msgstr "{JOIN_REQUESTS_THRESHOLD}件以上の新規参加リクエスト"
 msgid "{joinedAllTimeCount, plural, other {# users have}} joined!"
 msgstr "{joinedAllTimeCount, plural, other {#人のユーザーが}}参加しました！"
 
+#. How much a small mini weighs, e.g. 340 kB to download.
+#: src/features/tiles/components/TileInfoDialog.tsx:176
+msgid "{kilobytes} kB to download."
+msgstr ""
+
 #: src/view/shell/desktop/LeftNav.tsx:569
 #: src/view/shell/Drawer.tsx:911
 msgid "{label}, Beta"
@@ -980,6 +985,11 @@ msgstr "{MAX_HIDDEN_REPLIES, plural, other {返信は最大#件まで非表示�
 
 #: src/screens/Profile/Header/PronounsDialog.tsx:204
 msgid "{MAX_PRONOUNS, plural, other {Pronouns can be up to # characters.}}"
+msgstr ""
+
+#. How much a mini weighs, e.g. 18.1 MB to download.
+#: src/features/tiles/components/TileInfoDialog.tsx:172
+msgid "{megabytes} MB to download."
 msgstr ""
 
 #. The number of group chat members out of the total number of permitted users.
@@ -1635,7 +1645,7 @@ msgstr "あなたの投稿からラベルが削除されました"
 msgid "A little more content than the first card."
 msgstr ""
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:66
+#: src/deltas/eurodeltas/PetsSettings.tsx:72
 msgid "A little pet keeps you company at the bottom of the screen."
 msgstr ""
 
@@ -1643,6 +1653,14 @@ msgstr ""
 #: src/components/dms/getReactionInfo.ts:58
 msgid "a message"
 msgstr "メッセージ"
+
+#: src/features/tiles/screens/AppsScreen.tsx:357
+msgid "A mini is a small app that plays inside a post. Install one from the lists below, or with the button under a post that carries one, and you will find it here."
+msgstr ""
+
+#: src/features/tiles/components/AddTileButton.tsx:131
+msgid "A mini is a small interactive page, a game, a chart, a toy, that plays right inside a post. If someone shared one with you, paste its address below."
+msgstr ""
 
 #: src/screens/ModerationInbox/components/util/noticeLabels.ts:46
 msgid "A moderator reviewed your appeal and reversed the original decision."
@@ -1682,7 +1700,7 @@ msgstr "認証の新しい形"
 msgid "A poll cannot be combined with media, a link card or a quote."
 msgstr ""
 
-#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:59
+#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:51
 msgid "a post asking this to be added"
 msgstr ""
 
@@ -1734,8 +1752,10 @@ msgstr ""
 msgid "About"
 msgstr "このアプリについて"
 
-#: src/features/tiles/components/TileInfoDialog.tsx:82
-#: src/features/tiles/screens/AppsScreen.tsx:245
+#: src/features/tiles/components/TileCatalogue.tsx:211
+#: src/features/tiles/components/TileCatalogue.tsx:396
+#: src/features/tiles/components/TileInfoDialog.tsx:112
+#: src/features/tiles/screens/AppsScreen.tsx:491
 msgid "About {name}"
 msgstr ""
 
@@ -2008,6 +2028,12 @@ msgstr "リンクを追加"
 msgid "Add a link or address people can join from"
 msgstr ""
 
+#. Accessibility label for the button in the post composer that opens the dialog to attach a mini (an interactive web page) to the post.
+#: src/features/tiles/components/AddTileButton.tsx:46
+#: src/features/tiles/components/AddTileButton.tsx:125
+msgid "Add a mini"
+msgstr ""
+
 #: src/features/keyboardShortcuts/KeyboardShortcutsDialog.tsx:244
 msgid "Add a post to the thread"
 msgstr ""
@@ -2071,14 +2097,6 @@ msgstr "スレッドに他の投稿を追加"
 #: src/screens/Search/components/AdvancedSearchDialog/index.tsx:439
 msgid "Add another search filter"
 msgstr "他の検索フィルターを追加"
-
-#. Accessibility label for the button in the post composer that opens the dialog to attach a tile (an interactive web page) to the post.
-#: src/features/tiles/components/AddTileButton.tsx:49
-#: src/features/tiles/components/AddTileButton.tsx:131
-#: src/features/tiles/components/AddTileButton.tsx:210
-#: src/features/tiles/components/AddTileButton.tsx:212
-msgid "Add app"
-msgstr ""
 
 #: src/screens/Settings/components/AddAppPasswordDialog.tsx:102
 msgid "Add app password"
@@ -2152,8 +2170,13 @@ msgstr "投稿にメディアを追加する"
 msgid "Add members"
 msgstr "メンバーを追加"
 
-#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:72
-msgid "Add mini-apps to your posts. Not supported on software made by Eurosky."
+#: src/features/tiles/components/AddTileButton.tsx:202
+#: src/features/tiles/components/AddTileButton.tsx:204
+msgid "Add mini"
+msgstr ""
+
+#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:64
+msgid "Add mini-apps to your posts. Won't work on mu unless you're verified on there."
 msgstr ""
 
 #: src/components/moderation/ReportDialog/index.tsx:621
@@ -2447,6 +2470,11 @@ msgstr "alice@example.com"
 msgid "All"
 msgstr "すべて"
 
+#: src/features/tiles/screens/AppsScreen.tsx:278
+msgctxt "filter: every category of minis"
+msgid "All"
+msgstr ""
+
 #: src/screens/ModerationInbox/components/FilterMenu.tsx:26
 msgctxt "moderation-report-filter"
 msgid "All"
@@ -2630,10 +2658,6 @@ msgstr ""
 #: src/view/com/composer/photos/ImageAltTextDialog.tsx:211
 msgid "Alt text will be truncated. {MAX_ALT_TEXT, plural, other {Limit: {0} characters.}}"
 msgstr "ALTテキストは切り詰められます。{MAX_ALT_TEXT, plural, other {制限：{0}文字。}}"
-
-#: src/features/tiles/components/AddTileButton.tsx:137
-msgid "An app is a small interactive page, a game, a chart, a toy, that plays right inside a post. If someone shared one with you, paste its address below."
-msgstr ""
 
 #. placeholder {0}: currentAccount?.email || '(no email)'
 #: src/screens/Settings/components/DisableEmail2FADialog.tsx:110
@@ -2874,22 +2898,10 @@ msgstr ""
 msgid "API key"
 msgstr ""
 
-#: src/deltas/DeltasNavigation.tsx:116
-#: src/features/tiles/components/TileEmbed/index.tsx:48
-#: src/features/tiles/components/TileEmbed/index.tsx:113
-#: src/features/tiles/components/TileEmbed/index.web.tsx:146
-#: src/features/tiles/components/TileInfoDialog.tsx:61
-#: src/features/tiles/screens/AppsScreen.tsx:200
-#: src/features/tiles/screens/TileAppScreen.tsx:53
-#: src/Navigation.tsx:454
-#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:78
+#: src/deltas/DeltasNavigation.tsx:128
+#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:70
 #: src/screens/Settings/Deltas/index.tsx:154
 msgid "App"
-msgstr ""
-
-#: src/features/tiles/components/AddTileButton.tsx:156
-#: src/features/tiles/components/AddTileButton.tsx:165
-msgid "App address"
 msgstr ""
 
 #: src/Navigation.tsx:908
@@ -2968,13 +2980,13 @@ msgstr "異議を申し立てる"
 msgid "Appeal \"{0}\" label"
 msgstr "「{0}」のラベルに異議を申し立てる"
 
-#: src/screens/ModerationInbox/components/util/noticeLabels.ts:43
 #: src/screens/ModerationInbox/components/YourAccountRow.tsx:44
+#: src/screens/ModerationInbox/components/util/noticeLabels.ts:43
 msgid "Appeal approved"
 msgstr "異議申し立てが承認されました"
 
-#: src/screens/ModerationInbox/components/util/noticeLabels.ts:49
 #: src/screens/ModerationInbox/components/YourAccountRow.tsx:46
+#: src/screens/ModerationInbox/components/util/noticeLabels.ts:49
 msgid "Appeal denied"
 msgstr "異議申し立てが却下されました"
 
@@ -2986,8 +2998,8 @@ msgstr "ラベルに異議申し立て"
 msgid "Appeal livestream suspension"
 msgstr "ライブ配信の停止に異議申し立て"
 
-#: src/screens/ModerationInbox/components/util/noticeLabels.ts:53
 #: src/screens/ModerationInbox/components/YourAccountRow.tsx:47
+#: src/screens/ModerationInbox/components/util/noticeLabels.ts:53
 msgid "Appeal resolved"
 msgstr "異議申し立てが解決されました"
 
@@ -3025,8 +3037,8 @@ msgstr "この決定に異議を申し立てる"
 msgid "Appeal this label"
 msgstr "このラベルに異議申し立て"
 
-#: src/screens/ModerationInbox/components/util/noticeLabels.ts:39
 #: src/screens/ModerationInbox/components/YourAccountRow.tsx:34
+#: src/screens/ModerationInbox/components/util/noticeLabels.ts:39
 msgid "Appeal under review"
 msgstr "異議申し立てを確認中"
 
@@ -3067,57 +3079,16 @@ msgid "Apply update from this channel"
 msgstr "このチャンネルから更新を適用する"
 
 #: src/features/tiles/screens/TileWebOnlyScreen.tsx:20
-#: src/Navigation.tsx:449
 #: src/screens/Atmosphere/index.tsx:60
 msgid "Apps"
-msgstr ""
-
-#: src/view/shell/desktop/LeftNav.tsx:967
-#: src/view/shell/Drawer.tsx:799
-msgctxt "link to the screen of installed apps"
-msgid "Apps"
-msgstr ""
-
-#: src/features/tiles/screens/AppsScreen.tsx:55
-msgctxt "screen title: the apps the user has installed"
-msgid "Apps"
-msgstr ""
-
-#. placeholder {0}: paused.message
-#. placeholder {0}: policy.message
-#: src/features/tiles/components/TileCard.tsx:163
-#: src/features/tiles/screens/TileAppScreen.tsx:119
-msgid "Apps are paused for now: {0}"
-msgstr ""
-
-#: src/features/tiles/components/TileCard.tsx:164
-#: src/features/tiles/screens/TileAppScreen.tsx:121
-msgid "Apps are paused for now."
-msgstr ""
-
-#: src/features/tiles/attach.ts:26
-msgid "Apps are paused right now, so one can't be added."
-msgstr ""
-
-#: src/features/tiles/actions.ts:76
-msgid "Apps are paused right now, so one can't be posted."
 msgstr ""
 
 #: src/view/com/composer/Composer.tsx:1613
 msgid "Apps are paused right now, so this one can't be posted."
 msgstr ""
 
-#: src/features/tiles/components/TileEmbed/index.tsx:131
-#: src/features/tiles/components/TileEmbed/index.web.tsx:164
-msgid "Apps are paused right now."
-msgstr ""
-
 #: src/features/tiles/warning.tsx:76
 msgid "apps are web only, maybe try using tenna.party in the web browser? :3"
-msgstr ""
-
-#: src/features/tiles/screens/AppsScreen.tsx:132
-msgid "Apps run inside posts. When you come across one you want to keep, press the install button under the post and it will be here."
 msgstr ""
 
 #: src/screens/Login/components/AppServerDialog.tsx:510
@@ -3271,7 +3242,7 @@ msgstr "少なくとも8文字"
 msgid "AT Protocol FAQ"
 msgstr "ATプロトコルFAQ"
 
-#: src/deltas/DeltasNavigation.tsx:121
+#: src/deltas/DeltasNavigation.tsx:133
 #: src/Navigation.tsx:429
 #: src/screens/Atmosphere/index.tsx:78
 #: src/screens/Settings/Deltas/AtmosphereIntegrations.tsx:11
@@ -3466,7 +3437,7 @@ msgstr ""
 msgid "Badge"
 msgstr ""
 
-#: src/deltas/DeltasNavigation.tsx:101
+#: src/deltas/DeltasNavigation.tsx:113
 #: src/screens/Settings/Deltas/BadgeSettingsScreen.tsx:117
 #: src/screens/Settings/Deltas/index.tsx:84
 msgid "Badge settings"
@@ -4079,8 +4050,8 @@ msgstr "カメラへのアクセスが必要です"
 #: src/features/liveNow/components/GoLiveDialog.tsx:258
 #: src/features/liveNow/components/GoLiveDialog.tsx:264
 #: src/features/profileLinks/components/LinkFormDialog.tsx:329
-#: src/features/tiles/components/AddTileButton.tsx:198
-#: src/features/tiles/components/AddTileButton.tsx:200
+#: src/features/tiles/components/AddTileButton.tsx:190
+#: src/features/tiles/components/AddTileButton.tsx:192
 #: src/features/tiles/warning.tsx:60
 #: src/lib/media/picker.tsx:39
 #: src/screens/Deactivated.tsx:154
@@ -5076,9 +5047,9 @@ msgstr ""
 msgid "Compact posts"
 msgstr ""
 
-#: src/deltas/DeltasNavigation.tsx:91
-#: src/deltas/eurodeltas/PetsSettings.tsx:27
-#: src/deltas/eurodeltas/PetsSettings.tsx:63
+#: src/deltas/DeltasNavigation.tsx:98
+#: src/deltas/eurodeltas/PetsSettings.tsx:28
+#: src/deltas/eurodeltas/PetsSettings.tsx:69
 msgid "Companion"
 msgstr ""
 
@@ -5495,6 +5466,11 @@ msgstr "招待リンクをコピー"
 msgid "Copy link"
 msgstr "リンクをコピー"
 
+#: src/features/tiles/components/TileActions.tsx:111
+msgctxt "action: copy the link to a mini"
+msgid "Copy link"
+msgstr ""
+
 #: src/components/StarterPack/ShareDialog.tsx:131
 msgid "Copy Link"
 msgstr "リンクをコピー"
@@ -5551,6 +5527,10 @@ msgstr ""
 #: src/components/StarterPack/QrCodeDialog.tsx:179
 msgid "Copy QR code"
 msgstr "QRコードをコピー"
+
+#: src/features/tiles/components/TileActions.tsx:104
+msgid "Copy the link to {name}"
+msgstr ""
 
 #: src/screens/Profile/Header/Handle.tsx:93
 msgid "Copy this handle to the clipboard"
@@ -5647,8 +5627,8 @@ msgstr "マッチした全員をフォローできませんでした - ネット
 msgid "Could not follow all matches. {0}"
 msgstr "マッチした全員をフォローできませんでした。{0}"
 
-#: src/features/tiles/actions.ts:30
-msgid "Could not install this app."
+#: src/features/tiles/actions.ts:37
+msgid "Could not install this mini."
 msgstr ""
 
 #: src/components/dms/AfterReportConversationDialog.tsx:162
@@ -5724,8 +5704,8 @@ msgstr ""
 
 #: src/features/tiles/components/TileEmbed/index.tsx:193
 #: src/features/tiles/components/TileEmbed/index.web.tsx:185
-#: src/features/tiles/screens/TileAppScreen.tsx:155
-msgid "Could not load this app."
+#: src/features/tiles/screens/TileAppScreen.tsx:162
+msgid "Could not load this mini."
 msgstr ""
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:403
@@ -5802,8 +5782,8 @@ msgstr ""
 msgid "Could not share – please try again"
 msgstr "共有できませんでした – もう一度お試しください"
 
-#: src/features/tiles/actions.ts:40
-msgid "Could not uninstall this app."
+#: src/features/tiles/actions.ts:47
+msgid "Could not uninstall this mini."
 msgstr ""
 
 #: src/state/queries/moderation-inbox.ts:313
@@ -5862,7 +5842,7 @@ msgstr "これ以上投稿を読み込めませんでした。もう一度お試
 msgid "Couldn't load the guest list."
 msgstr ""
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:127
+#: src/deltas/eurodeltas/PetsSettings.tsx:133
 msgid "Couldn’t load the pet artwork."
 msgstr ""
 
@@ -5887,7 +5867,7 @@ msgstr ""
 msgid "Couldn't save the event"
 msgstr ""
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:145
+#: src/deltas/eurodeltas/PetsSettings.tsx:151
 msgid "Couldn’t save your pet. Try again."
 msgstr ""
 
@@ -6437,13 +6417,13 @@ msgstr "確認完了後、Plivoにより削除されます"
 msgid "Deleted list"
 msgstr "削除されたリスト"
 
-#: src/deltas/DeltasNavigation.tsx:96
+#: src/deltas/DeltasNavigation.tsx:108
 #: src/screens/Settings/Deltas/components/DeltasSettingsButton.tsx:11
 #: src/screens/Settings/Deltas/components/DeltasSettingsButton.tsx:14
 msgid "Deltas"
 msgstr ""
 
-#: src/deltas/DeltasNavigation.tsx:126
+#: src/deltas/DeltasNavigation.tsx:138
 #: src/screens/Settings/Deltas/DeltasPlus/DeltasPlusSettingsScreen.tsx:83
 #: src/screens/Settings/Deltas/DeltasPlus/DeltasPlusSettingsScreen.tsx:88
 #: src/screens/Settings/Deltas/DeltasPlus/DeltasPlusSettingsScreen.tsx:115
@@ -7386,7 +7366,7 @@ msgstr "キャプションを有効化"
 msgid "Enable email 2FA"
 msgstr "メールでの2要素認証を有効にする"
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:30
+#: src/deltas/eurodeltas/PetsSettings.tsx:31
 msgid "Enable Eurosky mode in Deltas → App to use pets."
 msgstr ""
 
@@ -7444,10 +7424,6 @@ msgstr "Discoverフィードでトレンド・ビデオを有効にする"
 #: src/screens/Moderation/index.tsx:457
 msgid "Enabled"
 msgstr "有効"
-
-#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:47
-msgid "Enables Mu features like pets under Eurodeltas. WIP, might not work."
-msgstr ""
 
 #: src/components/Gallery/Storybook.tsx:701
 msgid "End"
@@ -7605,6 +7581,11 @@ msgstr "フルスクリーンで表示"
 msgid "Entertainment"
 msgstr "エンターテインメント"
 
+#: src/features/tiles/screens/AppsScreen.tsx:233
+msgctxt "category of minis"
+msgid "Entertainment"
+msgstr ""
+
 #: src/components/Gallery/Storybook.tsx:401
 msgid "Equal-height cards"
 msgstr ""
@@ -7651,20 +7632,32 @@ msgstr ""
 msgid "escape"
 msgstr ""
 
-#: src/screens/Settings/Deltas/index.tsx:203
+#: src/screens/Settings/Deltas/index.tsx:202
 msgid "Eurodeltas"
 msgstr ""
 
+#: src/deltas/DeltasNavigation.tsx:103
+#: src/screens/Settings/Deltas/EuroskySettingsScreen.tsx:18
+#: src/screens/Settings/Deltas/index.tsx:205
+#: src/screens/Settings/Deltas/index.tsx:208
 #: src/screens/Settings/RunesSettings/InfrastructureSettings.tsx:158
 #: src/screens/Signup/index.tsx:71
 msgid "Eurosky"
 msgstr ""
 
-#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:44
+#: src/screens/Settings/Deltas/EuroskySettingsScreen.tsx:22
 msgid "Eurosky mode"
 msgstr ""
 
-#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:20
+#: src/features/tiles/components/TileFrame.web.tsx:160
+msgid "Eurosky took down this mini"
+msgstr ""
+
+#: src/screens/Settings/Deltas/EuroskySettingsScreen.tsx:25
+msgid "Eurosky-exclusive features you want here. Don't worry, we ported them."
+msgstr ""
+
+#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:19
 msgid "Even more customizable post TIDs"
 msgstr ""
 
@@ -8496,6 +8489,10 @@ msgstr "フィードからのフィルター"
 msgid "Filter moderation reports (currently: {currentLabel})"
 msgstr "モデレーション報告をフィルター（現在： {currentLabel}）"
 
+#: src/screens/Settings/Deltas/EuroskySettingsScreen.tsx:42
+msgid "Filter recommendations by hidden words"
+msgstr ""
+
 #: src/screens/Search/components/SearchLanguageDropdown.tsx:70
 msgid "Filter search by language (currently: {currentLanguageLabel})"
 msgstr "言語で検索をフィルター（現在の設定：{currentLanguageLabel}）"
@@ -9082,6 +9079,11 @@ msgid "Gallery with one item"
 msgstr "1項目のギャラリー"
 
 #: src/screens/Atmosphere/components/appCategories.ts:12
+msgid "Games"
+msgstr ""
+
+#: src/features/tiles/screens/AppsScreen.tsx:231
+msgctxt "category of minis"
 msgid "Games"
 msgstr ""
 
@@ -10184,8 +10186,8 @@ msgstr ""
 msgid "Import notification settings"
 msgstr ""
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:133
-#: src/deltas/eurodeltas/PetsSettings.tsx:140
+#: src/deltas/eurodeltas/PetsSettings.tsx:139
+#: src/deltas/eurodeltas/PetsSettings.tsx:146
 msgid "Import pet"
 msgstr ""
 
@@ -10203,7 +10205,7 @@ msgstr ""
 msgid "Imported on {0}"
 msgstr "{0}に読み込みました"
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:131
+#: src/deltas/eurodeltas/PetsSettings.tsx:137
 msgid "Importing publishes this pet and its artwork in your public AT Protocol repository."
 msgstr ""
 
@@ -10398,20 +10400,28 @@ msgstr ""
 msgid "Input up to 6 characters to use as a TID suffix"
 msgstr ""
 
-#: src/features/tiles/components/TileInfoDialog.tsx:166
+#: src/features/tiles/components/TileActions.tsx:81
+#: src/features/tiles/components/TileCatalogue.tsx:165
+msgctxt "action: keep a mini at hand"
+msgid "Install"
+msgstr ""
+
+#: src/features/tiles/components/TileActions.tsx:69
+#: src/features/tiles/components/TileCatalogue.tsx:158
 msgid "Install {name}"
 msgstr ""
 
-#: src/features/tiles/screens/TileAppScreen.tsx:179
-msgid "Install {title}"
-msgstr ""
-
 #: src/features/tiles/components/TileInstallButton.tsx:57
-msgid "Install this app"
+msgid "Install this mini"
 msgstr ""
 
-#: src/features/tiles/actions.ts:27
-msgid "Installed. You'll find it under Apps."
+#: src/features/tiles/components/TileCatalogue.tsx:148
+msgctxt "state: this mini is among the user's own"
+msgid "Installed"
+msgstr ""
+
+#: src/features/tiles/actions.ts:32
+msgid "Installed. You'll find it under Minis. The minis you install are public, like your follows."
 msgstr ""
 
 #: src/deltas/components/EuroskyMiniAppInvite.tsx:60
@@ -10846,6 +10856,11 @@ msgstr "最後の開始：たった今"
 msgid "Latest"
 msgstr "最新"
 
+#: src/features/tiles/screens/AppsScreen.tsx:239
+msgctxt "category of minis"
+msgid "Learn"
+msgstr ""
+
 #: src/screens/Atmosphere/components/AtmosphereNux.tsx:120
 #: src/screens/Atmosphere/components/AtmosphereNux.tsx:132
 msgid "Learn more"
@@ -10941,12 +10956,12 @@ msgstr "<0>アカウント設定で詳細を確認する。</0>"
 msgid "Learn more."
 msgstr "詳細。"
 
-#: src/features/tiles/components/AddTileButton.tsx:148
-msgid "Learn what apps are"
+#: src/features/tiles/components/AddTileButton.tsx:141
+msgid "Learn what minis are"
 msgstr ""
 
-#: src/features/tiles/components/AddTileButton.tsx:150
-msgid "Learn what apps are."
+#: src/features/tiles/components/AddTileButton.tsx:142
+msgid "Learn what minis are."
 msgstr ""
 
 #: src/components/dms/LeaveConvoPrompt.tsx:67
@@ -11966,8 +11981,64 @@ msgstr ""
 msgid "Mine"
 msgstr ""
 
+#: src/features/tiles/components/TileCatalogue.tsx:53
+#: src/features/tiles/components/TileEmbed/index.tsx:48
+#: src/features/tiles/components/TileEmbed/index.tsx:113
+#: src/features/tiles/components/TileEmbed/index.web.tsx:146
+#: src/features/tiles/components/TileInfoDialog.tsx:68
+#: src/features/tiles/screens/AppsScreen.tsx:426
+#: src/features/tiles/screens/TileAppScreen.tsx:51
+#: src/Navigation.tsx:454
+msgid "Mini"
+msgstr ""
+
+#: src/features/tiles/components/AddTileButton.tsx:148
+#: src/features/tiles/components/AddTileButton.tsx:157
+msgid "Mini address"
+msgstr ""
+
 #: src/components/ComposerExitDialog.tsx:88
 msgid "Minimize"
+msgstr ""
+
+#: src/Navigation.tsx:449
+msgid "Minis"
+msgstr ""
+
+#: src/view/shell/desktop/LeftNav.tsx:967
+#: src/view/shell/Drawer.tsx:799
+msgctxt "link to the screen of installed apps"
+msgid "Minis"
+msgstr ""
+
+#: src/features/tiles/screens/AppsScreen.tsx:116
+msgctxt "screen title: small apps that play inside posts"
+msgid "Minis"
+msgstr ""
+
+#. placeholder {0}: paused.message
+#. placeholder {0}: policy.message
+#: src/features/tiles/components/TileCard.tsx:163
+#: src/features/tiles/screens/TileAppScreen.tsx:126
+msgid "Minis are paused for now: {0}"
+msgstr ""
+
+#: src/features/tiles/components/TileCard.tsx:164
+#: src/features/tiles/screens/TileAppScreen.tsx:128
+msgid "Minis are paused for now."
+msgstr ""
+
+#: src/features/tiles/attach.ts:26
+msgid "Minis are paused right now, so one can't be added."
+msgstr ""
+
+#: src/features/tiles/actions.ts:83
+msgid "Minis are paused right now, so one can't be posted."
+msgstr ""
+
+#: src/features/tiles/components/TileEmbed/index.tsx:131
+#: src/features/tiles/components/TileEmbed/index.web.tsx:164
+msgid "Minis are paused right now."
 msgstr ""
 
 #: src/components/moderation/ReportDialog/utils/useReportOptions.ts:176
@@ -12000,7 +12071,7 @@ msgstr "モデレーション受信トレイの設定"
 msgid "Model ID"
 msgstr ""
 
-#: src/deltas/DeltasNavigation.tsx:111
+#: src/deltas/DeltasNavigation.tsx:123
 #: src/Navigation.tsx:459
 #: src/screens/Moderation/index.tsx:103
 #: src/screens/Settings/Deltas/index.tsx:137
@@ -12161,11 +12232,11 @@ msgid "Mu"
 msgstr ""
 
 #: src/components/PostControls/index.tsx:546
-#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:51
+#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:43
 msgid "Muffin"
 msgstr ""
 
-#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:55
+#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:47
 msgid "muffin button. <0>hell yeah</0>."
 msgstr ""
 
@@ -12176,6 +12247,11 @@ msgstr ""
 #: src/lib/interests.ts:65
 msgid "Music"
 msgstr "音楽"
+
+#: src/features/tiles/screens/AppsScreen.tsx:235
+msgctxt "category of minis"
+msgid "Music and art"
+msgstr ""
 
 #: src/screens/Messages/ConversationSettings/index.tsx:540
 msgid "Mute"
@@ -12647,10 +12723,6 @@ msgstr "アプリパスワードはまだありません"
 msgid "No apps in this category yet."
 msgstr ""
 
-#: src/features/tiles/screens/AppsScreen.tsx:122
-msgid "No apps yet"
-msgstr ""
-
 #: src/screens/Search/components/AdvancedSearchDialog/FromDropdown.tsx:22
 #: src/screens/Search/components/AdvancedSearchDialog/FromDropdown.tsx:30
 msgid "No author filter"
@@ -12778,6 +12850,11 @@ msgstr "まだメディアがありません"
 #: src/screens/Messages/components/ChatListItem.tsx:326
 msgid "No messages yet"
 msgstr "メッセージはありません"
+
+#. placeholder {0}: query.trim()
+#: src/features/tiles/components/TileCatalogue.tsx:366
+msgid "No minis found for “{0}”."
+msgstr ""
 
 #: src/screens/Onboarding/StepFinished/ValuePropositionPager.shared.tsx:24
 msgid "No more doomscrolling junk-filled algorithms. Find feeds that work for you, not against you."
@@ -13038,7 +13115,7 @@ msgstr "見つかりません"
 msgid "Not ready to hit post? Keep your best ideas in Drafts until the timing is just right."
 msgstr "投稿をポストする準備ができていませんか？ちょうど良いタイミングとなるまで、あなたの最高のアイデアを下書きに保存しておきましょう。"
 
-#: src/features/tiles/components/AddTileButton.tsx:144
+#: src/features/tiles/components/AddTileButton.tsx:138
 msgid "Not sure what this is? Then there is nothing you need to do here."
 msgstr ""
 
@@ -13054,7 +13131,7 @@ msgstr "注記：Blueskyはオープンでパブリックなネットワーク�
 msgid "Note: This post is only visible to logged-in users."
 msgstr "注：この投稿はログイン中のユーザーにのみ表示されます。"
 
-#: src/features/tiles/screens/AppsScreen.tsx:164
+#: src/features/tiles/components/TileCatalogue.tsx:468
 msgid "Nothing is trending right now."
 msgstr ""
 
@@ -13109,7 +13186,7 @@ msgstr "通知音"
 msgid "Notifications"
 msgstr "通知"
 
-#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:37
+#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:36
 msgid "Notifications V2 workaround"
 msgstr ""
 
@@ -13161,7 +13238,7 @@ msgstr ""
 msgid "Off"
 msgstr "オフ"
 
-#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:23
+#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:22
 msgid "Offends ATProto by letting you make posts with TIDs like <0>deltarunetmrw</0>. Customizable in the composer."
 msgstr ""
 
@@ -13369,6 +13446,11 @@ msgstr "おっと！"
 msgid "Open"
 msgstr ""
 
+#: src/features/tiles/components/TileInfoDialog.tsx:204
+msgctxt "action: start playing a mini"
+msgid "Open"
+msgstr ""
+
 #. placeholder {0}: linkLabel(link)
 #. placeholder {0}: toNiceDomain(link.uri)
 #: src/features/events/components/EventEmbed.tsx:120
@@ -13376,8 +13458,8 @@ msgstr ""
 msgid "Open {0}"
 msgstr "{0}を開く"
 
-#: src/features/tiles/components/TileInfoDialog.tsx:146
-#: src/features/tiles/screens/AppsScreen.tsx:210
+#: src/features/tiles/components/TileInfoDialog.tsx:198
+#: src/features/tiles/screens/AppsScreen.tsx:434
 msgid "Open {name}"
 msgstr ""
 
@@ -13618,7 +13700,7 @@ msgstr ""
 msgid "Open the original artwork"
 msgstr ""
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:102
+#: src/deltas/eurodeltas/PetsSettings.tsx:108
 msgid "Open the pet upload script"
 msgstr ""
 
@@ -13692,9 +13774,9 @@ msgstr "この投稿に誰が反応できるかを選択するダイアログを
 msgid "Opens a dialog to configure ATProto record key generation"
 msgstr ""
 
-#. Accessibility hint announced after the add-tile button label, describing what activating it will do.
-#: src/features/tiles/components/AddTileButton.tsx:56
-msgid "Opens a dialog to paste the address of an app"
+#. Accessibility hint announced after the add-mini button label, describing what activating it will do.
+#: src/features/tiles/components/AddTileButton.tsx:51
+msgid "Opens a dialog to paste the address of a mini"
 msgstr ""
 
 #: src/screens/Atmosphere/components/AtmosphereNux.tsx:121
@@ -14243,7 +14325,7 @@ msgstr ""
 msgid "Pet Label"
 msgstr ""
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:146
+#: src/deltas/eurodeltas/PetsSettings.tsx:152
 msgid "Pet saved."
 msgstr ""
 
@@ -14252,8 +14334,8 @@ msgid "Pet your companion"
 msgstr ""
 
 #: src/lib/interests.ts:68
-#: src/screens/Settings/Deltas/index.tsx:206
-#: src/screens/Settings/Deltas/index.tsx:209
+#: src/screens/Settings/Deltas/index.tsx:217
+#: src/screens/Settings/Deltas/index.tsx:220
 msgid "Pets"
 msgstr "ペット"
 
@@ -14680,6 +14762,11 @@ msgctxt "action"
 msgid "Post"
 msgstr "投稿"
 
+#: src/features/tiles/components/TileActions.tsx:95
+msgctxt "action: write a post that carries a mini"
+msgid "Post"
+msgstr ""
+
 #: src/screens/PostThread/index.tsx:917
 msgctxt "description"
 msgid "Post"
@@ -14690,14 +14777,6 @@ msgstr "投稿"
 msgctxt "post-number-in-thread"
 msgid "Post {index} of {count}"
 msgstr "{count}件中の{index}番目の投稿"
-
-#: src/features/tiles/components/TileInfoDialog.tsx:156
-msgid "Post {name}"
-msgstr ""
-
-#: src/features/tiles/screens/TileAppScreen.tsx:170
-msgid "Post {title}"
-msgstr ""
 
 #: src/view/screens/Profile.tsx:562
 #: src/view/screens/Profile.tsx:563
@@ -14751,7 +14830,7 @@ msgstr "@{0}による投稿"
 msgid "Post by @{0} on Bluesky"
 msgstr ""
 
-#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:27
+#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:26
 msgid "Post by Kris with the deltarunetmrw TID"
 msgstr ""
 
@@ -15101,7 +15180,7 @@ msgstr "プロフィールバナーのプレースホルダー"
 msgid "Profile customization"
 msgstr ""
 
-#: src/deltas/DeltasNavigation.tsx:106
+#: src/deltas/DeltasNavigation.tsx:118
 #: src/screens/Settings/Deltas/Decorations/index.tsx:92
 msgid "Profile decorations"
 msgstr ""
@@ -15560,12 +15639,12 @@ msgstr "会話を再読み込み"
 msgid "Reload notice"
 msgstr "通知を再読み込み"
 
-#: src/features/tiles/components/TileFrame.web.tsx:161
-#: src/features/tiles/components/TileFrame.web.tsx:166
+#: src/features/tiles/components/TileFrame.web.tsx:177
+#: src/features/tiles/components/TileFrame.web.tsx:182
 msgid "Reload the page"
 msgstr ""
 
-#: src/features/tiles/components/TileFrame.web.tsx:157
+#: src/features/tiles/components/TileFrame.web.tsx:173
 msgid "Reloading the page should bring it back."
 msgstr ""
 
@@ -16579,7 +16658,7 @@ msgstr "エラーになった最後のアクションをやり直す"
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/VideoFallback.tsx:61
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/VideoFallback.tsx:64
 #: src/components/StarterPack/ProfileStarterPacks.tsx:371
-#: src/deltas/eurodeltas/PetsSettings.tsx:111
+#: src/deltas/eurodeltas/PetsSettings.tsx:117
 #: src/deltas/feat/krisFeedSettings/index.tsx:78
 #: src/features/bluemoji/Picker.tsx:158
 #: src/features/bluemoji/Picker.tsx:161
@@ -16626,7 +16705,7 @@ msgstr ""
 msgid "Retry loading report options"
 msgstr "報告オプションの読み込みを再試行する"
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:110
+#: src/deltas/eurodeltas/PetsSettings.tsx:116
 msgid "Retry loading the catalog"
 msgstr ""
 
@@ -16634,8 +16713,8 @@ msgstr ""
 msgid "Retry loading thread"
 msgstr ""
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:85
-#: src/deltas/eurodeltas/PetsSettings.tsx:89
+#: src/deltas/eurodeltas/PetsSettings.tsx:91
+#: src/deltas/eurodeltas/PetsSettings.tsx:95
 msgid "Retry loading your pet"
 msgstr ""
 
@@ -16981,7 +17060,7 @@ msgstr ""
 msgid "Science"
 msgstr "科学"
 
-#: src/features/tiles/components/TileInfoDialog.tsx:125
+#: src/features/tiles/components/TileInfoDialog.tsx:155
 msgid "Screenshot of {name}"
 msgstr ""
 
@@ -17119,6 +17198,11 @@ msgstr "KLIPYを検索"
 #: src/components/dialogs/LanguageSelectDialog.tsx:252
 msgid "Search languages"
 msgstr "言語を選択"
+
+#: src/features/tiles/screens/AppsScreen.tsx:131
+#: src/features/tiles/screens/AppsScreen.tsx:132
+msgid "Search minis"
+msgstr ""
 
 #: src/screens/Settings/components/OpenRouterModelPickerDialog.tsx:97
 msgid "Search models"
@@ -17781,6 +17865,15 @@ msgstr "性的にきわどい"
 msgid "Share"
 msgstr "共有"
 
+#: src/features/tiles/components/TileActions.tsx:113
+msgctxt "action: share the link to a mini"
+msgid "Share"
+msgstr ""
+
+#: src/features/tiles/components/TileActions.tsx:104
+msgid "Share {name}"
+msgstr ""
+
 #: src/ageAssurance/useVerificationFlow.ts:62
 msgid "Share age range"
 msgstr "年齢範囲を共有"
@@ -17950,7 +18043,7 @@ msgstr ""
 msgid "Show"
 msgstr "表示"
 
-#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:70
+#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:62
 msgid "Show \"Add app\" button"
 msgstr ""
 
@@ -17980,6 +18073,10 @@ msgstr ""
 #: src/screens/ModerationInbox/components/AccountStatus.tsx:117
 msgid "Show account status"
 msgstr "アカウントのステータスを表示"
+
+#: src/features/tiles/screens/AppsScreen.tsx:273
+msgid "Show all minis"
+msgstr ""
 
 #: src/components/AltBadgeWithDialog.tsx:51
 msgid "Show alt text"
@@ -18085,7 +18182,12 @@ msgstr "選択するユーザーのリストを表示します"
 msgid "Show MDNI posts"
 msgstr ""
 
+#: src/screens/Settings/Deltas/EuroskySettingsScreen.tsx:34
+msgid "Show mini recommendations"
+msgstr ""
+
 #: src/components/Post/ShowMoreTextButton.tsx:59
+#: src/features/tiles/components/TileCatalogue.tsx:327
 #: src/screens/Notifications/components/NotificationItem/Item/profile.tsx:583
 #: src/screens/Notifications/components/NotificationItem/Item/profile.tsx:610
 msgid "Show more"
@@ -18097,6 +18199,10 @@ msgstr "さらに表示"
 #: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:290
 msgid "Show more like this"
 msgstr "このような投稿の表示を増やす"
+
+#: src/features/tiles/components/TileCatalogue.tsx:322
+msgid "Show more minis"
+msgstr ""
 
 #: src/features/followingV2/home/GapRow.tsx:60
 #: src/features/followingV2/home/GapRow.tsx:86
@@ -18186,9 +18292,13 @@ msgstr ""
 msgid "Show teal.fm song status"
 msgstr ""
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:70
 #: src/deltas/eurodeltas/PetsSettings.tsx:76
+#: src/deltas/eurodeltas/PetsSettings.tsx:82
 msgid "Show the companion"
+msgstr ""
+
+#: src/features/tiles/screens/AppsScreen.tsx:287
+msgid "Show the minis in {name}"
 msgstr ""
 
 #: src/lib/moderation/useLabelBehaviorDescription.ts:61
@@ -18543,7 +18653,7 @@ msgstr ""
 msgid "Some aliases need changing before you can save."
 msgstr ""
 
-#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:39
+#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:38
 msgid "Some AppViews might not have implemented Notifications V2."
 msgstr ""
 
@@ -18899,7 +19009,7 @@ msgstr ""
 
 #: src/features/tiles/components/TileEmbed/index.tsx:219
 #: src/features/tiles/components/TileEmbed/index.web.tsx:269
-msgid "Stop this app"
+msgid "Stop this mini"
 msgstr ""
 
 #: src/screens/Settings/Settings.tsx:677
@@ -19453,8 +19563,8 @@ msgstr "その内容は以下の通りです："
 msgid "That doesn’t look like a link. Try something like yoursite.com."
 msgstr "リンクではないようです。yoursite.comのような形式で入力してください。"
 
-#: src/features/tiles/components/AddTileButton.tsx:183
-msgid "That is not an app address. One starts with at:// and names an ing.dasl.masl record."
+#: src/features/tiles/components/AddTileButton.tsx:175
+msgid "That is not the address of a mini. One starts with at:// and names an ing.dasl.masl record."
 msgstr ""
 
 #: src/screens/StarterPack/StarterPackScreen.tsx:114
@@ -19519,7 +19629,7 @@ msgid "The Atmosphere is an open network of connected apps. Bluesky is one of th
 msgstr ""
 
 #: src/features/tiles/components/TileCard.tsx:175
-msgid "The author of this app isn't verified."
+msgid "The author of this mini isn't verified."
 msgstr ""
 
 #: src/components/moderation/ModerationDetailsDialog.tsx:143
@@ -19626,11 +19736,15 @@ msgstr "あなたの地域の法律では、特定の機能にアクセスする
 msgid "The member limit has been reached."
 msgstr "メンバーの上限に達しました。"
 
+#: src/features/tiles/screens/AppsScreen.tsx:387
+msgid "The minis you install are public: like your follows, they are part of your account's data, which anyone can read."
+msgstr ""
+
 #: src/components/moderation/ReportDialog/index.tsx:331
 msgid "The moderation service is temporarily unavailable. Please try again later."
 msgstr "モデレーションサービスが一時的に利用できません。後でもう一度お試しください。"
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:108
+#: src/deltas/eurodeltas/PetsSettings.tsx:114
 msgid "The pet catalog could not be loaded."
 msgstr ""
 
@@ -19646,16 +19760,16 @@ msgstr "プライバシーポリシーは<0/>に移動しました"
 msgid "The processed video is too large. Please try again with a smaller file."
 msgstr "処理されたビデオが大きすぎます。小さいファイルでもう一度やり直してください。"
 
-#: src/features/tiles/screens/AppsScreen.tsx:70
-msgid "The profile of mu.social"
-msgstr ""
-
 #: src/view/com/post-thread/PostQuotes.tsx:68
 msgid "The quoted post has been extracted from the following"
 msgstr ""
 
 #: src/components/dialogs/OAuthPermissionGate.tsx:93
 msgid "The requested permission was not granted."
+msgstr ""
+
+#: src/features/tiles/components/TileCatalogue.tsx:359
+msgid "The search could not be run. Try again in a moment."
 msgstr ""
 
 #: src/view/com/composer/state/video.ts:516
@@ -19707,6 +19821,14 @@ msgstr ""
 #: src/view/screens/TermsOfService.tsx:29
 msgid "The Terms of Service have been moved to"
 msgstr "サービス規約は移動しました"
+
+#: src/features/tiles/components/TileFrame.web.tsx:161
+msgid "The tile CDN took down this mini"
+msgstr ""
+
+#: src/features/tiles/components/TileCatalogue.tsx:460
+msgid "The trending minis could not be loaded."
+msgstr ""
 
 #: src/components/Gallery/Storybook.tsx:816
 msgid "The two lines above should touch."
@@ -19775,6 +19897,10 @@ msgstr "このグループチャットの招待リンクはありません。"
 #: src/screens/Settings/components/DeactivateAccountDialog.tsx:92
 msgid "There is no time limit for account deactivation, come back any time."
 msgstr "アカウントの無効化に期限はありません。いつでも戻ってこられます。"
+
+#: src/features/tiles/components/TileCatalogue.tsx:536
+msgid "There is nothing here right now."
+msgstr ""
 
 #. Body message of the error screen shown when the GIF provider request fails. Encourages the user to retry.
 #: src/features/gifPicker/components/GifPickerPlaceholder.tsx:56
@@ -19916,6 +20042,10 @@ msgstr "これらのドメイン"
 msgid "These hashtags"
 msgstr "これらのハッシュタグ"
 
+#: src/features/tiles/components/TileCatalogue.tsx:527
+msgid "These minis could not be loaded."
+msgstr ""
+
 #: src/screens/Settings/FollowingFeedPreferences.tsx:66
 msgid "These settings only apply to the Following feed."
 msgstr "これらの設定はFollowingフィードにのみ適用されます。"
@@ -20007,18 +20137,6 @@ msgstr "この操作はいつでも元に戻すことができます。"
 
 #: src/screens/Atmosphere/ActivityTab/components/ActivityRow.tsx:88
 msgid "This activity can’t be shown right now."
-msgstr ""
-
-#: src/features/tiles/components/TileInfoDialog.tsx:106
-msgid "This app can't be found any more. Its author may have removed it."
-msgstr ""
-
-#: src/features/tiles/screens/TileAppScreen.tsx:73
-msgid "This app can't be found. Its author may have removed it."
-msgstr ""
-
-#: src/features/tiles/components/TileFrame.web.tsx:148
-msgid "This app didn't load"
 msgstr ""
 
 #. placeholder {0}: currentChannel ?? defaultChannel
@@ -20297,6 +20415,18 @@ msgstr "このユーザーがあなたをブロックしているため、この
 #: src/components/dms/MessageItem.tsx:764
 msgid "This message is hidden because you are blocking this user."
 msgstr "このユーザーをブロックしているため、このメッセージは非表示です。"
+
+#: src/features/tiles/components/TileInfoDialog.tsx:136
+msgid "This mini can't be found any more. Its author may have removed it."
+msgstr ""
+
+#: src/features/tiles/screens/TileAppScreen.tsx:71
+msgid "This mini can't be found. Its author may have removed it."
+msgstr ""
+
+#: src/features/tiles/components/TileFrame.web.tsx:162
+msgid "This mini didn’t load"
+msgstr ""
 
 #: src/components/moderation/ReportDialog/index.tsx:329
 msgid "This moderation service does not support that report reason. Please choose a different reason or moderation service."
@@ -20651,6 +20781,11 @@ msgstr "送信されたコードが多すぎます。数分後にもう一度や
 msgid "Too many contacts - you've exceeded the number of contacts you can import to find your friends"
 msgstr "連絡先が多すぎます。友達を見つけるためにインポートできる連絡先の数を超えています"
 
+#: src/features/tiles/screens/AppsScreen.tsx:237
+msgctxt "category of minis"
+msgid "Tools"
+msgstr ""
+
 #: src/screens/Hashtag.tsx:93
 #: src/screens/Post/PostQuotes.tsx:154
 #: src/screens/Search/SearchResults.tsx:81
@@ -20732,14 +20867,14 @@ msgid "Tree view"
 msgstr "ツリー表示"
 
 #: src/components/interstitials/FeedTrendingTopics.tsx:98
-#: src/features/tiles/screens/AppsScreen.tsx:151
 #: src/screens/Search/modules/ExploreTrendingTopics.tsx:88
 #: src/view/shell/desktop/SidebarTrendingTopics.tsx:71
 msgid "Trending"
 msgstr "トレンド"
 
-#: src/features/tiles/screens/AppsScreen.tsx:162
-msgid "Trending apps could not be loaded."
+#: src/features/tiles/screens/AppsScreen.tsx:176
+msgctxt "heading: minis that are popular right now"
+msgid "Trending"
 msgstr ""
 
 #. Accessibility label for the icon-only pill that shows currently trending/featured GIFs in the GIF picker.
@@ -20808,10 +20943,12 @@ msgstr "他の検索キーワードをお試しください。"
 
 #: src/features/inviteFriends/InviteScannerScreen.tsx:235
 #: src/features/inviteFriends/InviteScannerScreen.tsx:240
-#: src/features/tiles/screens/AppsScreen.tsx:103
-#: src/features/tiles/screens/AppsScreen.tsx:108
-#: src/features/tiles/screens/TileAppScreen.tsx:142
-#: src/features/tiles/screens/TileAppScreen.tsx:150
+#: src/features/tiles/components/TileCatalogue.tsx:86
+#: src/features/tiles/components/TileCatalogue.tsx:91
+#: src/features/tiles/screens/AppsScreen.tsx:332
+#: src/features/tiles/screens/AppsScreen.tsx:337
+#: src/features/tiles/screens/TileAppScreen.tsx:149
+#: src/features/tiles/screens/TileAppScreen.tsx:157
 #: src/screens/Settings/Deltas/Decorations/index.tsx:142
 msgid "Try again"
 msgstr "再試行"
@@ -20945,7 +21082,7 @@ msgid "Unapply Pull Request {currentChannel}"
 msgstr "プルリクエスト {currentChannel} を適用しない"
 
 #: src/components/ageAssurance/AgeRestrictedScreen.tsx:43
-#: src/features/tiles/screens/AppsScreen.tsx:234
+#: src/features/tiles/screens/AppsScreen.tsx:471
 msgid "Unavailable"
 msgstr "利用不可"
 
@@ -21090,19 +21227,20 @@ msgstr "残念ながら、あなたがプロフィールに設定した生年月
 msgid "Unfortunately, your declared age indicates that you are not old enough to access Bluesky in your region."
 msgstr "残念ながら、宣言された年齢は、お住まいの地域でBlueskyにアクセスできる年齢に達していないことを示しています。"
 
-#: src/features/tiles/components/TileInfoDialog.tsx:166
+#: src/features/tiles/components/TileActions.tsx:77
+msgctxt "action: remove an installed mini"
+msgid "Uninstall"
+msgstr ""
+
+#: src/features/tiles/components/TileActions.tsx:69
 msgid "Uninstall {name}"
 msgstr ""
 
-#: src/features/tiles/screens/TileAppScreen.tsx:179
-msgid "Uninstall {title}"
-msgstr ""
-
 #: src/features/tiles/components/TileInstallButton.tsx:57
-msgid "Uninstall this app"
+msgid "Uninstall this mini"
 msgstr ""
 
-#: src/features/tiles/actions.ts:37
+#: src/features/tiles/actions.ts:44
 msgid "Uninstalled."
 msgstr ""
 
@@ -21143,6 +21281,10 @@ msgstr "いいねを外す（{0, plural, other {#件のいいね}}）"
 
 #: src/components/hooks/useEphemeralPostToggle.tsx:142
 msgid "Unlike as {handle}?"
+msgstr ""
+
+#: src/features/tiles/screens/AppsScreen.tsx:392
+msgid "Unlike Eurosky, tenna.party does not care about an arbitrary blue checkmark."
 msgstr ""
 
 #: src/screens/Messages/components/ChatLocked.tsx:102
@@ -21922,8 +22064,12 @@ msgstr ""
 msgid "View {displayName}’s profile"
 msgstr "{displayName}のプロフィールを見る"
 
-#: src/features/tiles/components/TileAuthor.tsx:48
+#: src/features/tiles/components/TileAuthor.tsx:52
 msgid "View {name}'s profile"
+msgstr ""
+
+#: src/features/tiles/components/TileAuthor.tsx:168
+msgid "View {name}’s profile"
 msgstr ""
 
 #: src/components/Post/Embed/StandardSiteEmbed/index.tsx:522
@@ -22830,6 +22976,10 @@ msgstr "後で編集するためにこれを下書きとして保存しますか
 msgid "Write a post"
 msgstr "投稿を書く"
 
+#: src/features/tiles/components/TileActions.tsx:89
+msgid "Write a post with {name} in it"
+msgstr ""
+
 #: src/view/com/composer/Composer.tsx:2302
 msgid "Write post"
 msgstr "投稿を書く"
@@ -23299,7 +23449,7 @@ msgstr "スターターパックを作成するには、少なくとも7人を�
 msgid "You must grant access to your photo library to save a QR code"
 msgstr "QRコードを保存するには写真ライブラリへのアクセスを許可する必要があります"
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:98
+#: src/deltas/eurodeltas/PetsSettings.tsx:104
 msgid "You need to <0>upload the pets</0> from Eurosky's source tree before using this feature."
 msgstr ""
 
@@ -23556,8 +23706,8 @@ msgstr "あなたのアカウントが永久に停止される危険性があり
 msgid "Your account is not yet old enough to upload videos. Please try again later."
 msgstr "あなたのアカウントは作成して間もないため動画をアップロードできません。もう一度お試しください。"
 
-#: src/screens/ModerationInbox/components/util/noticeLabels.ts:57
 #: src/screens/ModerationInbox/components/YourAccountRow.tsx:23
+#: src/screens/ModerationInbox/components/util/noticeLabels.ts:57
 msgid "Your account is suspended"
 msgstr ""
 
@@ -23566,8 +23716,8 @@ msgid "Your account is suspended on Bluesky. See your notices for details and av
 msgstr ""
 
 #: src/screens/ModerationInbox/components/AccountStatus.tsx:41
-#: src/screens/ModerationInbox/components/util/noticeLabels.ts:59
 #: src/screens/ModerationInbox/components/YourAccountRow.tsx:25
+#: src/screens/ModerationInbox/components/util/noticeLabels.ts:59
 msgid "Your account is temporarily suspended"
 msgstr ""
 
@@ -23621,10 +23771,6 @@ msgstr "異議申し立てが送信され、確認待ちとなっています。
 #: src/screens/Takendown.tsx:150
 msgid "Your appeal has been submitted. If your appeal succeeds, you will receive an email."
 msgstr "あなたの異議申し立てが送信されました。異議申し立てに成功していれば、あなたにメールが届きます。"
-
-#: src/features/tiles/screens/AppsScreen.tsx:100
-msgid "Your apps could not be loaded."
-msgstr ""
 
 #: src/screens/Signup/StepInfo/index.tsx:351
 msgid "Your birth date"
@@ -23743,6 +23889,14 @@ msgstr "位置情報が更新されました。"
 msgid "Your minimized post will stay the same, besides any current reply or quote, which will be replaced."
 msgstr ""
 
+#: src/features/tiles/screens/AppsScreen.tsx:162
+msgid "Your minis"
+msgstr ""
+
+#: src/features/tiles/screens/AppsScreen.tsx:329
+msgid "Your minis could not be loaded."
+msgstr ""
+
 #: src/components/dialogs/MutedWords.tsx:381
 msgid "Your muted words"
 msgstr "ミュートしたワード"
@@ -23758,10 +23912,6 @@ msgstr ""
 #: src/screens/ModerationInbox/Report.tsx:207
 msgid "Your note:"
 msgstr "あなたのメモ："
-
-#: src/features/tiles/screens/AppsScreen.tsx:67
-msgid "Your own creations won't work on <0>mu.social</0> unless you're verified on there. Painful, I know. We're not Eurosky, we can't do anything about it."
-msgstr ""
 
 #: src/screens/Signup/StepInfo/index.tsx:167
 msgid "Your password must be at least 8 characters long."
