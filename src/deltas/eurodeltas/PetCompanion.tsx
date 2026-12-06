@@ -106,10 +106,15 @@ function WanderingPet({pet, uri}: {pet: PetEntry; uri: string}) {
   }, [behavior, failed, pet, reaction, reducedMotion, size, width, x])
 
   if (failed) return null
+  const pose = reducedMotion ? behavior.idle : state
+  const spriteFacing =
+    pet.species !== 'kris' || pose === behavior.walk || pose === behavior.idle
+      ? facing
+      : 1
   const scale = size / frame
   const hitArea = hitbox
     ? {
-        left: (facing === 1 ? hitbox.x : frame - hitbox.x - hitbox.w) * scale,
+        left: (spriteFacing === 1 ? hitbox.x : frame - hitbox.x - hitbox.w) * scale,
         top: hitbox.y * scale,
         width: hitbox.w * scale,
         height: hitbox.h * scale,
@@ -127,8 +132,8 @@ function WanderingPet({pet, uri}: {pet: PetEntry; uri: string}) {
         key={reaction?.token ?? 'ambient'}
         pet={pet}
         uri={uri}
-        state={reducedMotion ? behavior.idle : state}
-        facing={facing}
+        state={pose}
+        facing={spriteFacing}
         animate={!reducedMotion}
         onError={() => setFailed(true)}
       />

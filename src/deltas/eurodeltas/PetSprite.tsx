@@ -4,6 +4,12 @@ import {View} from 'react-native'
 import {type PetEntry} from './petData'
 import {PetSpriteImage} from './PetSpriteImage'
 
+const krisReactionOffsets: Record<string, readonly number[]> = {
+  Act: [13, 13, 13, 13, 13, 13, 13, 13, 13, 14, 19, 20],
+  Guard: [5, 5, 5, 5, 5, 5],
+  Peace: [1],
+}
+
 export function PetSprite({
   pet,
   uri,
@@ -68,13 +74,17 @@ function Frames({
   }, [animate, fps, frames, loop])
 
   const {cols, rows, frame} = pet
-  const cell = clip.row * cols + (clip.col ?? 0) + (animate ? offset : 0)
+  const frameOffset = animate ? offset : 0
+  const cell = clip.row * cols + (clip.col ?? 0) + frameOffset
+  const horizontalOffset =
+    pet.species === 'kris' && pet.variant === 'dark-world'
+      ? (krisReactionOffsets[clip.name]?.[frameOffset] ?? 0) * (size / frame)
+      : 0
   return (
-    <View
-      pointerEvents="none"
-      style={{width: size, height: size, overflow: 'hidden'}}>
+    <View pointerEvents="none" style={{width: size, height: size}}>
       <View
         style={{
+          left: horizontalOffset,
           width: size,
           height: size,
           overflow: 'hidden',
