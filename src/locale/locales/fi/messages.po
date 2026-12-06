@@ -1645,7 +1645,7 @@ msgstr ""
 msgid "A little more content than the first card."
 msgstr ""
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:72
+#: src/deltas/eurodeltas/PetsSettings.tsx:74
 msgid "A little pet keeps you company at the bottom of the screen."
 msgstr ""
 
@@ -5049,7 +5049,9 @@ msgstr ""
 
 #: src/deltas/DeltasNavigation.tsx:98
 #: src/deltas/eurodeltas/PetsSettings.tsx:28
-#: src/deltas/eurodeltas/PetsSettings.tsx:69
+#: src/deltas/eurodeltas/PetsSettings.tsx:71
+#: src/screens/Settings/Deltas/index.tsx:217
+#: src/screens/Settings/Deltas/index.tsx:220
 msgid "Companion"
 msgstr ""
 
@@ -5842,7 +5844,7 @@ msgstr ""
 msgid "Couldn't load the guest list."
 msgstr ""
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:133
+#: src/deltas/eurodeltas/PetsSettings.tsx:135
 msgid "Couldn’t load the pet artwork."
 msgstr ""
 
@@ -5867,7 +5869,7 @@ msgstr ""
 msgid "Couldn't save the event"
 msgstr ""
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:151
+#: src/deltas/eurodeltas/PetsSettings.tsx:153
 msgid "Couldn’t save your pet. Try again."
 msgstr ""
 
@@ -10186,8 +10188,8 @@ msgstr ""
 msgid "Import notification settings"
 msgstr ""
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:139
-#: src/deltas/eurodeltas/PetsSettings.tsx:146
+#: src/deltas/eurodeltas/PetsSettings.tsx:141
+#: src/deltas/eurodeltas/PetsSettings.tsx:148
 msgid "Import pet"
 msgstr ""
 
@@ -10205,7 +10207,7 @@ msgstr ""
 msgid "Imported on {0}"
 msgstr ""
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:137
+#: src/deltas/eurodeltas/PetsSettings.tsx:139
 msgid "Importing publishes this pet and its artwork in your public AT Protocol repository."
 msgstr ""
 
@@ -13700,7 +13702,7 @@ msgstr ""
 msgid "Open the original artwork"
 msgstr ""
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:108
+#: src/deltas/eurodeltas/PetsSettings.tsx:110
 msgid "Open the pet upload script"
 msgstr ""
 
@@ -14325,7 +14327,7 @@ msgstr ""
 msgid "Pet Label"
 msgstr ""
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:152
+#: src/deltas/eurodeltas/PetsSettings.tsx:154
 msgid "Pet saved."
 msgstr ""
 
@@ -14334,8 +14336,6 @@ msgid "Pet your companion"
 msgstr ""
 
 #: src/lib/interests.ts:68
-#: src/screens/Settings/Deltas/index.tsx:217
-#: src/screens/Settings/Deltas/index.tsx:220
 msgid "Pets"
 msgstr "Lemmikit"
 
@@ -16658,7 +16658,7 @@ msgstr "Yrittää uudelleen viimeisintä toimintoa, joka epäonnistui"
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/VideoFallback.tsx:61
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/VideoFallback.tsx:64
 #: src/components/StarterPack/ProfileStarterPacks.tsx:371
-#: src/deltas/eurodeltas/PetsSettings.tsx:117
+#: src/deltas/eurodeltas/PetsSettings.tsx:119
 #: src/deltas/feat/krisFeedSettings/index.tsx:78
 #: src/features/bluemoji/Picker.tsx:158
 #: src/features/bluemoji/Picker.tsx:161
@@ -16705,7 +16705,7 @@ msgstr ""
 msgid "Retry loading report options"
 msgstr ""
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:116
+#: src/deltas/eurodeltas/PetsSettings.tsx:118
 msgid "Retry loading the catalog"
 msgstr ""
 
@@ -16713,8 +16713,8 @@ msgstr ""
 msgid "Retry loading thread"
 msgstr ""
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:91
-#: src/deltas/eurodeltas/PetsSettings.tsx:95
+#: src/deltas/eurodeltas/PetsSettings.tsx:93
+#: src/deltas/eurodeltas/PetsSettings.tsx:97
 msgid "Retry loading your pet"
 msgstr ""
 
@@ -18292,8 +18292,8 @@ msgstr ""
 msgid "Show teal.fm song status"
 msgstr ""
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:76
-#: src/deltas/eurodeltas/PetsSettings.tsx:82
+#: src/deltas/eurodeltas/PetsSettings.tsx:78
+#: src/deltas/eurodeltas/PetsSettings.tsx:84
 msgid "Show the companion"
 msgstr ""
 
@@ -19744,7 +19744,7 @@ msgstr ""
 msgid "The moderation service is temporarily unavailable. Please try again later."
 msgstr ""
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:114
+#: src/deltas/eurodeltas/PetsSettings.tsx:116
 msgid "The pet catalog could not be loaded."
 msgstr ""
 
@@ -19813,6 +19813,11 @@ msgstr ""
 #: src/view/screens/Support.tsx:31
 msgid "The support form has been moved. If you need help, please <0/> or visit {HELP_DESK_URL} to get in touch with us."
 msgstr "Tukilomake on siirretty. Jos tarvitset apua, <0/> tai käy osoitteessa {HELP_DESK_URL} ottaaksesi meihin yhteyden."
+
+#: src/deltas/eurodeltas/PetsSettings.tsx:36
+#: src/screens/Settings/Deltas/EuroskySettingsScreen.tsx:50
+msgid "The tenna.party application and its developers are not affiliated with Eurosky."
+msgstr ""
 
 #: src/view/com/posts/FeedShutdownMsg.tsx:107
 msgid "The Tennalings feed"
@@ -23449,7 +23454,7 @@ msgstr ""
 msgid "You must grant access to your photo library to save a QR code"
 msgstr "Sinun on myönnettävä pääsy kuvakirjastoosi tallentaaksesi QR-koodin"
 
-#: src/deltas/eurodeltas/PetsSettings.tsx:104
+#: src/deltas/eurodeltas/PetsSettings.tsx:106
 msgid "You need to <0>upload the pets</0> from Eurosky's source tree before using this feature."
 msgstr ""
 

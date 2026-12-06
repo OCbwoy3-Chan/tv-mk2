@@ -214,10 +214,10 @@ export function DeltasSettingsScreen({ }: Props) {
                     {showEurodeltas && (
                         <>
                             <Divider />
-                            <Link to="/settings/deltas/eurodeltas/pets" label={l`Pets`}>
+                            <Link to="/settings/deltas/eurodeltas/pets" label={l`Companion`}>
                                 {state => (
                                     <DeltasSubItem
-                                        title={l`Pets`}
+                                        title={l`Companion`}
                                         icon={EuroskyIcon}
                                         style={[(state.hovered || state.pressed) && t.atoms.bg_contrast_50]}
                                     />

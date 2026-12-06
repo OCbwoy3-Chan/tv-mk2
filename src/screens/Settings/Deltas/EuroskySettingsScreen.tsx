@@ -1,4 +1,4 @@
-import {useLingui} from '@lingui/react/macro'
+import {Trans, useLingui} from '@lingui/react/macro'
 
 import {DeltasSettingItem} from '#/screens/Settings/Deltas/components/DeltasSettingItem'
 import {RunesScreenLayout} from '#/screens/Settings/RunesSettings/components/RunesScreenLayout'
@@ -47,7 +47,9 @@ export function EuroskySettingsScreen() {
       )}
       <View style={[a.py_lg]}>
         <Text style={[a.text_xs, a.px_3xl, t.atoms.text_contrast_low, a.text_center]}>
-          The tenna.party application and its developers are not affiliated with Eurosky.
+          <Trans>
+            The tenna.party application and its developers are not affiliated with Eurosky.
+          </Trans>
         </Text>
       </View>
     </RunesScreenLayout>
