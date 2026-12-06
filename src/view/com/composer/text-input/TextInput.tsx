@@ -369,7 +369,7 @@ export function TextInput({
       <RNText
         key={index}
         style={
-          segment.isLink() || segment.isMention()
+          segment.isLink() || segment.isMention() || segment.isTag()
             ? {color: t.palette.primary_500}
             : undefined
         }>
