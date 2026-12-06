@@ -51,7 +51,15 @@ function createRoute(pattern: string): Route {
 
       const res = matcherRe.exec(pathname)
       if (res) {
-        return {params: Object.assign(addedParams, res.groups || {})}
+        const pathParams: RouteParams = {}
+        for (const [name, value] of Object.entries(res.groups || {})) {
+          try {
+            pathParams[name] = decodeURIComponent(value)
+          } catch {
+            return undefined
+          }
+        }
+        return {params: Object.assign(addedParams, pathParams)}
       }
       return undefined
     },
