@@ -7,6 +7,7 @@ import {
 import {getNavigationActionFromPath} from '#/lib/routes/linking'
 import {LINKING_PREFIXES} from '#/lib/routes/linking-prefixes'
 import {getChatInviteCodeFromUrl} from '#/lib/strings/url-helpers'
+import {useRequireAuth} from '#/state/session'
 import {useGlobalDialogsControlContext} from '#/components/dialogs/Context'
 import {router} from '#/routes'
 
@@ -14,6 +15,7 @@ export function useOpenTileLink() {
   const {linkWarningDialogControl} = useGlobalDialogsControlContext()
   const navigation = useNavigation()
   const composeIntent = useComposeIntent()
+  const requireAuth = useRequireAuth()
   const joinChat = useGroupChatJoinIntent()
 
   return (href: string, activated: boolean) => {
@@ -32,17 +34,18 @@ export function useOpenTileLink() {
       LINKING_PREFIXES.includes(`${url.protocol}//${url.host}`)
     ) {
       const pathname =
-        isAppScheme && url.host
-          ? `/${url.host}${url.pathname}`
-          : url.pathname
+        isAppScheme && url.host ? `/${url.host}${url.pathname}` : url.pathname
       const path = (pathname.replace(/\/$/, '') || '/') + url.search
 
       if (pathname === '/intent/compose' || pathname === '/intent/compose/') {
-        composeIntent({
-          text: url.searchParams.get('text'),
-          imageUrisStr: null,
-          videoUri: null,
-        })
+        requireAuth(() =>
+          composeIntent({
+            text: url.searchParams.get('text'),
+            atUri: url.searchParams.get('at-uri'),
+            imageUrisStr: null,
+            videoUri: null,
+          }),
+        )
         return
       }
 

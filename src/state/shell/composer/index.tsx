@@ -87,6 +87,8 @@ export interface ComposerOpts {
    * input, so the composer opens to a blank message with just the card.
    */
   externalUri?: string
+  /** Tile at-URI supplied by a compose intent. */
+  tileUri?: string
   /**
    * Outline tags from `app.bsky.feed.post` `tags` (e.g. when redrafting).
    */

@@ -5,6 +5,7 @@ import {
   type AtUriString,
   type HandleString,
 } from '@atproto/syntax'
+import {type QueryClient} from '@tanstack/react-query'
 
 import {IMAGE_SIZE_CONFIG_2K_1MB} from '#/lib/constants'
 import {getLinkMeta, type LinkMeta} from '#/lib/link-meta/link-meta'
@@ -36,7 +37,11 @@ import {
   type ThemeRecord,
 } from '#/features/themes/types'
 import {parseThemeUrl} from '#/features/themes/urls'
+import {TILES_AVAILABLE} from '#/features/tiles/availability'
 import {isTileUri} from '#/features/tiles/detect'
+import {tileUriFromAppLink} from '#/features/tiles/links'
+import {isVerifiedTileAuthor} from '#/features/tiles/permissions'
+import {fetchTilesPaused} from '#/features/tiles/policy'
 import {type TileRef} from '#/features/tiles/record'
 import {resolveTile} from '#/features/tiles/resolve'
 import {app, chat, com} from '#/lexicons'
@@ -128,11 +133,28 @@ export type LinkResolvers = {
 export async function resolveLink(
   {appviewClient, chatClient}: LinkResolvers,
   uri: string,
+  queryClient?: QueryClient,
 ): Promise<ResolvedLink> {
   let resolvedUri = uri
   // EUROSKY: tiles are at-URIs, which nothing below would know what to do with.
   if (isTileUri(uri)) {
     return resolveTileLink(uri)
+  }
+  const pageTile = TILES_AVAILABLE && tileUriFromAppLink(uri)
+  if (pageTile && queryClient) {
+    try {
+      if (!(await fetchTilesPaused(queryClient))) {
+        const resolved = await resolveTileLink(pageTile)
+        if (resolved.tile) {
+          const profile = await appviewClient.call(app.bsky.actor.getProfile, {
+            actor: new AtUri(resolved.tile.uri).host,
+          })
+          if (isVerifiedTileAuthor(profile.verification)) return resolved
+        }
+      }
+    } catch {
+      // Keep the ordinary link card if the tile cannot be resolved.
+    }
   }
   if (isShortLink(resolvedUri)) {
     resolvedUri = await resolveShortLink(resolvedUri)

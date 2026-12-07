@@ -17,6 +17,8 @@ import {useIntentDialogs} from '#/components/intents/IntentDialogs'
 import {getTrendingTopicFeedUri} from '#/components/TrendingTopics'
 import {useAnalytics} from '#/analytics'
 import {IS_IOS, IS_NATIVE} from '#/env'
+import {TILES_AVAILABLE} from '#/features/tiles/availability'
+import {tileUriFromInput} from '#/features/tiles/detect'
 import {
   parseWidgetExploreClick,
   parseWidgetTopicClick,
@@ -86,6 +88,7 @@ export function useIntentHandler() {
         case 'compose': {
           composeIntent({
             text: params.get('text'),
+            atUri: params.get('at-uri'),
             imageUrisStr: params.get('imageUris'),
             videoUri: params.get('videoUri'),
           })
@@ -161,10 +164,12 @@ export function useComposeIntent() {
   return useCallback(
     ({
       text,
+      atUri,
       imageUrisStr,
       videoUri,
     }: {
       text: string | null
+      atUri?: string | null
       imageUrisStr: string | null
       videoUri: string | null
     }) => {
@@ -173,12 +178,15 @@ export function useComposeIntent() {
 
       // Shared links go in without their tracking params
       text = text && untrackedText(text)
+      const tileUri =
+        TILES_AVAILABLE && atUri ? tileUriFromInput(atUri) : undefined
 
       // Whenever a video URI is present, we don't support adding images right now.
       if (videoUri) {
         const [uri, width, height] = videoUri.split('|')
         openComposer({
           text: text ?? undefined,
+          tileUri,
           videoUri: {uri, width: Number(width), height: Number(height)},
           logContext: 'Deeplink',
         })
@@ -205,6 +213,7 @@ export function useComposeIntent() {
       setTimeout(() => {
         openComposer({
           text: text ?? undefined,
+          tileUri,
           imageUris: IS_NATIVE ? imageUris : undefined,
           logContext: 'Deeplink',
         })

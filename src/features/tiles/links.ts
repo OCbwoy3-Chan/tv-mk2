@@ -1,5 +1,7 @@
 import {isInvalidHandle} from '#/lib/strings/handles'
+import {isBskyAppUrl} from '#/lib/strings/url-helpers'
 import {MU_TILE_POSTS_DOMAIN, TILE_COLLECTION} from './constants'
+import {isTileUri} from './detect'
 
 /** Mu redirects the post's path to its playable web page. */
 export function tileCardLink(postUrl: string): string {
@@ -36,4 +38,24 @@ export function makeTileAppLink(
 /** The tile a `TileApp` route names: its author (handle or DID) and record key. */
 export function tileUriFromAppRoute(name: string, rkey: string): string {
   return `at://${name}/${TILE_COLLECTION}/${rkey}`
+}
+
+/**
+ * The tile a link to a tile's own page names (`makeTileAppLink` on one of
+ * our web hosts, the link "Copy link" hands out), as an at-URI by whatever
+ * the link names the author by. Undefined for any other link.
+ */
+export function tileUriFromAppLink(url: string): string | undefined {
+  if (!isBskyAppUrl(url)) return undefined
+  try {
+    const match = /^\/([^/]+)\/app\/([^/]+)\/?$/.exec(new URL(url).pathname)
+    if (!match) return undefined
+    const uri = tileUriFromAppRoute(
+      decodeURIComponent(match[1]),
+      decodeURIComponent(match[2]),
+    )
+    return isTileUri(uri) ? uri : undefined
+  } catch {
+    return undefined
+  }
 }

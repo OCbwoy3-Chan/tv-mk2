@@ -61,7 +61,7 @@ import {
 } from '#/features/bluemoji/editorSuggestion'
 import {useComposerBluemojiItems} from '#/features/bluemoji/useComposerItems'
 import {getBluemojiImage, getBluemojiModeration} from '#/features/bluemoji/util'
-import {findTileUris} from '#/features/tiles/detect'
+import {takeTileUri} from '#/features/tiles/detect'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {type TextInputProps} from './TextInput.types'
@@ -308,14 +308,17 @@ export function TextInput({
             /*
              * EUROSKY: a pasted tile at-URI attaches the tile as the embed.
              * Facet detection never sees at-URIs, so this is where it happens.
-             * When the paste is nothing but the URI, it stays out of the text.
+             * Keep the rest of the paste as plain text.
              */
-            const tileUris = findTileUris(clipboardData.getData('text/plain'))
-            if (tileUris.length > 0) {
-              onNewLink?.(tileUris[0])
-              if (clipboardData.getData('text/plain').trim() === tileUris[0]) {
-                return true
-              }
+            const tile = takeTileUri(clipboardData.getData('text/plain'))
+            if (tile) {
+              onNewLink?.(tile.uri)
+              /*
+               * `pasteText` comes back through this handler without
+               * `clipboardData`, so the rest goes in as plain text.
+               */
+              if (tile.text.trim()) view.pasteText(tile.text)
+              return true
             }
             if (clipboardData.types.includes('text/html')) {
               // Rich-text formatting is pasted, try retrieving plain text

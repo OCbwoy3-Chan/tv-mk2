@@ -208,10 +208,10 @@ import {
 import {BluemojiPickerButton} from '#/features/bluemoji/Picker'
 import {getBluemojiInsertionName} from '#/features/bluemoji/util'
 import {type Gif} from '#/features/gifPicker/types'
-import {useAttachTile} from '#/features/tiles/attach'
+import {useAttachInitialTile, useAttachTile} from '#/features/tiles/attach'
 import {TILES_AVAILABLE} from '#/features/tiles/availability'
 import {AddTileButton} from '#/features/tiles/components/AddTileButton'
-import {isTileUri} from '#/features/tiles/detect'
+import {isTileUri, takeTileUri} from '#/features/tiles/detect'
 import {TilesPausedError} from '#/features/tiles/policy'
 import {app, chat} from '#/lexicons'
 import * as bsky from '#/types/bsky'
@@ -340,6 +340,7 @@ export const ComposePost = ({
   text: initText,
   bluemoji: initBluemoji,
   externalUri: initExternalUri,
+  tileUri: initTileUri,
   tags: initTags,
   imageUris: initImageUris,
   videoUri: initVideoUri,
@@ -506,13 +507,21 @@ export const ComposePost = ({
     setLanguageNudgeAt(prev => (now - prev > 10_000 ? now : prev))
   }
 
+  const [initTile] = useState(() => {
+    if (!TILES_AVAILABLE || recoveredState) return undefined
+    const inText = initText ? takeTileUri(initText) : undefined
+    const uri = initTileUri ?? inText?.uri
+    if (!uri) return undefined
+    return {uri, text: inText ? inText.text.trim() : initText}
+  })
+
   const [composerState, composerDispatch] = useReducer(
     composerReducer,
     recoveredState ??
       createComposerState({
         initImageUris,
         initQuoteUri: initQuote?.uri,
-        initText,
+        initText: initTile ? initTile.text : initText,
         initBluemoji,
         initExternalUri,
         initMention,
@@ -544,6 +553,22 @@ export const ComposePost = ({
   ])
 
   const thread = composerState.thread
+  const [initPostId] = useState(() => thread.posts[0].id)
+  const dispatchInitPost = useCallback(
+    (postAction: PostAction) => {
+      if (postAction.type === 'embed_add_uri') {
+        composerDispatch({
+          type: 'update_post',
+          postId: initPostId,
+          postAction: {type: 'embed_remove_link'},
+        })
+      }
+      composerDispatch({type: 'update_post', postId: initPostId, postAction})
+    },
+    [initPostId],
+  )
+  useAttachInitialTile(initTile?.uri, dispatchInitPost)
+
   const target = shellComposerState?.target
 
   useEffect(() => {

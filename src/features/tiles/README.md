@@ -41,7 +41,7 @@ running tile instead of following the link.
 | `availability.ts` | whether this build has tiles at all: off on native unless `EXPO_PUBLIC_ENABLE_TILES_NATIVE=true` |
 | `policy.ts` | the switch that pauses every tile: a `social.mu.tiles.policy` record in the repo named by `EXPO_PUBLIC_TILES_POLICY_REPO`, read at play time |
 | `author.ts` | the author of a tile (the repo in its URI), the trust check, and the hook the card footer uses |
-| `attach.ts` | attaching a tile to a post draft, with the author check; used by the paste path and the toolbar button |
+| `attach.ts` | attaching a tile to a post draft, with the author check; used by the paste path, toolbar button and compose intents |
 | `mothership(.web).ts` | the page's one `TileMothership`, with a loader that resolves the PDS itself |
 | `sizing.ts` | the rendered height for a manifest's `sizing` and a card width, shared by web and native |
 | `host.ts` | the URL of the hosted page the native player loads (`@dasl/tile-host`) |
@@ -268,12 +268,11 @@ page a blob base URL is a change to that package.
 
 ## Native
 
-**Off in native builds.** `EXPO_PUBLIC_ENABLE_TILES_NATIVE` (`availability.ts`)
+**Enabled in EAS mobile builds.** `EXPO_PUBLIC_ENABLE_TILES_NATIVE` (`availability.ts`)
 is a build-time switch that every gate asks before the policy record: unless a
 build sets it to `true`, iOS and Android never fetch, play or install a tile,
 tile posts are plain link cards, the composer attaches none, and the Apps tab
-and the tile routes show a web-only notice. The EAS production and TestFlight
-profiles enable it. The player checks the host origin on incoming messages and
+and the tile routes show a web-only notice. All EAS mobile profiles inherit it from the base profile. The player checks the host origin on incoming messages and
 reports load timeouts and WebView process exits. WebRTC remains open on iOS.
 
 The loader needs iframes and a service worker, which React Native has no
