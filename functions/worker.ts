@@ -48,7 +48,20 @@ export default {
     env: Env,
     ctx: {waitUntil(promise: Promise<unknown>): void},
   ) {
-    const pathname = new URL(request.url).pathname
+    const url = new URL(request.url)
+    const didPath = /^(?:\/__embed)?\/profile\/did(?::|%3a)[^/]*/i
+    const pathname = url.pathname.replace(didPath, did =>
+      did.replace(/%3a/gi, ':'),
+    )
+
+    if (pathname !== url.pathname) {
+      url.pathname = pathname
+      if (pathname.startsWith('/profile/')) {
+        return Response.redirect(url, 308)
+      }
+      request = new Request(url, request)
+    }
+
     const next = () => env.ASSETS.fetch(request)
 
     for (const route of routes) {
@@ -73,6 +86,9 @@ export default {
       break
     }
 
-    return next()
+    // The asset router would redirect literal colons back to their encoded form.
+    return didPath.test(pathname) && pathname.startsWith('/profile/')
+      ? env.ASSETS.fetch(new Request(new URL('/', url), request))
+      : next()
   },
 }

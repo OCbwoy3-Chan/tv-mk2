@@ -4,14 +4,12 @@ import * as entrypoint from './functions/worker.ts' with {type: 'cf-worker'}
 
 const hosts = {
   main: 'tenna.party',
-  beta: 'dev.tenna.party',
-  next: 'next.tenna.party',
-  two: 'two.tenna.party',
+  beta: 'dev.tenna.party'
 }
 
 export default defineConfig(({mode = 'main'}) => {
   if (!Object.hasOwn(hosts, mode)) {
-    throw new Error(`Unknown TennaParty deployment mode: ${mode}`)
+    throw new Error(`Unknown tenna.party deployment mode: ${mode}`)
   }
 
   return {
@@ -33,6 +31,8 @@ export default defineConfig(({mode = 'main'}) => {
         notFoundHandling: 'single-page-application',
         runWorkerFirst: [
           '/__embed/profile/*',
+          '/profile/*',
+          '/profile/*/post/*',
           '/profile/*/theme/*',
           '/theme-og/*',
           '/video/*/*',
