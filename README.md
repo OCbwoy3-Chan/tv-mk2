@@ -23,7 +23,7 @@ Fixes and changes:
 Our own stuff:
 - Profile Bages (character + kin)
 
-Eurosky (and the things we *stole* i mean borrowed from them):
+Stolen from Eurosky:
 - Pets (manual uploads)
 - Free Eurosky+ Profile Decorations (ENHANCED!!!)
 
@@ -49,7 +49,7 @@ Deltas:
 
 - [ ] Tennalings/Krislings feeds
   - [ ] Krislings: Algorithm
-  - [ ] Feed settings
+  - [x] Feed settings
   - [x] Opt-outs & show MDNI post options
   - [x] Hide MDNI posts by default
 
@@ -57,7 +57,7 @@ Deltas:
   - [ ] Opt-in option to client-side negate false or unfaithfully added labels
 
 - [ ] Labeler integrations (labeler.unlabeled.fyi):
-  - [ ] Apply the 🔞 badge on MDNI users (if they don't have 🔞 in their display name)
+  - [x] Apply the 🔞 badge on MDNI users (if they don't have 🔞 in their display name)
   - [ ] Tennalings/Krislings: Use MDNI labels instead of matching text on profile
 
 ## Development Resources
