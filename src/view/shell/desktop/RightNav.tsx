@@ -142,7 +142,15 @@ export function DesktopRightNav({routeName}: {routeName: string}) {
           style={[t.atoms.text_contrast_medium]}>
           {_(msg`Community`)}
         </InlineLinkText>
+        <Text style={[t.atoms.text_contrast_low]}>{' ∙ '}</Text>
+        <InlineLinkText
+          label={_(msg`Join the tenna.party Colibri`)}
+          to={"https://colibri.social/invite/did:plc:oktnkedznwwem3g6utonn664/wQppUxbtWv"}
+          style={[t.atoms.text_contrast_medium]}>
+          {_(msg`Colibri`)}
+        </InlineLinkText>
       </Text>
+
 
       {logoVariant === 'kawaii' && (
         <Text style={[t.atoms.text_contrast_medium, {marginTop: 12}]}>
