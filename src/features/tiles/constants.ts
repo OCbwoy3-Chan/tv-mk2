@@ -25,9 +25,8 @@ export const TILES_LOAD_DOMAIN =
  * which is how tiles play on iOS and Android: the loader needs iframes and a
  * service worker, so native embeds a web page that runs it. Its domain has to
  * be an app-bound domain on iOS (see app.config.js). Only used by native
- * builds that turn tiles on (`EXPO_PUBLIC_ENABLE_TILES_NATIVE`); the default
- * is the page Eurosky serves for this, so set `EXPO_PUBLIC_TILES_HOST_URL`
- * to host your own.
+ * builds with tiles enabled. Set `EXPO_PUBLIC_TILES_HOST_URL` to use your own
+ * hosted page.
  */
 export const TILES_HOST_URL =
   process.env.EXPO_PUBLIC_TILES_HOST_URL ||

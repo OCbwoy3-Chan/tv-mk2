@@ -12,6 +12,7 @@ jest.mock('#/lib/lexClient', () => ({
   createServiceClient: () => ({call: mockCall}),
 }))
 jest.mock('./thumb', () => ({makeTileThumb: jest.fn()}))
+jest.mock('./pds', () => ({}))
 jest.mock('#/alf', () => ({atoms: {}}))
 jest.mock('#/components/Loader', () => ({Loader: () => null}))
 jest.mock('react-native-webview', () => ({
@@ -92,9 +93,9 @@ afterAll(() => {
   delete process.env.EXPO_PUBLIC_ENABLE_TILES_NATIVE
 })
 
-describe('tiles in a native build, setting unset', () => {
+describe('tiles in a native build, setting off', () => {
   it('refuses to play without reading the policy or the tile', async () => {
-    const {availability, policy, record, resolve} = load('native')
+    const {availability, policy, record, resolve} = load('native', 'false')
     expect(availability.TILES_AVAILABLE).toBe(false)
     expect(await policy.fetchTilesPaused(queryClient())).toEqual({
       enabled: false,
@@ -108,20 +109,20 @@ describe('tiles in a native build, setting unset', () => {
   })
 
   it('creates no WebView', () => {
-    const {player} = load('native')
+    const {player} = load('native', 'false')
     render(<player.TilePlayer uri={TILE} height={200} />)
     expect(mockWebView).not.toHaveBeenCalled()
   })
 
-  it('stays off for anything but "true"', () => {
+  it('stays off for explicit values other than "true"', () => {
     expect(load('native', 'false').availability.TILES_AVAILABLE).toBe(false)
     expect(load('native', '1').availability.TILES_AVAILABLE).toBe(false)
   })
 })
 
-describe('tiles in a native build, setting on', () => {
+describe('tiles in a native build, setting unset', () => {
   it('lets the policy record decide, as before', async () => {
-    const {availability, policy, record} = load('native', 'true')
+    const {availability, policy, record} = load('native')
     expect(availability.TILES_AVAILABLE).toBe(true)
     expect(await policy.fetchTilesPaused(queryClient())).toBe(false)
     expect(mockCall).toHaveBeenCalledTimes(1)
@@ -129,7 +130,7 @@ describe('tiles in a native build, setting on', () => {
   })
 
   it('creates the WebView', () => {
-    const {player} = load('native', 'true')
+    const {player} = load('native')
     render(<player.TilePlayer uri={TILE} height={200} />)
     expect(mockWebView).toHaveBeenCalled()
   })

@@ -6,10 +6,7 @@
   },
   "build": {
     "base": {
-      "node": "24.22.1",
-      "env": {
-        "EXPO_PUBLIC_ENABLE_TILES_NATIVE": "true"
-      }
+      "node": "24.22.1"
     },
     "development": {
       "extends": "base",

@@ -38,7 +38,7 @@ running tile instead of following the link.
 | `thumb(.web).ts` | the card thumbnail; the web build composites the play button |
 | `permissions.ts` | whether a tile's author is verified, which is what lets a tile autoplay |
 | `warning.tsx` | the prompt before a device's first tile plays, and the flag that remembers the answer |
-| `availability.ts` | whether this build has tiles at all: off on native unless `EXPO_PUBLIC_ENABLE_TILES_NATIVE=true` |
+| `availability.ts` | whether this build has tiles at all: on by default on native, with a build-time opt-out |
 | `policy.ts` | the switch that pauses every tile: a `social.mu.tiles.policy` record in the repo named by `EXPO_PUBLIC_TILES_POLICY_REPO`, read at play time |
 | `author.ts` | the author of a tile (the repo in its URI), the trust check, and the hook the card footer uses |
 | `attach.ts` | attaching a tile to a post draft, with the author check; used by the paste path, toolbar button and compose intents |
@@ -156,7 +156,7 @@ sources to `assets/icons/ui/` and regenerate before a native release
 
 ## Pausing every tile
 
-In a native build without `EXPO_PUBLIC_ENABLE_TILES_NATIVE` (see "Native")
+In a native build with `EXPO_PUBLIC_ENABLE_TILES_NATIVE=false`
 the record is never read and tiles are off.
 
 `social.mu.tiles.policy` (`lexicons/social/mu/tiles/policy.json`) is a
@@ -268,12 +268,12 @@ page a blob base URL is a change to that package.
 
 ## Native
 
-**Enabled in EAS mobile builds.** `EXPO_PUBLIC_ENABLE_TILES_NATIVE` (`availability.ts`)
-is a build-time switch that every gate asks before the policy record: unless a
-build sets it to `true`, iOS and Android never fetch, play or install a tile,
-tile posts are plain link cards, the composer attaches none, and the Apps tab
-and the tile routes show a web-only notice. All EAS mobile profiles inherit it from the base profile. The player checks the host origin on incoming messages and
-reports load timeouts and WebView process exits. WebRTC remains open on iOS.
+**Enabled by default on iOS and Android.** Builds can set
+`EXPO_PUBLIC_ENABLE_TILES_NATIVE=false` to disable tiles before the remote
+policy is checked. In those builds, tile posts are plain link cards, the
+composer attaches no tiles, and tile routes show a web-only notice. The player
+checks the host origin on incoming messages and reports load timeouts and
+WebView process exits. WebRTC remains open on iOS.
 
 The loader needs iframes and a service worker, which React Native has no
 equivalent of, so iOS and Android run the tile in a WebView on a hosted page:

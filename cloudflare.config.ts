@@ -32,8 +32,6 @@ export default defineConfig(({mode = 'main'}) => {
         runWorkerFirst: [
           '/__embed/profile/*',
           '/profile/*',
-          '/profile/*/post/*',
-          '/profile/*/theme/*',
           '/theme-og/*',
           '/video/*/*',
           '/oauth-client-metadata.json',

@@ -1,13 +1,8 @@
 import {IS_NATIVE} from '#/env'
 
-/**
- * Build-time switch for tiles in the native apps, off unless the build sets
- * `EXPO_PUBLIC_ENABLE_TILES_NATIVE=true`. The native path has open problems
- * (see README, "Native"), so iOS and Android builds keep tiles out whatever
- * the remote policy record says. The web ignores it: there the record decides.
- */
+/** Native builds enable tiles by default and can opt out at build time. */
 export const TILES_NATIVE_ENABLED: boolean =
-  process.env.EXPO_PUBLIC_ENABLE_TILES_NATIVE === 'true'
+  (process.env.EXPO_PUBLIC_ENABLE_TILES_NATIVE ?? 'true') === 'true'
 
 /**
  * Whether this build has tiles at all. Every tiles gate asks this before
