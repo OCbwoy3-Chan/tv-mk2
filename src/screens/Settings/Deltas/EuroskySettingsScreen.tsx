@@ -25,6 +25,14 @@ export function EuroskySettingsScreen() {
           info: l`Eurosky-exclusive features you want here. Don't worry, we ported them.`,
         }}
       />
+      <DeltasSettingItem
+        setting={{
+          type: 'toggle',
+          value: 'euroskyDefaultVerifiers',
+          label: l`Trust default Eurosky verifiers`,
+          icon: ShieldCheckIcon,
+        }}
+      />
       {TILES_AVAILABLE && (
         <>
           <DeltasSettingItem

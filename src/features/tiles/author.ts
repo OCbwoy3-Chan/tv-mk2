@@ -43,8 +43,6 @@ export function useTileAuthor(tile: TileRef | string): TileAuthor | undefined {
     enabled: deerEnabled,
   })
   if (!profile) return undefined
-  const trusted = isVerifiedTileAuthor(
-    deerEnabled ? state : profile.verification,
-  )
+  const trusted = isVerifiedTileAuthor(state)
   return {profile, trusted: trusted || !isPending ? trusted : undefined}
 }

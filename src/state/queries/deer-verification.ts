@@ -5,6 +5,9 @@ import {
 } from '@atproto/api'
 import {useQuery} from '@tanstack/react-query'
 
+import {useDeltasPreferences} from '#/deltas/preferences'
+import {PUBLIC_BSKY_SERVICE} from '#/lib/constants'
+import {createServiceClient} from '#/lib/lexClient'
 import {useDeferredEnable} from '#/lib/hooks/useDeferredEnable'
 import {STALE} from '#/state/queries'
 import {type AnyProfileView} from '#/types/bsky/profile'
@@ -28,11 +31,15 @@ import {LRU} from './direct-fetch-record'
 import {resolvePdsServiceUrl} from './resolve-identity'
 
 const RQKEY_ROOT = 'deer-verification'
-export const RQKEY = (did: string, trusted: Set<string>) => [
-  RQKEY_ROOT,
-  did,
-  Array.from(trusted).sort(),
-]
+export const RQKEY = (did: string, trusted?: Set<string>) =>
+  trusted
+    ? [RQKEY_ROOT, did, Array.from(trusted).sort()]
+    : [RQKEY_ROOT, did]
+
+/** The verifier list configured by Eurosky, whose creator also counts. */
+const EUROSKY_VERIFIER_LIST =
+  'at://did:plc:ooensn4mr5mhznzypvxelfa3/app.bsky.graph.list/3mogaw2g4an23'
+const EUROSKY_VERIFIER_LIST_CREATOR = new AtUri(EUROSKY_VERIFIER_LIST).host
 
 type LinkedRecord = {
   link: ConstellationLink
@@ -225,9 +232,30 @@ export function useDeerVerificationLookup({
   isPending: boolean
 } {
   const instance = useConstellationInstance()
-  const trusted = useDeerVerificationTrusted()
+  const localTrusted = useDeerVerificationTrusted()
   const trustAppView = useDeerVerificationTrustAppView()
-  const deferredEnabled = useDeferredEnable(Boolean(enabled && profile))
+  const {euroskyDefaultVerifiers} = useDeltasPreferences()
+  const active = Boolean((enabled || euroskyDefaultVerifiers) && profile)
+  const deferredEnabled = useDeferredEnable(active)
+
+  const euroskyVerifiers = useQuery({
+    queryKey: ['eurosky-default-verifiers', EUROSKY_VERIFIER_LIST],
+    async queryFn() {
+      const {getAllListMembers} = await import('./list-members')
+      const client = createServiceClient(PUBLIC_BSKY_SERVICE)
+      const members = await getAllListMembers(client, EUROSKY_VERIFIER_LIST)
+      return members.map(member => member.subject.did)
+    },
+    enabled: euroskyDefaultVerifiers && !!profile,
+    subscribed: euroskyDefaultVerifiers && !!profile,
+    staleTime: STALE.HOURS.ONE,
+    retry: 2,
+  })
+  const trusted = new Set(enabled ? localTrusted : undefined)
+  if (euroskyDefaultVerifiers) {
+    trusted.add(EUROSKY_VERIFIER_LIST_CREATOR)
+    for (const did of euroskyVerifiers.data ?? []) trusted.add(did)
+  }
   const trustTenna = trusted.has(TENNA_VERIFIER_DID)
   const constellationTrusted = new Set(trusted)
   constellationTrusted.delete(TENNA_VERIFIER_DID)
@@ -236,7 +264,7 @@ export function useDeerVerificationLookup({
     queryFn: fetchTennaVerifications,
     staleTime: 5 * 60 * 1000,
     enabled: deferredEnabled && trustTenna,
-    subscribed: Boolean(enabled && profile && trustTenna),
+    subscribed: active && trustTenna,
   })
 
   const linkedRecords = useQuery<LinkedRecord[] | undefined>({
@@ -252,10 +280,13 @@ export function useDeerVerificationLookup({
       )
     },
     enabled: deferredEnabled && constellationTrusted.size > 0,
-    subscribed: Boolean(enabled && profile && constellationTrusted.size),
+    subscribed: active && constellationTrusted.size > 0,
   })
 
-  if (profile === undefined) return {state: undefined, isPending: false}
+  if (!active || !profile) {
+    return {state: profile?.verification, isPending: false}
+  }
+  const includeAppView = !enabled || trustAppView
   const deerVerifications = createVerificationViews(
     [
       ...(linkedRecords.data ?? []),
@@ -264,19 +295,19 @@ export function useDeerVerificationLookup({
     profile,
   )
   const verificationState = createVerificationState(
-    trustAppView ? (profile.verification?.verifications ?? []) : [],
+    includeAppView ? (profile.verification?.verifications ?? []) : [],
     deerVerifications,
     profile,
     trusted,
-    trustAppView,
+    includeAppView,
   )
 
   return {
     state: verificationState,
     isPending:
-      Boolean(enabled) &&
-      ((constellationTrusted.size > 0 && linkedRecords.isPending) ||
-        (trustTenna && tennaRecords.isPending)),
+      (euroskyDefaultVerifiers && euroskyVerifiers.isPending) ||
+      (constellationTrusted.size > 0 && linkedRecords.isPending) ||
+      (trustTenna && tennaRecords.isPending),
   }
 }
 
@@ -296,7 +327,7 @@ export function useDeerVerificationProfileOverlay<V extends AnyProfileView>(
     enabled,
   })
 
-  return enabled
+  return verificationState !== profile.verification
     ? {
         ...profile,
         verification: verificationState,
@@ -315,7 +346,7 @@ export function useMaybeDeerVerificationProfileOverlay<
 
   if (!profile) return undefined
 
-  return enabled
+  return verificationState !== profile.verification
     ? {
         ...profile,
         verification: verificationState,

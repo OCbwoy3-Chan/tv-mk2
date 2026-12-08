@@ -1001,15 +1001,15 @@ msgstr "{memberCount}/{memberLimit}"
 msgid "{minutes, plural, one {# minute} other {# minutes}}"
 msgstr "{minutes, plural, zero {}one {# munud} two {# funud} few {# munud} many {# munud} other {# munud}}"
 
-#: src/view/com/composer/Composer.tsx:1299
+#: src/view/com/composer/Composer.tsx:1324
 msgid "{missingGifs, plural, one {One GIF is missing alt text.} other {# GIFs are missing alt text.}}"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1291
+#: src/view/com/composer/Composer.tsx:1316
 msgid "{missingImages, plural, one {One image is missing alt text.} other {# images are missing alt text.}}"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1307
+#: src/view/com/composer/Composer.tsx:1332
 msgid "{missingVideos, plural, one {One video is missing alt text.} other {# videos are missing alt text.}}"
 msgstr ""
 
@@ -2064,7 +2064,7 @@ msgstr ""
 msgid "Add account"
 msgstr "Ychwanegu cyfrif"
 
-#: src/view/com/composer/Composer.tsx:2033
+#: src/view/com/composer/Composer.tsx:2058
 #: src/view/com/composer/GifAltText.tsx:87
 #: src/view/com/composer/GifAltText.tsx:170
 #: src/view/com/composer/GifAltText.tsx:240
@@ -2086,11 +2086,11 @@ msgstr "Ychwanegu testun amgen (dewisol)"
 msgid "Add another account"
 msgstr "Ychwanegu cyfrif arall"
 
-#: src/view/com/composer/Composer.tsx:2123
+#: src/view/com/composer/Composer.tsx:2148
 msgid "Add another post"
 msgstr "Ychwanegu postiad arall"
 
-#: src/view/com/composer/Composer.tsx:3176
+#: src/view/com/composer/Composer.tsx:3201
 msgid "Add another post to thread"
 msgstr "Ychwanegu postiad arall i edefyn"
 
@@ -3083,7 +3083,7 @@ msgstr "Gosod y diweddariad o'r sianel hon"
 msgid "Apps"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1613
+#: src/view/com/composer/Composer.tsx:1638
 msgid "Apps are paused right now, so this one can't be posted."
 msgstr ""
 
@@ -3170,7 +3170,7 @@ msgstr "Ydych chi'n siŵr eich bod am dynnu hwn o'ch ffrydiau?"
 msgid "Are you sure you want to rescind your request to join {0}?"
 msgstr "Ydych chi'n siŵr eich bod am dynnu'n ôl eich cais i ymuno â {0}?"
 
-#: src/view/com/composer/Composer.tsx:2378
+#: src/view/com/composer/Composer.tsx:2403
 msgid "Are you sure you'd like to discard this post?"
 msgstr "Ydych chi'n siŵr yr hoffech chi gael gwared ar y postiad hwn?"
 
@@ -3337,7 +3337,7 @@ msgstr ""
 msgid "Automatic themes"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2650
+#: src/view/com/composer/Composer.tsx:2675
 msgid "Automatically generate alt text for images in this post using the configured AI provider."
 msgstr ""
 
@@ -4085,8 +4085,8 @@ msgstr "Mae angen mynediad i'r camera"
 #: src/screens/Takendown.tsx:102
 #: src/screens/Takendown.tsx:105
 #: src/state/preferences/restart-required-prompt.tsx:36
-#: src/view/com/composer/Composer.tsx:2459
-#: src/view/com/composer/Composer.tsx:2470
+#: src/view/com/composer/Composer.tsx:2484
+#: src/view/com/composer/Composer.tsx:2495
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:49
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:58
 #: src/view/shell/desktop/LeftNav.tsx:320
@@ -4145,7 +4145,7 @@ msgstr ""
 #: src/screens/PostThread/components/ReaderSeam.tsx:186
 #: src/screens/PostThread/components/ReaderSeam.tsx:206
 #: src/screens/PostThread/components/ReaderSeam.tsx:238
-#: src/state/shell/composer/index.tsx:226
+#: src/state/shell/composer/index.tsx:228
 msgid "Cannot interact with a blocked user"
 msgstr "Methu rhyngweithio â defnyddiwr sydd wedi'i rwystro"
 
@@ -4946,7 +4946,7 @@ msgstr ""
 msgid "Closes password update alert"
 msgstr "Yn cau'r rhybudd diweddaru cyfrinair"
 
-#: src/view/com/composer/Composer.tsx:2468
+#: src/view/com/composer/Composer.tsx:2493
 msgid "Closes post composer and discards post draft"
 msgstr "Yn cau cyfansoddwr postiad ac yn dileu postiad drafft"
 
@@ -4958,6 +4958,10 @@ msgstr ""
 #: src/view/shell/desktop/RightNav.tsx:135
 #: src/view/shell/Drawer.tsx:586
 msgid "Code"
+msgstr ""
+
+#: src/view/shell/desktop/RightNav.tsx:150
+msgid "Colibri"
 msgstr ""
 
 #: src/screens/Settings/RunesSettings/AlsoLikedSettings.tsx:44
@@ -5070,7 +5074,7 @@ msgid "Compose new post"
 msgstr "Cyfansoddi postiad newydd"
 
 #. placeholder {0}: MAX_GRAPHEME_LENGTH || 0
-#: src/view/com/composer/Composer.tsx:2303
+#: src/view/com/composer/Composer.tsx:2328
 msgid "Compose posts up to {0, plural, other {# characters}} in length"
 msgstr "Cyfansoddwch bostiadau hyd at {0, plural, zero {} one {# nod} two {# nod} few {# characters} many {# nod}other {# nod}}"
 
@@ -5082,11 +5086,11 @@ msgstr "Ysgrifennu ateb"
 msgid "Composer"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:3591
+#: src/view/com/composer/Composer.tsx:3616
 msgid "Compressing GIF..."
 msgstr "Yn cywasgu GIF..."
 
-#: src/view/com/composer/Composer.tsx:3593
+#: src/view/com/composer/Composer.tsx:3618
 msgid "Compressing video..."
 msgstr "Yn cywasgu fideo..."
 
@@ -5700,7 +5704,7 @@ msgstr ""
 msgid "Could not load the poll link preview. Please try again."
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:971
+#: src/view/com/composer/Composer.tsx:996
 msgid "Could not load the post this draft replies to. Please try again later."
 msgstr ""
 
@@ -6362,7 +6366,7 @@ msgstr "Dileu fy ngyfrif"
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:1164
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:1166
-#: src/view/com/composer/Composer.tsx:2335
+#: src/view/com/composer/Composer.tsx:2360
 msgid "Delete post"
 msgstr "Dileu postiad"
 
@@ -6623,7 +6627,7 @@ msgstr ""
 #: src/components/dialogs/lists/CreateOrEditListDialog.tsx:104
 #: src/features/events/components/EditEventDialog.tsx:161
 #: src/screens/Profile/Header/EditProfileDialog.tsx:109
-#: src/view/com/composer/Composer.tsx:2385
+#: src/view/com/composer/Composer.tsx:2410
 #: src/view/com/composer/drafts/DraftItem.tsx:285
 #: src/view/com/composer/drafts/DraftsButton.tsx:139
 msgid "Discard"
@@ -6641,7 +6645,7 @@ msgid "Discard draft?"
 msgstr "Dileu'r drafft?"
 
 #: src/components/ComposerExitDialog.tsx:49
-#: src/view/com/composer/Composer.tsx:2377
+#: src/view/com/composer/Composer.tsx:2402
 msgid "Discard post?"
 msgstr "Dileu'r postiad?"
 
@@ -6687,7 +6691,7 @@ msgstr "Cau"
 msgid "Dismiss banner"
 msgstr "Cau'r faner"
 
-#: src/view/com/composer/Composer.tsx:3533
+#: src/view/com/composer/Composer.tsx:3558
 msgid "Dismiss error"
 msgstr "Cau'r gwall"
 
@@ -6965,7 +6969,7 @@ msgstr "Drafftiau"
 msgid "Drag the hat and adjust its size & rotation!"
 msgstr ""
 
-#: src/view/com/composer/text-input/TextInput.web.tsx:606
+#: src/view/com/composer/text-input/TextInput.web.tsx:609
 msgid "Drop to add images"
 msgstr "Gollwng i ychwanegu delweddau"
 
@@ -7592,7 +7596,7 @@ msgstr ""
 msgid "Equal-height cards"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:3611
+#: src/view/com/composer/Composer.tsx:3636
 #: src/view/com/util/error/ErrorScreen.tsx:43
 msgid "Error"
 msgstr "Gwall"
@@ -8205,7 +8209,7 @@ msgstr "Methwyd diddymu eich cais. Ceisiwch eto."
 msgid "Failed to resolve location. Please try again."
 msgstr "Wedi methu canfod y lleoliad. Ceisiwch eto."
 
-#: src/view/com/composer/Composer.tsx:1055
+#: src/view/com/composer/Composer.tsx:1080
 msgid "Failed to save draft"
 msgstr "Wedi methu cadw drafft"
 
@@ -8491,7 +8495,7 @@ msgstr "Hidlo o ffrydiau"
 msgid "Filter moderation reports (currently: {currentLabel})"
 msgstr "Hidlo adroddiadau cymedroli (ar hyn o bryd: {currentLabel})"
 
-#: src/screens/Settings/Deltas/EuroskySettingsScreen.tsx:42
+#: src/screens/Settings/Deltas/EuroskySettingsScreen.tsx:50
 msgid "Filter recommendations by hidden words"
 msgstr ""
 
@@ -9109,8 +9113,8 @@ msgstr ""
 msgid "Generate a Starter Pack"
 msgstr "Creu Pecyn Cychwyn"
 
-#: src/view/com/composer/Composer.tsx:2649
-#: src/view/com/composer/Composer.tsx:2657
+#: src/view/com/composer/Composer.tsx:2674
+#: src/view/com/composer/Composer.tsx:2682
 #: src/view/com/composer/photos/ImageAltTextDialog.tsx:234
 #: src/view/com/composer/photos/ImageAltTextDialog.tsx:247
 msgid "Generate alt text"
@@ -9253,7 +9257,7 @@ msgctxt "toast"
 msgid "GIF downloaded"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:3616
+#: src/view/com/composer/Composer.tsx:3641
 msgid "GIF uploaded"
 msgstr "GIF wedi'i lwytho i fyny"
 
@@ -10644,13 +10648,13 @@ msgstr "Dim ond <0>{0} </0>ar hyn o bryd! Ychwanegwch fwy o bobl at eich pecyn c
 msgid "It's just you right now! Add more people to your starter pack by searching above."
 msgstr "Dim ond chi ar hyn o bryd! Ychwanegwch fwy o bobl at eich pecyn cychwyn trwy chwilio uchod."
 
-#: src/view/com/composer/Composer.tsx:2124
+#: src/view/com/composer/Composer.tsx:2149
 #: src/view/com/feeds/ComposerPrompt.tsx:207
 msgid "Jarona!"
 msgstr ""
 
 #. placeholder {0}: videoState.jobId
-#: src/view/com/composer/Composer.tsx:3552
+#: src/view/com/composer/Composer.tsx:3577
 msgid "Job ID: {0}"
 msgstr "ID gwaith: {0}"
 
@@ -10693,6 +10697,10 @@ msgstr "Cais ymuno wedi'i dynnu'n ôl."
 msgid "Join the audience"
 msgstr ""
 
+#: src/view/shell/desktop/RightNav.tsx:147
+msgid "Join the tenna.party Colibri"
+msgstr ""
+
 #: src/view/shell/desktop/RightNav.tsx:140
 msgid "Join the tenna.party Fluxer"
 msgstr ""
@@ -10720,7 +10728,7 @@ msgstr "Newyddiaduraeth"
 msgid "Kagi Translate"
 msgstr ""
 
-#: src/view/shell/desktop/RightNav.tsx:149
+#: src/view/shell/desktop/RightNav.tsx:157
 #: src/view/shell/Drawer.tsx:1025
 msgid "Kawaii logo by <0>ovvie</0>"
 msgstr ""
@@ -10730,7 +10738,7 @@ msgid "Keep current theme colors"
 msgstr ""
 
 #: src/components/ComposerExitDialog.tsx:80
-#: src/view/com/composer/Composer.tsx:2025
+#: src/view/com/composer/Composer.tsx:2050
 #: src/view/com/composer/drafts/DraftsButton.tsx:137
 msgid "Keep editing"
 msgstr "Cadwch i olygu"
@@ -11659,7 +11667,7 @@ msgstr "Wedi allgofnodi"
 msgid "Login"
 msgstr ""
 
-#: src/view/shell/desktop/RightNav.tsx:152
+#: src/view/shell/desktop/RightNav.tsx:160
 msgid "Logo by ovvie"
 msgstr ""
 
@@ -12213,11 +12221,11 @@ msgstr "Symud y ffrwd i fyny"
 msgid "Move later"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2357
+#: src/view/com/composer/Composer.tsx:2382
 msgid "Move post down"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2317
+#: src/view/com/composer/Composer.tsx:2342
 msgid "Move post up"
 msgstr ""
 
@@ -13338,7 +13346,7 @@ msgstr "Dyw un neu fwy o'r ffeiliau hyn ddim yn cael eu cynnal."
 msgid "One or more of your selected files are too large. Maximum size is {VIDEO_MAX_SIZE_MB} MB."
 msgstr "Mae un neu fwy o'r ffeiliau hyn yn rhy fawr. Uchafswm maint yw {VIDEO_MAX_SIZE_MB} MB."
 
-#: src/view/com/composer/Composer.tsx:1066
+#: src/view/com/composer/Composer.tsx:1091
 msgid "One or more posts are too long to save as a draft. {MAX_DRAFT_GRAPHEME_LENGTH, plural, one {The maximum number of characters is # character.} other {The maximum number of characters is # characters.}}"
 msgstr "Mae un neu ragor o bostiadau'n rhy hir i gadw fel drafft. {MAX_DRAFT_GRAPHEME_LENGTH, plural, one {Uchafswm nifer y nodau yw #.} other {Uchafswm nifer y nodau yw #.}}"
 
@@ -13522,7 +13530,7 @@ msgid "Open drawer menu"
 msgstr "Agor dewislen drôr"
 
 #: src/screens/Messages/components/MessageComposer.tsx:298
-#: src/view/com/composer/Composer.tsx:3125
+#: src/view/com/composer/Composer.tsx:3150
 msgid "Open emoji picker"
 msgstr "Agor y dewisydd emojis"
 
@@ -14331,7 +14339,7 @@ msgstr ""
 msgid "Pet saved."
 msgstr ""
 
-#: src/deltas/eurodeltas/PetCompanion.tsx:138
+#: src/deltas/eurodeltas/PetCompanion.tsx:143
 msgid "Pet your companion"
 msgstr ""
 
@@ -14480,7 +14488,7 @@ msgstr ""
 msgid "Playback speed: 2×"
 msgstr ""
 
-#: src/deltas/eurodeltas/PetCompanion.tsx:139
+#: src/deltas/eurodeltas/PetCompanion.tsx:144
 msgid "Plays a reaction"
 msgstr ""
 
@@ -14757,7 +14765,7 @@ msgstr ""
 msgid "Post"
 msgstr "Postio"
 
-#: src/view/com/composer/Composer.tsx:2535
+#: src/view/com/composer/Composer.tsx:2560
 msgctxt "action"
 msgid "Post"
 msgstr "Postio"
@@ -14794,13 +14802,13 @@ msgctxt "notifications tab"
 msgid "Post alerts"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2533
+#: src/view/com/composer/Composer.tsx:2558
 msgctxt "action"
 msgid "Post All"
 msgstr "Postio'r Cyfan"
 
-#: src/view/com/composer/Composer.tsx:2024
-#: src/view/com/composer/Composer.tsx:2032
+#: src/view/com/composer/Composer.tsx:2049
+#: src/view/com/composer/Composer.tsx:2057
 msgid "Post anyway"
 msgstr "Postio beth bynnag"
 
@@ -14843,7 +14851,7 @@ msgstr "Dilëwyd y postiad"
 msgid "Post failed to upload. Please check your Internet connection and try again."
 msgstr "Methodd y postiad a llwytho i fyny. Gwiriwch eich cysylltiad rhyngrwyd a rhowch gynnig arall arni."
 
-#: src/view/com/composer/Composer.tsx:2225
+#: src/view/com/composer/Composer.tsx:2250
 msgid "Post from account"
 msgstr ""
 
@@ -14937,7 +14945,7 @@ msgstr ""
 msgid "Post with media"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2030
+#: src/view/com/composer/Composer.tsx:2055
 msgid "Post without alt text?"
 msgstr ""
 
@@ -15142,11 +15150,11 @@ msgstr "Polisi Preifatwydd"
 msgid "Privacy violation of a minor"
 msgstr "Torri ar breifatrwydd plentyn dan oed"
 
-#: src/view/com/composer/Composer.tsx:3605
+#: src/view/com/composer/Composer.tsx:3630
 msgid "Processing GIF..."
 msgstr "Yn prosesu GIF..."
 
-#: src/view/com/composer/Composer.tsx:3607
+#: src/view/com/composer/Composer.tsx:3632
 msgid "Processing video..."
 msgstr "Yn prosesu fideo..."
 
@@ -15271,22 +15279,22 @@ msgid "Publish from the composer"
 msgstr ""
 
 #. Accessibility label for button to publish a single post
-#: src/view/com/composer/Composer.tsx:2519
+#: src/view/com/composer/Composer.tsx:2544
 msgid "Publish post"
 msgstr "Cyhoeddi postiad"
 
 #. Accessibility label for button to publish multiple posts in a thread
-#: src/view/com/composer/Composer.tsx:2514
+#: src/view/com/composer/Composer.tsx:2539
 msgid "Publish posts"
 msgstr "Cyhoeddi postiadau"
 
 #. Accessibility label for button to publish multiple replies in a thread
-#: src/view/com/composer/Composer.tsx:2503
+#: src/view/com/composer/Composer.tsx:2528
 msgid "Publish replies"
 msgstr "Cyhoeddi atebion"
 
 #. Accessibility label for button to publish a single reply
-#: src/view/com/composer/Composer.tsx:2508
+#: src/view/com/composer/Composer.tsx:2533
 msgid "Publish reply"
 msgstr "Cyhoeddi ateb"
 
@@ -15371,7 +15379,7 @@ msgstr "Analluogwyd postiadau dyfyniad"
 msgid "Quote the selected post"
 msgstr ""
 
-#: src/state/shell/composer/index.tsx:316
+#: src/state/shell/composer/index.tsx:318
 msgid "Quote this post?"
 msgstr ""
 
@@ -15886,11 +15894,11 @@ msgstr ""
 msgid "Remove suggestion"
 msgstr "Tynnu awgrymiadau"
 
-#: src/view/com/composer/Composer.tsx:2177
+#: src/view/com/composer/Composer.tsx:2202
 msgid "Remove the event to add media"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2176
+#: src/view/com/composer/Composer.tsx:2201
 msgid "Remove the poll to add media"
 msgstr ""
 
@@ -16132,7 +16140,7 @@ msgstr "Mae atebion i'r postiad hwn wedi'u hanalluogi."
 msgid "Reply"
 msgstr "Ateb"
 
-#: src/view/com/composer/Composer.tsx:2531
+#: src/view/com/composer/Composer.tsx:2556
 msgctxt "action"
 msgid "Reply"
 msgstr "Ateb"
@@ -16183,7 +16191,7 @@ msgstr ""
 msgid "Reply to the selected post"
 msgstr ""
 
-#: src/state/shell/composer/index.tsx:315
+#: src/state/shell/composer/index.tsx:317
 msgid "Reply to this post?"
 msgstr ""
 
@@ -18024,15 +18032,15 @@ msgstr ""
 msgid "Short links can’t be added. Use the full link instead."
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:3177
+#: src/view/com/composer/Composer.tsx:3202
 msgid "Shortcut: Alt plus Enter"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2358
+#: src/view/com/composer/Composer.tsx:2383
 msgid "Shortcut: Alt plus Shift plus Down Arrow"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2318
+#: src/view/com/composer/Composer.tsx:2343
 msgid "Shortcut: Alt plus Shift plus Up Arrow"
 msgstr ""
 
@@ -18182,7 +18190,7 @@ msgstr "Yn dangos rhestrau o ddefnyddwyr i ddews ohonyn nhw"
 msgid "Show MDNI posts"
 msgstr ""
 
-#: src/screens/Settings/Deltas/EuroskySettingsScreen.tsx:34
+#: src/screens/Settings/Deltas/EuroskySettingsScreen.tsx:42
 msgid "Show mini recommendations"
 msgstr ""
 
@@ -18558,7 +18566,7 @@ msgstr "Hepgor"
 msgid "Skip contact sharing and continue to the app"
 msgstr "Hepgor rhannu cysylltiadau ac ymlaen i'r ap"
 
-#: src/view/com/composer/Composer.tsx:2022
+#: src/view/com/composer/Composer.tsx:2047
 msgid "Skip empty posts?"
 msgstr "Hepgor postiadau gwag?"
 
@@ -19245,11 +19253,11 @@ msgstr "Newid sianel OTA"
 msgid "Switch to {0}"
 msgstr "Newid i {0}"
 
-#: src/state/shell/composer/index.tsx:322
+#: src/state/shell/composer/index.tsx:324
 msgid "Switch to quote"
 msgstr ""
 
-#: src/state/shell/composer/index.tsx:321
+#: src/state/shell/composer/index.tsx:323
 msgid "Switch to reply"
 msgstr ""
 
@@ -19815,7 +19823,7 @@ msgid "The support form has been moved. If you need help, please <0/> or visit {
 msgstr "Mae'r ffurflen cymorth wedi'i symud. Os oes angen help arnoch, <0/> neu ewch i {HELP_DESK_URL} i gysylltu â ni."
 
 #: src/deltas/eurodeltas/PetsSettings.tsx:36
-#: src/screens/Settings/Deltas/EuroskySettingsScreen.tsx:50
+#: src/screens/Settings/Deltas/EuroskySettingsScreen.tsx:58
 msgid "The tenna.party application and its developers are not affiliated with Eurosky."
 msgstr ""
 
@@ -20083,7 +20091,7 @@ msgstr "Mae {screenDescription} hwn wedi'i fflagio:"
 
 #: src/components/PostControls/index.tsx:278
 #: src/screens/PostThread/components/ReaderSeam.tsx:271
-#: src/view/com/composer/Composer.tsx:458
+#: src/view/com/composer/Composer.tsx:459
 msgid "This account cannot reply to this post"
 msgstr ""
 
@@ -20493,7 +20501,7 @@ msgstr "Bydd y postiad hwn yn cael ei guddio rhag ffrydiau ac edafedd. Does dim 
 msgid "This post will be removed from {handle}'s saved posts."
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1611
+#: src/view/com/composer/Composer.tsx:1636
 msgid "This post's author has disabled quote posts."
 msgstr "Mae awdur y postiad hwn wedi analluogi postiadau dyfyniadau."
 
@@ -20918,6 +20926,10 @@ msgstr ""
 #: src/components/moderation/ReportDialog/utils/useReportOptions.ts:101
 msgid "Trolling"
 msgstr "Trolio"
+
+#: src/screens/Settings/Deltas/EuroskySettingsScreen.tsx:32
+msgid "Trust default Eurosky verifiers"
+msgstr ""
 
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:147
 msgid "Trust emerges from relationships, communities, and shared context, so we’re also enabling <0>trusted verifiers</0>: organizations that can directly issue verification."
@@ -21441,11 +21453,11 @@ msgstr "Dad-danysgrifio o'r labelwr hwn"
 msgid "Unsubscribed from list"
 msgstr "Wedi dad-danysgrifio o'r rhestr"
 
-#: src/view/com/composer/text-input/TextInput.tsx:274
+#: src/view/com/composer/text-input/TextInput.tsx:273
 msgid "Unsupported clipboard content"
 msgstr "Cynnwys clipfwrdd heb ei cefnogi"
 
-#: src/view/com/composer/Composer.tsx:2190
+#: src/view/com/composer/Composer.tsx:2215
 msgid "Unsupported video type: {mimeType}"
 msgstr "Math o fideo sydd ddim yn cael ei gynnal: {mimeType}"
 
@@ -21576,7 +21588,7 @@ msgstr ""
 msgid "Uploading event image..."
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:3598
+#: src/view/com/composer/Composer.tsx:3623
 msgid "Uploading GIF..."
 msgstr "Yn llwytho'r GIF..."
 
@@ -21590,7 +21602,7 @@ msgstr "Wrthi'n lwytho lluniau i fyny..."
 msgid "Uploading link thumbnail..."
 msgstr "Wrthi'n lwytho dolen llun bach i fyny..."
 
-#: src/view/com/composer/Composer.tsx:3600
+#: src/view/com/composer/Composer.tsx:3625
 msgid "Uploading video..."
 msgstr "Wrthi'n llwytho fideo i fyny..."
 
@@ -22006,7 +22018,7 @@ msgstr "Fideo heb ei ganfod."
 msgid "Video settings"
 msgstr "Gosodiadau fideo"
 
-#: src/view/com/composer/Composer.tsx:3618
+#: src/view/com/composer/Composer.tsx:3643
 msgid "Video uploaded"
 msgstr "Fideo wedi'i lwytho i fyny"
 
@@ -22019,8 +22031,8 @@ msgstr "Fideo: {0}"
 msgid "Videos"
 msgstr "Fideos"
 
-#: src/view/com/composer/Composer.tsx:714
-#: src/view/com/composer/Composer.tsx:843
+#: src/view/com/composer/Composer.tsx:739
+#: src/view/com/composer/Composer.tsx:868
 #: src/view/com/composer/SelectMediaButton.tsx:447
 msgid "Videos must be 10 minutes or less."
 msgstr "Rhaid i fideos fod yn 10 munud neu lai."
@@ -22029,7 +22041,7 @@ msgstr "Rhaid i fideos fod yn 10 munud neu lai."
 msgid "View"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1728
+#: src/view/com/composer/Composer.tsx:1753
 msgctxt "Action to view the post the user just created"
 msgid "View"
 msgstr "Edrych"
@@ -22259,7 +22271,7 @@ msgid "View photos in {title}"
 msgstr ""
 
 #: src/features/bluemoji/reactions/notifications.tsx:69
-#: src/view/com/composer/Composer.tsx:1723
+#: src/view/com/composer/Composer.tsx:1748
 msgid "View post"
 msgstr "Edrych ar y postiad"
 
@@ -22733,7 +22745,7 @@ msgstr "Ymddiheuriadau, ond doedd dim modd cwblhau eich chwilio. Ceisiwch eto ym
 msgid "We're sorry, you cannot access this screen at this time."
 msgstr "Ymddiheuriadau, does dim modd i chi fynd at y sgrin hon ar hyn o bryd."
 
-#: src/view/com/composer/Composer.tsx:1609
+#: src/view/com/composer/Composer.tsx:1634
 msgid "We're sorry! The post you are replying to has been deleted."
 msgstr "Mae'n ddrwg gennym! Mae'r postiad rydych chi'n ymateb iddo wedi'i dileu."
 
@@ -22985,12 +22997,12 @@ msgstr "Ysgrifennu postiad"
 msgid "Write a post with {name} in it"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2302
+#: src/view/com/composer/Composer.tsx:2327
 msgid "Write post"
 msgstr "Ysgrifennwch bostiad"
 
 #: src/screens/PostThread/components/ThreadComposePrompt.tsx:116
-#: src/view/com/composer/Composer.tsx:2122
+#: src/view/com/composer/Composer.tsx:2147
 msgid "Write your reply"
 msgstr "Ysgrifennwch eich ateb"
 
@@ -23633,7 +23645,7 @@ msgstr "Rydych wedi dod i ddiwedd y cynnwys gweithredol."
 msgid "You've reached the end of your feed! Find some more accounts to follow."
 msgstr "Rydych wedi cyrraedd diwedd eich ffrwd! Dewch o hyd i ragor o gyfrifon i'w dilyn."
 
-#: src/view/com/composer/Composer.tsx:1053
+#: src/view/com/composer/Composer.tsx:1078
 msgid "You've reached the maximum number of drafts"
 msgstr "Rydych wedi cyrraedd uchafswm y nifer o ddrafftiau"
 
@@ -23890,7 +23902,7 @@ msgstr "Mae eich diddordebau yn ein helpu ni i ddod o hyd i'r hyn rydych chi'n e
 msgid "Your location has been updated."
 msgstr "Mae eich lleoliad wedi'i ddiweddaru."
 
-#: src/state/shell/composer/index.tsx:318
+#: src/state/shell/composer/index.tsx:320
 msgid "Your minimized post will stay the same, besides any current reply or quote, which will be replaced."
 msgstr ""
 
@@ -23935,7 +23947,7 @@ msgstr "Mae eich postiad wedi'i dynnu"
 msgid "Your post was restored"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1719
+#: src/view/com/composer/Composer.tsx:1744
 msgid "Your post was sent"
 msgstr "Mae eich postiad wedi'i anfon"
 
@@ -23943,7 +23955,7 @@ msgstr "Mae eich postiad wedi'i anfon"
 msgid "Your post will show here."
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1716
+#: src/view/com/composer/Composer.tsx:1741
 msgid "Your posts were sent"
 msgstr "Mae eich postiadau wedi'u hanfon"
 
@@ -23968,7 +23980,7 @@ msgstr "Ni fydd eich proffil, postiadau, ffrydiau a rhestrau bellach yn weladwy 
 msgid "Your pronouns show next to your handle on your profile."
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1718
+#: src/view/com/composer/Composer.tsx:1743
 msgid "Your reply was sent"
 msgstr "Mae eich ateb wedi'i anfon"
 
@@ -24007,7 +24019,7 @@ msgstr "Mae'r diddordebau rydych wedi'u dewis yn ein helpu i ddarparu cynnwys sy
 msgid "Your themes"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2023
+#: src/view/com/composer/Composer.tsx:2048
 msgid "Your thread has empty posts that will be skipped. The remaining posts will be published as a thread."
 msgstr "Mae gan eich ffrwd bostiadau gwag fydd yn cael eu hepgor. Bydd y postiadau sy'n weddill yn cael eu cyhoeddi fel ffrwd."
 

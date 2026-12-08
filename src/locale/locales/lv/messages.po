@@ -290,7 +290,7 @@ msgstr "{0, plural, other {Atlasīts: #}}"
 #. placeholder {0}: tags.length
 #: src/view/com/composer/tags/TagsBtn.tsx:72
 msgid "{0, plural, one {# tag} other {# tags}}"
-msgstr "{0, plural, zero {# birku} one {# birka} other {# birkas}}"
+msgstr "{0, plural, zero {# tagu} one {# tagu} other {# tagus}}"
 
 #. placeholder {0}: numUnreadMessages.numUnread ?? 0
 #. placeholder {0}: numUnreadNotifications ?? 0
@@ -414,7 +414,7 @@ msgstr "{0} <0>sadaļā <1>Tēmturi</1></0>"
 #. placeholder {0}: word.value
 #: src/components/dialogs/MutedWords.tsx:489
 msgid "{0} <0>in <1>text & tags</1></0>"
-msgstr "{0} <0>sadaļā <1>Teksts un birkas</1></0>"
+msgstr "{0} <0>sadaļā <1>Teksts un tagi</1></0>"
 
 #. placeholder {0}: createSanitizedDisplayName(members[0])
 #: src/screens/Messages/ConversationSettings/AddMembersLink.tsx:48
@@ -491,7 +491,7 @@ msgstr "{0} no {1}"
 #. placeholder {0}: tags.length
 #: src/view/com/composer/tags/TagsBtn.tsx:266
 msgid "{0} of {MAX_TAGS} tags"
-msgstr "Birkas: {0} no {MAX_TAGS}"
+msgstr "Tagi: {0} no {MAX_TAGS}"
 
 #. placeholder {0}: title.length
 #: src/features/profileLinks/components/LinkFormDialog.tsx:441
@@ -996,15 +996,15 @@ msgstr "{memberCount}/{memberLimit}"
 msgid "{minutes, plural, one {# minute} other {# minutes}}"
 msgstr "{minutes, plural, zero {# minūšu} one {# minūte} other {# minūtes}}"
 
-#: src/view/com/composer/Composer.tsx:1299
+#: src/view/com/composer/Composer.tsx:1324
 msgid "{missingGifs, plural, one {One GIF is missing alt text.} other {# GIFs are missing alt text.}}"
 msgstr "{missingGifs, plural, zero {# GIF trūkst alternatīvā teksta.} one {# GIF trūkst alternatīvā teksta.} other {# GIF trūkst alternatīvā teksta.}}"
 
-#: src/view/com/composer/Composer.tsx:1291
+#: src/view/com/composer/Composer.tsx:1316
 msgid "{missingImages, plural, one {One image is missing alt text.} other {# images are missing alt text.}}"
 msgstr "{missingImages, plural, zero {# attēliem trūkst alternatīvā teksta.} one {# attēlam trūkst alternatīvā teksta.} other {# attēliem trūkst alternatīvā teksta.}}"
 
-#: src/view/com/composer/Composer.tsx:1307
+#: src/view/com/composer/Composer.tsx:1332
 msgid "{missingVideos, plural, one {One video is missing alt text.} other {# videos are missing alt text.}}"
 msgstr "{missingVideos, plural, other {# video trūkst alternatīvā teksta.}}"
 
@@ -1997,7 +1997,7 @@ msgstr "Aktivitāšu paziņojumi"
 #: src/screens/Settings/AppearanceSettings/ThemeEditor.tsx:398
 #: src/screens/Settings/RunesSettings/BadgesSettings.tsx:582
 msgid "Add"
-msgstr "Pievieno"
+msgstr "Pievienot"
 
 #. placeholder {0}: rows.length || ''
 #: src/features/bluemoji/collection/BulkEmojiDialog.tsx:156
@@ -2059,7 +2059,7 @@ msgstr "Pievieno raganas cepuri profila attēlam"
 msgid "Add account"
 msgstr "Pievieno kontu"
 
-#: src/view/com/composer/Composer.tsx:2033
+#: src/view/com/composer/Composer.tsx:2058
 #: src/view/com/composer/GifAltText.tsx:87
 #: src/view/com/composer/GifAltText.tsx:170
 #: src/view/com/composer/GifAltText.tsx:240
@@ -2081,11 +2081,11 @@ msgstr "Pievieno alternatīvo tekstu (nav obligāti)"
 msgid "Add another account"
 msgstr "Pievieno citu kontu"
 
-#: src/view/com/composer/Composer.tsx:2123
+#: src/view/com/composer/Composer.tsx:2148
 msgid "Add another post"
 msgstr "Pievieno vēl vienu ierakstu"
 
-#: src/view/com/composer/Composer.tsx:3176
+#: src/view/com/composer/Composer.tsx:3201
 msgid "Add another post to thread"
 msgstr "Pievieno vēl vienu ierakstu pavedienam"
 
@@ -2240,12 +2240,12 @@ msgstr "Pievieno apakšmotīvu"
 
 #: src/view/com/composer/tags/TagsBtn.tsx:249
 msgid "Add tag"
-msgstr "Pievieno birku"
+msgstr "Pievieno tagu"
 
 #: src/view/com/composer/tags/TagsBtn.tsx:205
 #: src/view/com/composer/tags/TagsBtn.tsx:210
 msgid "Add tags"
-msgstr "Pievieno birkas"
+msgstr "Pievieno tagus"
 
 #: src/screens/Feeds/NoFollowingFeed.tsx:40
 msgid "Add the default feed of only people you follow"
@@ -3078,7 +3078,7 @@ msgstr "Lieto atjauninājumu no šī kanāla"
 msgid "Apps"
 msgstr "Lietotnes"
 
-#: src/view/com/composer/Composer.tsx:1613
+#: src/view/com/composer/Composer.tsx:1638
 msgid "Apps are paused right now, so this one can't be posted."
 msgstr "Minilietotņu darbība pašlaik ir apturēta, tāpēc šo nevar publicēt."
 
@@ -3165,7 +3165,7 @@ msgstr "Vai tiešām vēlies to noņemt no savām plūsmām?"
 msgid "Are you sure you want to rescind your request to join {0}?"
 msgstr "Vai tiešām vēlies atsaukt pieprasījumu pievienoties {0}?"
 
-#: src/view/com/composer/Composer.tsx:2378
+#: src/view/com/composer/Composer.tsx:2403
 msgid "Are you sure you'd like to discard this post?"
 msgstr "Vai tiešām vēlies atmest šo ierakstu?"
 
@@ -3332,7 +3332,7 @@ msgstr "Automātiska alternatīvā teksta ģenerēšana, {providerName}"
 msgid "Automatic themes"
 msgstr "Automātiskie motīvi"
 
-#: src/view/com/composer/Composer.tsx:2650
+#: src/view/com/composer/Composer.tsx:2675
 msgid "Automatically generate alt text for images in this post using the configured AI provider."
 msgstr "Automātiski ģenerē alternatīvo tekstu šī ieraksta attēliem ar iestatīto MI pakalpojumu sniedzēju."
 
@@ -3595,7 +3595,7 @@ msgstr "Blacksky"
 #: src/screens/Messages/ConversationSettings/MemberMenu.tsx:227
 #: src/screens/Profile/Header/ProfileHeaderStandard.tsx:338
 msgid "Block"
-msgstr "Bloķē"
+msgstr "Bloķēt"
 
 #: src/screens/Messages/ConversationSettings/MemberMenu.tsx:216
 msgid "Block {displayName}"
@@ -4080,13 +4080,13 @@ msgstr "Nepieciešama piekļuve kamerai"
 #: src/screens/Takendown.tsx:102
 #: src/screens/Takendown.tsx:105
 #: src/state/preferences/restart-required-prompt.tsx:36
-#: src/view/com/composer/Composer.tsx:2459
-#: src/view/com/composer/Composer.tsx:2470
+#: src/view/com/composer/Composer.tsx:2484
+#: src/view/com/composer/Composer.tsx:2495
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:49
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:58
 #: src/view/shell/desktop/LeftNav.tsx:320
 msgid "Cancel"
-msgstr "Atcel"
+msgstr "Atcelt"
 
 #: src/screens/ModerationInbox/Notice.tsx:418
 msgid "Cancel appeal"
@@ -4140,7 +4140,7 @@ msgstr "Atceļ ienākšanu kontā"
 #: src/screens/PostThread/components/ReaderSeam.tsx:186
 #: src/screens/PostThread/components/ReaderSeam.tsx:206
 #: src/screens/PostThread/components/ReaderSeam.tsx:238
-#: src/state/shell/composer/index.tsx:226
+#: src/state/shell/composer/index.tsx:228
 msgid "Cannot interact with a blocked user"
 msgstr "Nevar mijiedarboties ar bloķētu lietotāju"
 
@@ -4195,7 +4195,7 @@ msgstr "karuselis"
 
 #: src/components/RichTextTag.tsx:55
 msgid "Cashtag {tag}"
-msgstr "Finanšu birka {tag}"
+msgstr "Naudas tags {tag}"
 
 #: src/screens/Settings/AppearanceSettings/shared.tsx:97
 msgid "Catppuccin"
@@ -4217,58 +4217,58 @@ msgstr "kaķi suņi"
 #: src/screens/Settings/RunesSettings/DisplaySettings.tsx:214
 #: src/screens/Settings/RunesSettings/ExtraSettings.tsx:184
 msgid "Change"
-msgstr "Maini"
+msgstr "Mainīt"
 
 #: src/screens/Settings/AppIconSettings/index.tsx:33
 msgid "Change app icon"
-msgstr "Maini lietotnes ikonu"
+msgstr "Mainīt lietotnes ikonu"
 
 #. placeholder {0}: icon.name
 #. placeholder {0}: next.name
 #: src/screens/Settings/AppIconSettings/index.tsx:32
 #: src/screens/Settings/AppIconSettings/index.tsx:203
 msgid "Change app icon to \"{0}\""
-msgstr "Maini lietotnes ikonu uz „{0}“"
+msgstr "Mainīt lietotnes ikonu uz „{0}“"
 
 #: src/components/AppLanguageDropdown.tsx:41
 msgid "Change app language"
-msgstr "Maini lietotnes valodu"
+msgstr "Mainīt lietotnes valodu"
 
 #: src/screens/Login/components/AppServerDialog.tsx:240
 msgid "Change App server. The app will restart."
-msgstr "Maini lietotnes serveri. Lietotne tiks pārstartēta."
+msgstr "Mainīt lietotnes serveri. Lietotne tiks pārstartēta."
 
 #: src/screens/Login/components/AppServerDialog.tsx:239
 msgid "Change App server. You’ll need to sign in again."
-msgstr "Maini lietotnes serveri. Tev būs jāienāk kontā vēlreiz."
+msgstr "Mainīt lietotnes serveri. Tev būs jāienāk kontā vēlreiz."
 
 #: src/view/com/composer/event/EventCoverPicker.tsx:118
 msgid "Change cover image"
-msgstr "Maini vāka attēlu"
+msgstr "Mainīt vāka attēlu"
 
 #: src/screens/Settings/components/ChangeHandleDialog.tsx:104
 #: src/screens/Settings/components/ChangeHandleDialog.tsx:108
 msgid "Change Handle"
-msgstr "Maini lietotājvārdu"
+msgstr "Mainīt lietotājvārdu"
 
 #: src/screens/Login/LoginForm.tsx:840
 #: src/screens/Login/LoginForm.web.tsx:819
 msgid "Change hosting provider"
-msgstr "Maini mitināšanas pakalpojumu sniedzēju"
+msgstr "Mainīt mitināšanas pakalpojumu sniedzēju"
 
 #: src/screens/Settings/LanguageSettings.tsx:382
 #: src/screens/Settings/LanguageSettings.tsx:386
 msgid "Change instance"
-msgstr "Maini instanci"
+msgstr "Mainīt instanci"
 
 #: src/components/moderation/ReportDialog/index.tsx:538
 msgid "Change moderation service"
-msgstr "Maini moderācijas pakalpojumu"
+msgstr "Mainīt moderācijas pakalpojumu"
 
 #: src/screens/Settings/components/ChangePasswordDialog.tsx:281
 #: src/screens/Settings/components/ChangePasswordDialog.tsx:287
 msgid "Change password"
-msgstr "Maini paroli"
+msgstr "Mainīt paroli"
 
 #: src/screens/Settings/components/ChangePasswordDialog.tsx:172
 msgid "Change password dialog"
@@ -4288,11 +4288,11 @@ msgstr "Maini elementus no ārpuses. Izmēra, secības maiņa un parādīšana n
 
 #: src/components/Post/Translated/index.tsx:421
 msgid "Change the source language"
-msgstr "Maini avota valodu"
+msgstr "Mainīt avota valodu"
 
 #: src/screens/Settings/components/ChangePasswordDialog.tsx:75
 msgid "Change your password"
-msgstr "Maini savu paroli"
+msgstr "Mainīt savu paroli"
 
 #: src/screens/Settings/AppIconSettings/index.tsx:198
 msgid "Changes app icon"
@@ -4594,7 +4594,7 @@ msgstr "Izvēlies manā vietā"
 
 #: src/view/com/composer/AtprotoBtn.tsx:134
 msgid "Choose how record keys are generated"
-msgstr "Izvēlies, kā ģenerēt datu ierakstu atslēgas"
+msgstr "Izvēlies, kā ģenerēt rkey"
 
 #: src/features/bluemoji/collection/BulkEmojiDialog.tsx:92
 #: src/features/bluemoji/collection/BulkEmojiDialog.tsx:95
@@ -4604,7 +4604,7 @@ msgstr "Izvēlies attēlus"
 #: src/screens/Settings/Deltas/BadgeSettingsScreen.tsx:354
 #: src/screens/Settings/Deltas/BadgeSettingsScreen.tsx:359
 msgid "Choose kin"
-msgstr "Izvēlies kin"
+msgstr "Izvēlies kinu"
 
 #: src/components/dialogs/LanguageSelectDialog.tsx:218
 msgid "Choose languages"
@@ -4690,17 +4690,17 @@ msgstr "Apaļš"
 #: src/screens/Settings/RunesSettings/InfrastructureSettings.tsx:858
 #: src/view/com/composer/event/EventEditor.tsx:191
 msgid "Clear"
-msgstr "Notīri"
+msgstr "Notīrīt"
 
 #: src/screens/Search/components/SearchHistory.tsx:158
 msgctxt "action"
 msgid "Clear"
-msgstr "Notīri"
+msgstr "Notīrīt"
 
 #: src/screens/Search/components/SearchHistory.tsx:86
 msgctxt "action"
 msgid "Clear all"
-msgstr "Notīri visu"
+msgstr "Notīrīt visu"
 
 #: src/screens/Search/components/SearchHistory.tsx:79
 msgid "Clear all recent searches"
@@ -4794,7 +4794,7 @@ msgstr "Noklikšķini šeit, lai skatītu šī grupas čata ielūguma saiti"
 #. placeholder {0}: isCashtag ? tag : `#${tag}`
 #: src/components/RichTextTag.tsx:58
 msgid "Click to open tag menu for {0}"
-msgstr "Noklikšķini, lai atvērtu {0} birkas izvēlni"
+msgstr "Noklikšķini, lai atvērtu {0} tagu izvēlni"
 
 #: src/components/dms/MessageItem.tsx:702
 msgid "Click to retry failed message"
@@ -4858,7 +4858,7 @@ msgstr "Noklikšķini, lai vēlreiz mēģinātu nosūtīt ziņu"
 #: src/view/com/feeds/MissingFeed.tsx:211
 #: src/view/com/feeds/MissingFeed.tsx:218
 msgid "Close"
-msgstr "Aizver"
+msgstr "Aizvērt"
 
 #: src/components/Dialog/index.web.tsx:162
 #: src/components/Dialog/index.web.tsx:401
@@ -4941,7 +4941,7 @@ msgstr "Noslēdzas <0>noteiktā laikā</0>"
 msgid "Closes password update alert"
 msgstr "Aizver paroles atjaunināšanas brīdinājumu"
 
-#: src/view/com/composer/Composer.tsx:2468
+#: src/view/com/composer/Composer.tsx:2493
 msgid "Closes post composer and discards post draft"
 msgstr "Aizver ierakstu redaktoru un atmet melnrakstu"
 
@@ -4954,6 +4954,10 @@ msgstr "Sinhronizācija mākonī"
 #: src/view/shell/Drawer.tsx:586
 msgid "Code"
 msgstr "Kods"
+
+#: src/view/shell/desktop/RightNav.tsx:150
+msgid "Colibri"
+msgstr "Colibri"
 
 #: src/screens/Settings/RunesSettings/AlsoLikedSettings.tsx:44
 #: src/screens/Settings/RunesSettings/AlsoLikedSettings.tsx:50
@@ -5065,7 +5069,7 @@ msgid "Compose new post"
 msgstr "Raksti jaunu ierakstu"
 
 #. placeholder {0}: MAX_GRAPHEME_LENGTH || 0
-#: src/view/com/composer/Composer.tsx:2303
+#: src/view/com/composer/Composer.tsx:2328
 msgid "Compose posts up to {0, plural, other {# characters}} in length"
 msgstr "Raksti ierakstus līdz {0, plural, other {# rakstzīmēm}} garus"
 
@@ -5077,11 +5081,11 @@ msgstr "Raksti atbildi"
 msgid "Composer"
 msgstr "Ierakstu redaktors"
 
-#: src/view/com/composer/Composer.tsx:3591
+#: src/view/com/composer/Composer.tsx:3616
 msgid "Compressing GIF..."
 msgstr "Saspiež GIF…"
 
-#: src/view/com/composer/Composer.tsx:3593
+#: src/view/com/composer/Composer.tsx:3618
 msgid "Compressing video..."
 msgstr "Saspiež video…"
 
@@ -5106,7 +5110,7 @@ msgstr "Konfigurēts <0>moderācijas iestatījumos</0>."
 #: src/screens/Settings/components/DisableEmail2FADialog.tsx:195
 #: src/screens/Settings/components/DisableEmail2FADialog.tsx:198
 msgid "Confirm"
-msgstr "Apstiprini"
+msgstr "Apstiprināt"
 
 #: src/screens/Settings/RunesSettings/UsabilitySettings.tsx:103
 #: src/screens/Settings/RunesSettings/UsabilitySettings.tsx:109
@@ -5283,7 +5287,7 @@ msgstr "Konteksta izvēlnes fons. Noklikšķini, lai aizvērtu izvēlni."
 #: src/screens/Signup/index.tsx:426
 #: src/screens/Signup/index.tsx:432
 msgid "Continue"
-msgstr "Turpini"
+msgstr "Turpināt"
 
 #. placeholder {0}: account.handle
 #: src/components/AccountList.tsx:197
@@ -5398,7 +5402,7 @@ msgstr "Kopē profila kanonisko adresi starpliktuvē"
 #: src/features/inviteFriends/InviteFriendsDialogInner.tsx:262
 #: src/view/com/profile/ProfileMenu.tsx:517
 msgid "Copy"
-msgstr "Kopē"
+msgstr "Kopēt"
 
 #: src/screens/Settings/components/AddAppPasswordDialog.tsx:197
 msgid "Copy App Password"
@@ -5461,12 +5465,12 @@ msgstr "Kopē ielūguma saiti"
 #: src/screens/Event/EventScreen.tsx:74
 #: src/screens/StarterPack/StarterPackScreen.tsx:662
 msgid "Copy link"
-msgstr "Kopē saiti"
+msgstr "Kopēt saiti"
 
 #: src/features/tiles/components/TileActions.tsx:111
 msgctxt "action: copy the link to a mini"
 msgid "Copy link"
-msgstr "Kopē saiti"
+msgstr "Kopēt saiti"
 
 #: src/components/StarterPack/ShareDialog.tsx:131
 msgid "Copy Link"
@@ -5695,7 +5699,7 @@ msgstr "Neizdevās ielādēt šo lapu. Mēģini vēlreiz."
 msgid "Could not load the poll link preview. Please try again."
 msgstr "Neizdevās ielādēt aptaujas saites priekšskatījumu. Mēģini vēlreiz."
 
-#: src/view/com/composer/Composer.tsx:971
+#: src/view/com/composer/Composer.tsx:996
 msgid "Could not load the post this draft replies to. Please try again later."
 msgstr "Neizdevās ielādēt ierakstu, uz kuru atbild šis melnraksts. Mēģini vēlāk."
 
@@ -6150,7 +6154,7 @@ msgstr "Pielāgota ieraksta frāze"
 
 #: src/view/com/composer/AtprotoBtn.tsx:105
 msgid "Custom Record Key"
-msgstr "Pielāgota datu ieraksta atslēga"
+msgstr "Pielāgots rkey"
 
 #: src/screens/Settings/RunesSettings/ExtraSettings.tsx:247
 #: src/screens/Settings/RunesSettings/ExtraSettings.tsx:250
@@ -6282,7 +6286,7 @@ msgstr "Noklusējuma ierakstu valodas"
 #: src/screens/StarterPack/StarterPackScreen.tsx:749
 #: src/screens/StarterPack/StarterPackScreen.tsx:880
 msgid "Delete"
-msgstr "Dzēs"
+msgstr "Dzēst"
 
 #: src/screens/Settings/AccountSettings.tsx:205
 #: src/screens/Settings/AccountSettings.tsx:210
@@ -6357,9 +6361,9 @@ msgstr "Dzēs manu kontu"
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:1164
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:1166
-#: src/view/com/composer/Composer.tsx:2335
+#: src/view/com/composer/Composer.tsx:2360
 msgid "Delete post"
-msgstr "Dzēs ierakstu"
+msgstr "Dzēst ierakstu"
 
 #: src/screens/StarterPack/StarterPackScreen.tsx:629
 #: src/screens/StarterPack/StarterPackScreen.tsx:871
@@ -6618,7 +6622,7 @@ msgstr "Nepiekrīti"
 #: src/components/dialogs/lists/CreateOrEditListDialog.tsx:104
 #: src/features/events/components/EditEventDialog.tsx:161
 #: src/screens/Profile/Header/EditProfileDialog.tsx:109
-#: src/view/com/composer/Composer.tsx:2385
+#: src/view/com/composer/Composer.tsx:2410
 #: src/view/com/composer/drafts/DraftItem.tsx:285
 #: src/view/com/composer/drafts/DraftsButton.tsx:139
 msgid "Discard"
@@ -6636,7 +6640,7 @@ msgid "Discard draft?"
 msgstr "Atmest melnrakstu?"
 
 #: src/components/ComposerExitDialog.tsx:49
-#: src/view/com/composer/Composer.tsx:2377
+#: src/view/com/composer/Composer.tsx:2402
 msgid "Discard post?"
 msgstr "Atmest ierakstu?"
 
@@ -6682,7 +6686,7 @@ msgstr "Noraidi"
 msgid "Dismiss banner"
 msgstr "Aizver joslu"
 
-#: src/view/com/composer/Composer.tsx:3533
+#: src/view/com/composer/Composer.tsx:3558
 msgid "Dismiss error"
 msgstr "Aizver kļūdas paziņojumu"
 
@@ -6729,11 +6733,11 @@ msgstr "Rādi lielākas alternatīvā teksta atzīmes"
 
 #: src/screens/Settings/Deltas/Decorations/index.tsx:207
 msgid "Display name"
-msgstr "Redzamais vārds"
+msgstr "Vārds"
 
 #: src/screens/Settings/Deltas/DeltasPlus/DeltasPlusSettingsScreen.tsx:50
 msgid "Display name font CID"
-msgstr "Redzamā vārda fonta CID"
+msgstr "Vārda fonta CID"
 
 #: src/screens/Onboarding/StepFinished/ValuePropositionPager.shared.tsx:33
 msgid "Ditch the trolls and clickbait. Find real people and conversations that matter to you."
@@ -6873,7 +6877,7 @@ msgstr "Divreiz pieskaries, lai atzīmētu ar „Patīk“"
 
 #: src/features/inviteFriends/components/ActionButtons.tsx:36
 msgid "Download"
-msgstr "Lejupielādē"
+msgstr "Lejupielādēt"
 
 #: src/screens/StarterPack/StarterPackLandingScreen.tsx:321
 msgid "Download Bluesky"
@@ -6960,7 +6964,7 @@ msgstr "Melnraksti"
 msgid "Drag the hat and adjust its size & rotation!"
 msgstr "Velc cepuri un pielāgo tās izmēru un pagriezienu!"
 
-#: src/view/com/composer/text-input/TextInput.web.tsx:606
+#: src/view/com/composer/text-input/TextInput.web.tsx:609
 msgid "Drop to add images"
 msgstr "Nomet, lai pievienotu attēlus"
 
@@ -7059,13 +7063,13 @@ msgstr "Ēšanas traucējumi"
 #: src/screens/StarterPack/Wizard/index.tsx:337
 #: src/screens/Theme.tsx:483
 msgid "Edit"
-msgstr "Rediģē"
+msgstr "Rediģēt"
 
 #: src/view/com/lists/ListMembers.tsx:215
 #: src/view/com/lists/ListMembers.tsx:220
 msgctxt "action"
 msgid "Edit"
-msgstr "Rediģē"
+msgstr "Rediģēt"
 
 #. placeholder {0}: linkLabel(item.link)
 #: src/features/profileLinks/components/ProfileLinksEditor.tsx:107
@@ -7344,11 +7348,11 @@ msgstr "Ieslēdz lietotnes īsinājumtaustiņus"
 
 #: src/screens/Settings/Deltas/BadgeSettingsScreen.tsx:143
 msgid "Enable badge"
-msgstr "Ieslēdz žetonu"
+msgstr "Ieslēgt žetonu"
 
 #: src/screens/Settings/Deltas/BadgeSettingsScreen.tsx:145
 msgid "Enable badge:"
-msgstr "Ieslēdz žetonu:"
+msgstr "Ieslēgt žetonu:"
 
 #: src/screens/Settings/BetaFeaturesSettings.tsx:127
 #: src/screens/Settings/BetaFeaturesSettings.tsx:134
@@ -7587,7 +7591,7 @@ msgstr "Izklaide"
 msgid "Equal-height cards"
 msgstr "Vienāda augstuma kartītes"
 
-#: src/view/com/composer/Composer.tsx:3611
+#: src/view/com/composer/Composer.tsx:3636
 #: src/view/com/util/error/ErrorScreen.tsx:43
 msgid "Error"
 msgstr "Kļūda"
@@ -8200,7 +8204,7 @@ msgstr "Neizdevās atsaukt tavu pieprasījumu. Mēģini vēlreiz."
 msgid "Failed to resolve location. Please try again."
 msgstr "Neizdevās noteikt atrašanās vietu. Mēģini vēlreiz."
 
-#: src/view/com/composer/Composer.tsx:1055
+#: src/view/com/composer/Composer.tsx:1080
 msgid "Failed to save draft"
 msgstr "Neizdevās saglabāt melnrakstu"
 
@@ -8486,7 +8490,7 @@ msgstr "Filtrē no plūsmām"
 msgid "Filter moderation reports (currently: {currentLabel})"
 msgstr "Filtrē moderācijas ziņojumus (pašlaik: {currentLabel})"
 
-#: src/screens/Settings/Deltas/EuroskySettingsScreen.tsx:42
+#: src/screens/Settings/Deltas/EuroskySettingsScreen.tsx:50
 msgid "Filter recommendations by hidden words"
 msgstr "Filtrē ieteikumus pēc paslēptajiem vārdiem"
 
@@ -8679,7 +8683,7 @@ msgstr "Fokusētais video"
 #: src/screens/VideoFeed/index.tsx:1161
 #: src/screens/VideoFeed/index.tsx:1193
 msgid "Follow"
-msgstr "Seko"
+msgstr "Sekot"
 
 #. placeholder {0}: profile.handle
 #: src/screens/PostThread/components/ThreadItemAnchorFollowButton.tsx:222
@@ -9104,8 +9108,8 @@ msgstr "Vispārīgi"
 msgid "Generate a Starter Pack"
 msgstr "Ģenerē sākuma komplektu"
 
-#: src/view/com/composer/Composer.tsx:2649
-#: src/view/com/composer/Composer.tsx:2657
+#: src/view/com/composer/Composer.tsx:2674
+#: src/view/com/composer/Composer.tsx:2682
 #: src/view/com/composer/photos/ImageAltTextDialog.tsx:234
 #: src/view/com/composer/photos/ImageAltTextDialog.tsx:247
 msgid "Generate alt text"
@@ -9248,7 +9252,7 @@ msgctxt "toast"
 msgid "GIF downloaded"
 msgstr "GIF lejupielādēts"
 
-#: src/view/com/composer/Composer.tsx:3616
+#: src/view/com/composer/Composer.tsx:3641
 msgid "GIF uploaded"
 msgstr "GIF augšupielādēts"
 
@@ -10401,7 +10405,7 @@ msgstr "Ievadi līdz 6 rakstzīmēm, ko izmantot kā TID izskaņu"
 #: src/features/tiles/components/TileCatalogue.tsx:165
 msgctxt "action: keep a mini at hand"
 msgid "Install"
-msgstr "Instalē"
+msgstr "Instalēt"
 
 #: src/features/tiles/components/TileActions.tsx:69
 #: src/features/tiles/components/TileCatalogue.tsx:158
@@ -10492,7 +10496,7 @@ msgstr "Nederīgs 2FA apstiprinājuma kods."
 
 #: src/screens/Settings/Deltas/DeltasPlus/DeltasPlusSettingsScreen.tsx:62
 msgid "Invalid font, is it on your repo?"
-msgstr "Nederīgs fonts. Vai tas ir tavā datu repozitorijā?"
+msgstr "Nederīgs fonts. Vai tas ir tavā repozitorijā?"
 
 #: src/components/intents/GroupChatJoinDialog.tsx:173
 msgid "Invalid group chat code."
@@ -10639,20 +10643,20 @@ msgstr "Pašlaik šeit ir tikai <0>{0} </0>! Pievieno sākuma komplektam vēl ci
 msgid "It's just you right now! Add more people to your starter pack by searching above."
 msgstr "Pašlaik šeit esi tikai tu! Pievieno sākuma komplektam vēl cilvēkus, meklējot augstāk."
 
-#: src/view/com/composer/Composer.tsx:2124
+#: src/view/com/composer/Composer.tsx:2149
 #: src/view/com/feeds/ComposerPrompt.tsx:207
 msgid "Jarona!"
 msgstr "Jarona!"
 
 #. placeholder {0}: videoState.jobId
-#: src/view/com/composer/Composer.tsx:3552
+#: src/view/com/composer/Composer.tsx:3577
 msgid "Job ID: {0}"
 msgstr "Uzdevuma ID: {0}"
 
 #: src/components/dms/ChatInvite/Root.tsx:118
 #: src/components/intents/GroupChatJoinDialog.tsx:317
 msgid "Join"
-msgstr "Pievienojies"
+msgstr "Pievienoties"
 
 #. placeholder {0}: toNiceDomain(parsed.joinUrl)
 #: src/features/events/components/EventEmbed.tsx:113
@@ -10688,6 +10692,10 @@ msgstr "Pievienošanās pieprasījums atsaukts."
 msgid "Join the audience"
 msgstr "Pievienojies skatītājiem"
 
+#: src/view/shell/desktop/RightNav.tsx:147
+msgid "Join the tenna.party Colibri"
+msgstr "Pievienojies tenna.party kopienai Colibri platformā"
+
 #: src/view/shell/desktop/RightNav.tsx:140
 msgid "Join the tenna.party Fluxer"
 msgstr "Pievienojies tenna.party Fluxer"
@@ -10715,7 +10723,7 @@ msgstr "Žurnālistika"
 msgid "Kagi Translate"
 msgstr "Kagi Translate"
 
-#: src/view/shell/desktop/RightNav.tsx:149
+#: src/view/shell/desktop/RightNav.tsx:157
 #: src/view/shell/Drawer.tsx:1025
 msgid "Kawaii logo by <0>ovvie</0>"
 msgstr "Kawaii logotipa autors: <0>ovvie</0>"
@@ -10725,7 +10733,7 @@ msgid "Keep current theme colors"
 msgstr "Paturi pašreizējās motīva krāsas"
 
 #: src/components/ComposerExitDialog.tsx:80
-#: src/view/com/composer/Composer.tsx:2025
+#: src/view/com/composer/Composer.tsx:2050
 #: src/view/com/composer/drafts/DraftsButton.tsx:137
 msgid "Keep editing"
 msgstr "Turpini rediģēt"
@@ -10756,7 +10764,7 @@ msgstr "Īsinājumtaustiņi"
 
 #: src/screens/Settings/Deltas/BadgeSettingsScreen.tsx:350
 msgid "Kin:"
-msgstr "Kin:"
+msgstr "Kins:"
 
 #: src/screens/Settings/AppearanceSettings/shared.tsx:87
 msgid "Kitty"
@@ -10964,13 +10972,13 @@ msgstr "Uzzini, kas ir minilietotnes."
 #: src/components/dms/LeaveConvoPrompt.tsx:67
 #: src/screens/Messages/ConversationSettings/index.tsx:595
 msgid "Leave"
-msgstr "Pamet"
+msgstr "Pamest"
 
 #. Leave a conversation (reject a chat invitation)
 #: src/screens/Messages/components/ChatStatusInfo.tsx:73
 msgctxt "Button"
 msgid "Leave"
-msgstr "Pamet"
+msgstr "Pamest"
 
 #: src/screens/Settings/AltTextAiSettings.tsx:260
 msgid "Leave blank if not required"
@@ -11639,7 +11647,7 @@ msgstr "Žurnāls"
 #: src/deltas/components/EuroskyMiniAppInvite.tsx:92
 #: src/deltas/components/EuroskyMiniAppInvite.tsx:97
 msgid "Log in"
-msgstr "Ienāc"
+msgstr "Pierakstīties"
 
 #: src/components/AccountList.tsx:252
 msgid "Logged out"
@@ -11654,14 +11662,14 @@ msgstr "Izgāji no konta"
 msgid "Login"
 msgstr "Ienāc"
 
-#: src/view/shell/desktop/RightNav.tsx:152
+#: src/view/shell/desktop/RightNav.tsx:160
 msgid "Logo by ovvie"
 msgstr "Logotipa autors: ovvie"
 
 #. placeholder {0}: isCashtag ? tag : `#${tag}`
 #: src/components/RichTextTag.tsx:57
 msgid "Long press to open tag menu for {0}"
-msgstr "Turi nospiestu, lai atvērtu {0} birkas izvēlni"
+msgstr "Turi nospiestu, lai atvērtu {0} tagu izvēlni"
 
 #: src/screens/Login/components/AppServerDialog.tsx:531
 msgid "Looking up AppView…"
@@ -11895,7 +11903,7 @@ msgstr "Izvēlnes"
 #: src/screens/Messages/ConversationSettings/MemberMenu.tsx:203
 msgctxt "action"
 msgid "Message"
-msgstr "Nosūti ziņu"
+msgstr "Nosūtīt ziņu"
 
 #: src/screens/Messages/components/MessageComposer.tsx:368
 msgctxt "description"
@@ -12208,11 +12216,11 @@ msgstr "Pārvieto plūsmu augšup"
 msgid "Move later"
 msgstr "Pārvieto vēlāk"
 
-#: src/view/com/composer/Composer.tsx:2357
+#: src/view/com/composer/Composer.tsx:2382
 msgid "Move post down"
 msgstr "Pārvieto ierakstu lejup"
 
-#: src/view/com/composer/Composer.tsx:2317
+#: src/view/com/composer/Composer.tsx:2342
 msgid "Move post up"
 msgstr "Pārvieto ierakstu augšup"
 
@@ -12231,15 +12239,15 @@ msgstr "Mu"
 #: src/components/PostControls/index.tsx:546
 #: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:43
 msgid "Muffin"
-msgstr "Muffin"
+msgstr "Mafins"
 
 #: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:47
 msgid "muffin button. <0>hell yeah</0>."
-msgstr "mafinu poga. <0>ellē jā</0>."
+msgstr "mafinu poga. <0>jebal!!</0>."
 
 #: src/components/PostControls/index.tsx:547
 msgid "Muffin!"
-msgstr "Muffin!"
+msgstr "Mafins!"
 
 #: src/lib/interests.ts:65
 msgid "Music"
@@ -12252,13 +12260,13 @@ msgstr "Mūzika un māksla"
 
 #: src/screens/Messages/ConversationSettings/index.tsx:540
 msgid "Mute"
-msgstr "Apklusini"
+msgstr "Apklusināt"
 
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/VideoEmbedInnerNative.tsx:219
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/web-controls/VolumeControl.tsx:115
 msgctxt "video"
 msgid "Mute"
-msgstr "Izslēdz skaņu"
+msgstr "Izslēgt skaņu"
 
 #. placeholder {0}: isCashtag ? tag : `#${tag}`
 #: src/components/RichTextTag.tsx:158
@@ -12467,7 +12475,7 @@ msgstr "Tomēr izveido lietotājvārdu manā vietā"
 #: src/view/screens/ModerationModlists.tsx:72
 msgctxt "action"
 msgid "New"
-msgstr "Jauns"
+msgstr "Jauns saraksts"
 
 #. A short label offering newly arrived notifications.
 #: src/components/NewPostsPill/index.tsx:258
@@ -12540,7 +12548,7 @@ msgstr "Jauni sekotāji"
 #: src/components/dms/InitiateChatFlow.tsx:277
 #: src/components/dms/InitiateChatFlow.tsx:291
 msgid "New group chat"
-msgstr "Jauns grupas čats"
+msgstr "Izveidot grupas čatu"
 
 #. Button used to create a new group chat.
 #. Button used to create a new group chat.
@@ -12548,7 +12556,7 @@ msgstr "Jauns grupas čats"
 #: src/components/dms/InitiateChatFlow.tsx:939
 msgctxt "action"
 msgid "New group chat"
-msgstr "Izveido grupas čatu"
+msgstr "Izveidot grupas čatu"
 
 #: src/components/dms/InitiateChatFlow.tsx:332
 msgid "New group chat with:"
@@ -12589,7 +12597,7 @@ msgstr "Jauna parole"
 #: src/view/screens/Feeds.tsx:560
 #: src/view/screens/Profile.tsx:697
 msgid "New post"
-msgstr "Jauns ieraksts"
+msgstr "Rakstīt ierakstu"
 
 #: src/features/followingV2/home/FeedPage.tsx:232
 #: src/screens/Notifications/index.tsx:96
@@ -12597,7 +12605,7 @@ msgstr "Jauns ieraksts"
 #: src/view/shell/desktop/LeftNav.tsx:795
 msgctxt "action"
 msgid "New post"
-msgstr "Skītot"
+msgstr "Rakstīt ierakstu"
 
 #: src/components/NewPostsPill/index.tsx:253
 msgid "New posts"
@@ -13237,7 +13245,7 @@ msgstr "Izslēgts"
 
 #: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:22
 msgid "Offends ATProto by letting you make posts with TIDs like <0>deltarunetmrw</0>. Customizable in the composer."
-msgstr "Aizvaino AT Protocol, ļaujot veidot ierakstus ar tādiem TID kā <0>deltarunetmrw</0>. Pielāgojams ierakstu redaktorā."
+msgstr "Aizvaino AT Protocol, ļaujot veidot ierakstus ar tādiem TID kā <0>deltarunetmrw</0>. Pielāgojams redaktorā."
 
 #. Title of the error screen shown when the GIF picker crashes unexpectedly.
 #: src/components/dialogs/LanguageSelectDialog.tsx:390
@@ -13333,7 +13341,7 @@ msgstr "Viens vai vairāki atlasītie faili netiek atbalstīti."
 msgid "One or more of your selected files are too large. Maximum size is {VIDEO_MAX_SIZE_MB} MB."
 msgstr "Viens vai vairāki atlasītie faili ir pārāk lieli. Maksimālais izmērs ir {VIDEO_MAX_SIZE_MB} MB."
 
-#: src/view/com/composer/Composer.tsx:1066
+#: src/view/com/composer/Composer.tsx:1091
 msgid "One or more posts are too long to save as a draft. {MAX_DRAFT_GRAPHEME_LENGTH, plural, one {The maximum number of characters is # character.} other {The maximum number of characters is # characters.}}"
 msgstr "Viens vai vairāki ieraksti ir pārāk gari, lai tos saglabātu melnrakstā. {MAX_DRAFT_GRAPHEME_LENGTH, plural, other {Maksimālais rakstzīmju skaits ir #.}}"
 
@@ -13441,12 +13449,12 @@ msgstr "Vai!"
 
 #: src/components/PdsDialog.tsx:228
 msgid "Open"
-msgstr "Atver"
+msgstr "Atvērt"
 
 #: src/features/tiles/components/TileInfoDialog.tsx:204
 msgctxt "action: start playing a mini"
 msgid "Open"
-msgstr "Atver"
+msgstr "Atvērt"
 
 #. placeholder {0}: linkLabel(link)
 #. placeholder {0}: toNiceDomain(link.uri)
@@ -13517,7 +13525,7 @@ msgid "Open drawer menu"
 msgstr "Atver sānu izvēlni"
 
 #: src/screens/Messages/components/MessageComposer.tsx:298
-#: src/view/com/composer/Composer.tsx:3125
+#: src/view/com/composer/Composer.tsx:3150
 msgid "Open emoji picker"
 msgstr "Atver emocijzīmju izvēlni"
 
@@ -13632,12 +13640,12 @@ msgstr "Atver aptauju TOKIMEKI"
 #: src/view/com/util/fab/FABInner.tsx:118
 #: src/view/shell/desktop/LeftNav.tsx:780
 msgid "Open post"
-msgstr "Atver ierakstu"
+msgstr "Atvērt ierakstu"
 
 #: src/view/shell/desktop/LeftNav.tsx:793
 msgctxt "action"
 msgid "Open post"
-msgstr "Atver ierakstu"
+msgstr "Atvērt ierakstu"
 
 #: src/components/PostControls/PostMenu/index.tsx:65
 msgid "Open post options menu"
@@ -13769,7 +13777,7 @@ msgstr "Atver dialogu, lai izvēlētos, kas var mijiedarboties ar šo ierakstu"
 
 #: src/view/com/composer/AtprotoBtn.tsx:108
 msgid "Opens a dialog to configure ATProto record key generation"
-msgstr "Atver dialogu AT Protocol datu ierakstu atslēgu ģenerēšanas konfigurēšanai"
+msgstr "Atver dialogu AT Protocol rkey ģenerēšanas konfigurēšanai"
 
 #. Accessibility hint announced after the add-mini button label, describing what activating it will do.
 #: src/features/tiles/components/AddTileButton.tsx:51
@@ -14326,7 +14334,7 @@ msgstr "Mājdzīvnieka iezīme"
 msgid "Pet saved."
 msgstr "Mājdzīvnieks saglabāts."
 
-#: src/deltas/eurodeltas/PetCompanion.tsx:138
+#: src/deltas/eurodeltas/PetCompanion.tsx:143
 msgid "Pet your companion"
 msgstr "Paglaudi savu pavadoni"
 
@@ -14475,7 +14483,7 @@ msgstr "Atskaņošanas ātrums"
 msgid "Playback speed: 2×"
 msgstr "Atskaņošanas ātrums: 2×"
 
-#: src/deltas/eurodeltas/PetCompanion.tsx:139
+#: src/deltas/eurodeltas/PetCompanion.tsx:144
 msgid "Plays a reaction"
 msgstr "Atskaņo reakciju"
 
@@ -14752,7 +14760,7 @@ msgstr "Portreta, kvadrātveida un ainavas rāmji kā parasti apakšelementi. Iz
 msgid "Post"
 msgstr "Skīts"
 
-#: src/view/com/composer/Composer.tsx:2535
+#: src/view/com/composer/Composer.tsx:2560
 msgctxt "action"
 msgid "Post"
 msgstr "Publicēt"
@@ -14789,13 +14797,13 @@ msgctxt "notifications tab"
 msgid "Post alerts"
 msgstr "Ierakstu paziņojumi"
 
-#: src/view/com/composer/Composer.tsx:2533
+#: src/view/com/composer/Composer.tsx:2558
 msgctxt "action"
 msgid "Post All"
 msgstr "Publicēt visu"
 
-#: src/view/com/composer/Composer.tsx:2024
-#: src/view/com/composer/Composer.tsx:2032
+#: src/view/com/composer/Composer.tsx:2049
+#: src/view/com/composer/Composer.tsx:2057
 msgid "Post anyway"
 msgstr "Publicē tik un tā"
 
@@ -14838,7 +14846,7 @@ msgstr "Ieraksts dzēsts"
 msgid "Post failed to upload. Please check your Internet connection and try again."
 msgstr "Neizdevās augšupielādēt ierakstu. Pārbaudi interneta savienojumu un mēģini vēlreiz."
 
-#: src/view/com/composer/Composer.tsx:2225
+#: src/view/com/composer/Composer.tsx:2250
 msgid "Post from account"
 msgstr "Ieraksts no konta"
 
@@ -14932,7 +14940,7 @@ msgstr "Ierakstu skatījumu skaits"
 msgid "Post with media"
 msgstr "Ieraksts ar multividi"
 
-#: src/view/com/composer/Composer.tsx:2030
+#: src/view/com/composer/Composer.tsx:2055
 msgid "Post without alt text?"
 msgstr "Publicēt bez alternatīvā teksta?"
 
@@ -15137,11 +15145,11 @@ msgstr "Privātuma politika"
 msgid "Privacy violation of a minor"
 msgstr "Nepilngadīgā privātuma pārkāpums"
 
-#: src/view/com/composer/Composer.tsx:3605
+#: src/view/com/composer/Composer.tsx:3630
 msgid "Processing GIF..."
 msgstr "Apstrādā GIF…"
 
-#: src/view/com/composer/Composer.tsx:3607
+#: src/view/com/composer/Composer.tsx:3632
 msgid "Processing video..."
 msgstr "Apstrādā video…"
 
@@ -15266,22 +15274,22 @@ msgid "Publish from the composer"
 msgstr "Publicē no ierakstu redaktora"
 
 #. Accessibility label for button to publish a single post
-#: src/view/com/composer/Composer.tsx:2519
+#: src/view/com/composer/Composer.tsx:2544
 msgid "Publish post"
 msgstr "Publicē ierakstu"
 
 #. Accessibility label for button to publish multiple posts in a thread
-#: src/view/com/composer/Composer.tsx:2514
+#: src/view/com/composer/Composer.tsx:2539
 msgid "Publish posts"
 msgstr "Publicē ierakstus"
 
 #. Accessibility label for button to publish multiple replies in a thread
-#: src/view/com/composer/Composer.tsx:2503
+#: src/view/com/composer/Composer.tsx:2528
 msgid "Publish replies"
 msgstr "Publicē atbildes"
 
 #. Accessibility label for button to publish a single reply
-#: src/view/com/composer/Composer.tsx:2508
+#: src/view/com/composer/Composer.tsx:2533
 msgid "Publish reply"
 msgstr "Publicē atbildi"
 
@@ -15344,7 +15352,7 @@ msgstr "Citējumu ķēde"
 #: src/components/PostControls/RepostButtonMenu.tsx:119
 #: src/view/com/composer/drafts/DraftItem.tsx:178
 msgid "Quote post"
-msgstr "Citē ierakstu"
+msgstr "Citēt ierakstu"
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:581
 msgid "Quote post was re-attached"
@@ -15366,7 +15374,7 @@ msgstr "Citējošie ieraksti izslēgti"
 msgid "Quote the selected post"
 msgstr "Citē atlasīto ierakstu"
 
-#: src/state/shell/composer/index.tsx:316
+#: src/state/shell/composer/index.tsx:318
 msgid "Quote this post?"
 msgstr "Citēt šo ierakstu?"
 
@@ -15563,15 +15571,15 @@ msgstr "Savienojies vēlreiz"
 #: src/view/com/composer/AtprotoBtn.tsx:114
 #: src/view/com/composer/AtprotoBtn.tsx:125
 msgid "Record Key"
-msgstr "Datu ieraksta atslēga"
+msgstr "rkey"
 
 #: src/view/com/composer/AtprotoBtn.tsx:202
 msgid "Record key prefix"
-msgstr "Datu ieraksta atslēgas prefikss"
+msgstr "rkey prefikss"
 
 #: src/view/com/composer/AtprotoBtn.tsx:237
 msgid "Record key suffix"
-msgstr "Datu ieraksta atslēgas izskaņa"
+msgstr "rkey suffikss"
 
 #: src/screens/Settings/AppearanceSettings/shared.tsx:92
 msgid "Red Dwarf"
@@ -15599,7 +15607,7 @@ msgstr "Atjaunot šo ierakstu kā melnrakstu?"
 #. Pill on the notifications list, shown when there are new notifications to load.
 #: src/screens/Notifications/components/RefreshPill.tsx:101
 msgid "Refresh"
-msgstr "Atsvaidzini"
+msgstr "Atsvaidzināt"
 
 #: src/features/keyboardShortcuts/KeyboardShortcutsDialog.tsx:103
 msgid "Refresh the current feed"
@@ -15673,7 +15681,7 @@ msgstr "Pārveido motīvu"
 #: src/view/com/composer/EmbedEditorRemoveBtn.tsx:48
 #: src/view/com/posts/PostFeedErrorMessage.tsx:219
 msgid "Remove"
-msgstr "Noņem"
+msgstr "Noņemt"
 
 #: src/components/dms/ChatProfileTabs.tsx:162
 msgid "Remove {displayName} from group chat"
@@ -15881,11 +15889,11 @@ msgstr "Noņemt no saglabātajiem ierakstiem kontā {handle}?"
 msgid "Remove suggestion"
 msgstr "Noņem ieteikumu"
 
-#: src/view/com/composer/Composer.tsx:2177
+#: src/view/com/composer/Composer.tsx:2202
 msgid "Remove the event to add media"
 msgstr "Noņem pasākumu, lai pievienotu multividi"
 
-#: src/view/com/composer/Composer.tsx:2176
+#: src/view/com/composer/Composer.tsx:2201
 msgid "Remove the poll to add media"
 msgstr "Noņem aptauju, lai pievienotu multividi"
 
@@ -16127,10 +16135,10 @@ msgstr "Atbildes uz šo ierakstu ir izslēgtas."
 msgid "Reply"
 msgstr "Atbilde"
 
-#: src/view/com/composer/Composer.tsx:2531
+#: src/view/com/composer/Composer.tsx:2556
 msgctxt "action"
 msgid "Reply"
-msgstr "Atbildi"
+msgstr "Atbildēt"
 
 #. Accessibility label for the reply button, verb form followed by number of replies and noun form
 #. placeholder {0}: post.replyCount || 0
@@ -16178,7 +16186,7 @@ msgstr "Atbildi {parentName}"
 msgid "Reply to the selected post"
 msgstr "Atbildi uz atlasīto ierakstu"
 
-#: src/state/shell/composer/index.tsx:315
+#: src/state/shell/composer/index.tsx:317
 msgid "Reply to this post?"
 msgstr "Atbildēt uz šo ierakstu?"
 
@@ -16195,7 +16203,7 @@ msgstr "Atbilde paslēpta"
 #: src/features/liveNow/components/LiveStatusDialog.tsx:293
 #: src/screens/Messages/ConversationSettings/index.tsx:587
 msgid "Report"
-msgstr "Ziņo"
+msgstr "Ziņot"
 
 #: src/features/profileLinks/components/ReportLinkDialog.tsx:113
 msgid "Report {label}"
@@ -16367,7 +16375,7 @@ msgstr "Datu repozitorijs"
 #: src/components/PostControls/RepostButtonMenu.tsx:98
 msgctxt "action"
 msgid "Repost"
-msgstr "Pārpublicē"
+msgstr "Pārpublicēt"
 
 #. Accessibility label for the repost button when the post has not been reposted, verb form followed by number of reposts and noun form
 #. placeholder {0}: repostCount || 0
@@ -16487,7 +16495,7 @@ msgstr "Pieprasi pievienoties"
 #: src/screens/Settings/Deltas/DeltasPlus/DeltasPlusSettingsScreen.tsx:96
 #: src/screens/Settings/Deltas/DeltasPlus/DeltasPlusSettingsScreen.tsx:106
 msgid "Request VIP"
-msgstr "Pieprasi VIP statusu"
+msgstr "Pieprasīt VIP statusu"
 
 #: src/components/dms/ChatInvite/Root.tsx:132
 msgid "Requested"
@@ -16681,7 +16689,7 @@ msgstr "Atkārto pēdējo darbību, kurā radās kļūda"
 #: src/view/com/util/error/ErrorScreen.tsx:94
 #: src/view/screens/Storybook/Admonitions.tsx:64
 msgid "Retry"
-msgstr "Mēģini vēlreiz"
+msgstr "Mēģināt vēlreiz"
 
 #: src/screens/PostThread/components/ThreadAlsoLiked.tsx:151
 msgid "Retry loading also liked posts"
@@ -16861,7 +16869,7 @@ msgstr "Skumji GIF"
 #: src/view/com/composer/photos/ImageAltTextDialog.tsx:254
 #: src/view/com/composer/photos/ImageAltTextDialog.tsx:264
 msgid "Save"
-msgstr "Saglabā"
+msgstr "Saglabāt"
 
 #: src/features/profileLinks/components/LinkFormDialog.tsx:506
 #: src/features/profileLinks/components/LinkFormDialog.tsx:524
@@ -16889,7 +16897,7 @@ msgstr "Saglabā dzimšanas datumu"
 #: src/screens/Settings/Settings.tsx:416
 #: src/view/com/composer/drafts/DraftsButton.tsx:132
 msgid "Save changes"
-msgstr "Saglabā izmaiņas"
+msgstr "Saglabāt izmaiņas"
 
 #: src/components/ComposerExitDialog.tsx:44
 #: src/view/com/composer/drafts/DraftsButton.tsx:100
@@ -17655,7 +17663,7 @@ msgstr "Nosūti atsauksmi"
 
 #: src/screens/Messages/components/MessageComposer.tsx:429
 msgid "Send message"
-msgstr "Nosūti ziņu"
+msgstr "Nosūtīt ziņu"
 
 #: src/components/ShareDialog/RecentChats.tsx:237
 msgid "Send post to {name}"
@@ -17858,12 +17866,12 @@ msgstr "Seksuāli mājieni"
 #: src/screens/Theme.tsx:492
 #: src/screens/Topic.tsx:114
 msgid "Share"
-msgstr "Dalies"
+msgstr "Dalīties"
 
 #: src/features/tiles/components/TileActions.tsx:113
 msgctxt "action: share the link to a mini"
 msgid "Share"
-msgstr "Dalies"
+msgstr "Dalīties"
 
 #: src/features/tiles/components/TileActions.tsx:104
 msgid "Share {name}"
@@ -18019,15 +18027,15 @@ msgstr "she/her"
 msgid "Short links can’t be added. Use the full link instead."
 msgstr "Saīsinātas saites nevar pievienot. Izmanto pilno saiti."
 
-#: src/view/com/composer/Composer.tsx:3177
+#: src/view/com/composer/Composer.tsx:3202
 msgid "Shortcut: Alt plus Enter"
 msgstr "Īsinājumtaustiņš: Alt un Enter"
 
-#: src/view/com/composer/Composer.tsx:2358
+#: src/view/com/composer/Composer.tsx:2383
 msgid "Shortcut: Alt plus Shift plus Down Arrow"
 msgstr "Īsinājumtaustiņš: Alt, Shift un lejupvērstais bulttaustiņš"
 
-#: src/view/com/composer/Composer.tsx:2318
+#: src/view/com/composer/Composer.tsx:2343
 msgid "Shortcut: Alt plus Shift plus Up Arrow"
 msgstr "Īsinājumtaustiņš: Alt, Shift un augšupvērstais bulttaustiņš"
 
@@ -18036,7 +18044,7 @@ msgstr "Īsinājumtaustiņš: Alt, Shift un augšupvērstais bulttaustiņš"
 #: src/components/moderation/PostHider.tsx:146
 #: src/screens/Atmosphere/ActivityTab/components/ActivityContentHider.tsx:74
 msgid "Show"
-msgstr "Parādi"
+msgstr "Parādīt"
 
 #: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:62
 msgid "Show \"Add app\" button"
@@ -18103,21 +18111,21 @@ msgstr "Parādi žetonu un filtrē no plūsmām"
 
 #: src/screens/Settings/Deltas/ModerationSettingsScreen.tsx:16
 msgid "Show blocked messages"
-msgstr "Parādi bloķētās ziņas"
+msgstr "Parādīt bloķētās ziņas"
 
 #: src/screens/Settings/RunesSettings/DisplaySettings.tsx:171
 #: src/screens/Settings/RunesSettings/DisplaySettings.tsx:177
 msgid "Show client used to post"
-msgstr "Parādi publicēšanai izmantoto klientu"
+msgstr "Parādīt publicēšanai izmantoto klientu"
 
 #: src/components/dialogs/Embed.tsx:126
 msgid "Show customization options"
-msgstr "Parādi pielāgošanas iespējas"
+msgstr "Parādīt pielāgošanas iespējas"
 
 #: src/screens/Settings/RunesSettings/ExtraSettings.tsx:154
 #: src/screens/Settings/RunesSettings/ExtraSettings.tsx:160
 msgid "Show debug context for posts in Discover feed"
-msgstr "Parādi plūsmas „Atklāj“ ierakstu atkļūdošanas kontekstu"
+msgstr "Parādīt plūsmas „Atklāj“ ierakstu atkļūdošanas kontekstu"
 
 #: src/features/bluemoji/InlineBluemoji.tsx:89
 #: src/features/bluemoji/InlineBluemoji.tsx:116
@@ -18131,23 +18139,23 @@ msgstr "Parādi Germ DM pogu profilos"
 
 #: src/screens/Settings/Deltas/ModerationSettingsScreen.tsx:18
 msgid "Show group chat messages from users blocking you."
-msgstr "Parādi grupas čata ziņas no lietotājiem, kuri tevi bloķē."
+msgstr "Parāda grupas čata ziņas no lietotājiem, kuri tevi bloķē."
 
 #: src/components/dms/SystemMessageGroup.tsx:57
 msgid "Show group chat updates"
-msgstr "Parādi grupas čata atjauninājumus"
+msgstr "Parādīt grupas čata atjauninājumus"
 
 #: src/screens/Settings/Deltas/ModerationSettingsScreen.tsx:23
 msgid "Show hidden lists"
-msgstr "Parādi paslēptos sarakstus"
+msgstr "Parādīt paslēptos sarakstus"
 
 #: src/deltas/feat/mdni/mdniBadge.tsx:41
 msgid "Show information about this badge"
-msgstr "Parādi informāciju par šo žetonu"
+msgstr "Parādīt informāciju par šo žetonu"
 
 #: src/features/keyboardShortcuts/KeyboardShortcutsDialog.tsx:95
 msgid "Show keyboard shortcuts"
-msgstr "Parādi īsinājumtaustiņus"
+msgstr "Parādīt īsinājumtaustiņus"
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:961
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:963
@@ -18166,7 +18174,7 @@ msgstr "Parādi sarakstu tik un tā"
 
 #: src/screens/Settings/Deltas/ModerationSettingsScreen.tsx:25
 msgid "Show lists hidden by Bluesky Moderation or subscribed labelers."
-msgstr "Parādi Bluesky moderācijas vai abonēto iezīmju pakalpojumu paslēptos sarakstus."
+msgstr "Parāda Bluesky moderācijas vai abonēto iezīmju pakalpojumu paslēptos sarakstus."
 
 #: src/components/dialogs/PostInteractionSettingsDialog.tsx:536
 msgid "Show lists of users to select from"
@@ -18177,23 +18185,23 @@ msgstr "Parādi lietotāju sarakstus, no kuriem izvēlēties"
 msgid "Show MDNI posts"
 msgstr "Parādi MDNI ierakstus"
 
-#: src/screens/Settings/Deltas/EuroskySettingsScreen.tsx:34
+#: src/screens/Settings/Deltas/EuroskySettingsScreen.tsx:42
 msgid "Show mini recommendations"
-msgstr "Parādi ieteiktās minilietotnes"
+msgstr "Parādīt ieteiktās minilietotnes"
 
 #: src/components/Post/ShowMoreTextButton.tsx:59
 #: src/features/tiles/components/TileCatalogue.tsx:327
 #: src/screens/Notifications/components/NotificationItem/Item/profile.tsx:583
 #: src/screens/Notifications/components/NotificationItem/Item/profile.tsx:610
 msgid "Show more"
-msgstr "Parādi vairāk"
+msgstr "Parādīt vairāk"
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:953
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:955
 #: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:280
 #: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:290
 msgid "Show more like this"
-msgstr "Rādi vairāk līdzīgu ierakstu"
+msgstr "Rādīt vairāk līdzīgus ierakstus"
 
 #: src/features/tiles/components/TileCatalogue.tsx:322
 msgid "Show more minis"
@@ -18202,90 +18210,90 @@ msgstr "Parādi vēl minilietotnes"
 #: src/features/followingV2/home/GapRow.tsx:60
 #: src/features/followingV2/home/GapRow.tsx:86
 msgid "Show more posts"
-msgstr "Parādi vēl ierakstus"
+msgstr "Parādīt vēl ierakstus"
 
 #: src/screens/PostThread/components/ThreadItemShowOtherReplies.tsx:15
 msgid "Show more replies"
-msgstr "Parādi vēl atbildes"
+msgstr "Parādīt vēl atbildes"
 
 #: src/screens/Event/EventScreen.tsx:264
 msgid "Show muted or blocked accounts"
-msgstr "Parādi apklusinātos vai bloķētos kontus"
+msgstr "Parādīt apklusinātos vai bloķētos kontus"
 
 #: src/screens/Settings/RunesSettings/BadgesSettings.tsx:96
 #: src/screens/Settings/RunesSettings/BadgesSettings.tsx:103
 msgid "Show one badge per verifier"
-msgstr "Parādi vienu atzīmi katram verificētājam"
+msgstr "Parādīt vienu atzīmi katram verificētājam"
 
 #: src/components/Gallery/Storybook.tsx:651
 msgid "Show or hide the intro card"
-msgstr "Parādi vai paslēp ievada kartīti"
+msgstr "Parādīt vai paslēp ievada kartīti"
 
 #: src/screens/Settings/PetLabelSettings.tsx:182
 #: src/screens/Settings/PetLabelSettings.tsx:195
 msgid "Show pet label"
-msgstr "Parādi mājdzīvnieka iezīmi"
+msgstr "Parādīt mājdzīvnieka iezīmi"
 
 #: src/screens/Settings/RunesSettings/FeedSettings.tsx:153
 #: src/screens/Settings/RunesSettings/FeedSettings.tsx:159
 msgid "Show plus icon on unfollowed feed avatars"
-msgstr "Parādi pluszīmi pie plūsmu attēliem, kurām neseko"
+msgstr "Parādīt pluszīmi pie plūsmu attēliem, kurām neseko"
 
 #: src/screens/Settings/ThreadPreferences.tsx:99
 msgid "Show post replies in a threaded tree view"
-msgstr "Parādi ieraksta atbildes pavedienu koka skatā"
+msgstr "Parādīt ieraksta atbildes pavedienu koka skatā"
 
 #: src/screens/Settings/FollowingFeedPreferences.tsx:108
 #: src/screens/Settings/FollowingFeedPreferences.tsx:118
 msgid "Show quote posts"
-msgstr "Parādi citējošus ierakstus"
+msgstr "Parādīt citējošus ierakstus"
 
 #: src/screens/Post/PostQuotes.tsx:91
 msgid "Show quoted post in each quote"
-msgstr "Parādi citēto ierakstu katrā citējošajā ierakstā"
+msgstr "Parādīt citēto ierakstu katrā citējošajā ierakstā"
 
 #: src/screens/Settings/FollowingFeedPreferences.tsx:72
 #: src/screens/Settings/FollowingFeedPreferences.tsx:82
 msgid "Show replies"
-msgstr "Parādi atbildes"
+msgstr "Parādīt atbildes"
 
 #: src/screens/PostThread/components/HeaderDropdown.tsx:50
 msgid "Show replies as"
-msgstr "Parādi atbildes kā"
+msgstr "Parādīt atbildes kā"
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:1041
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:1051
 msgid "Show reply for everyone"
-msgstr "Parādi atbildi visiem"
+msgstr "Parādīt atbildi visiem"
 
 #: src/screens/Settings/FollowingFeedPreferences.tsx:90
 #: src/screens/Settings/FollowingFeedPreferences.tsx:100
 msgid "Show reposts"
-msgstr "Parādi pārpublicējumus"
+msgstr "Parādīt pārpublicējumus"
 
 #: src/view/com/profile/ProfileMenu.tsx:733
 #: src/view/com/profile/ProfileMenu.tsx:739
 msgid "Show reposts in feeds"
-msgstr "Parādi pārpublicējumus plūsmās"
+msgstr "Parādīt pārpublicējumus plūsmās"
 
 #: src/screens/Settings/FollowingFeedPreferences.tsx:133
 #: src/screens/Settings/FollowingFeedPreferences.tsx:143
 msgid "Show samples of your saved feeds in your Following feed"
-msgstr "Parādi saglabāto plūsmu paraugus plūsmā „Sekoju“"
+msgstr "Parādīt saglabāto plūsmu paraugus plūsmā „Sekoju“"
 
 #: src/screens/Settings/RunesSettings/ProfileSettings.tsx:115
 #: src/screens/Settings/RunesSettings/ProfileSettings.tsx:121
 msgid "Show standard profile UI on labeler accounts"
-msgstr "Rādi standarta profila saskarni iezīmju pakalpojumu kontiem"
+msgstr "Rādīt standarta profila saskarni iezīmju pakalpojumu kontiem"
 
 #: src/screens/Settings/RunesSettings/DisplaySettings.tsx:144
 #: src/screens/Settings/RunesSettings/DisplaySettings.tsx:150
 msgid "Show tags beneath posts"
-msgstr "Rādi birkas zem ierakstiem"
+msgstr "Rādīt tagus zem ierakstiem"
 
 #: src/screens/Settings/Deltas/AtmosphereIntegrations.tsx:15
 msgid "Show teal.fm song status"
-msgstr "Rādi teal.fm dziesmas statusu"
+msgstr "Rādīt teal.fm dziesmas statusu"
 
 #: src/deltas/eurodeltas/PetsSettings.tsx:78
 #: src/deltas/eurodeltas/PetsSettings.tsx:84
@@ -18413,7 +18421,7 @@ msgstr "ienāc"
 #: src/view/shell/NavSignupCard.tsx:58
 #: src/view/shell/NavSignupCard.tsx:63
 msgid "Sign in"
-msgstr "Ienāc"
+msgstr "Pierakstīties"
 
 #. placeholder {0}: account.handle
 #: src/components/AccountList.tsx:198
@@ -18489,7 +18497,7 @@ msgstr "Ienāc ar paroli"
 #: src/view/shell/desktop/LeftNav.tsx:380
 #: src/view/shell/desktop/LeftNav.tsx:383
 msgid "Sign out"
-msgstr "Izej no konta"
+msgstr "Izrakstīties"
 
 #: src/screens/Takendown.tsx:91
 msgid "Sign Out"
@@ -18553,7 +18561,7 @@ msgstr "Izlaid"
 msgid "Skip contact sharing and continue to the app"
 msgstr "Izlaid kontaktpersonu kopīgošanu un turpini lietotnē"
 
-#: src/view/com/composer/Composer.tsx:2022
+#: src/view/com/composer/Composer.tsx:2047
 msgid "Skip empty posts?"
 msgstr "Izlaist tukšos ierakstus?"
 
@@ -18830,11 +18838,11 @@ msgstr "Atdarini Fediverse ierakstu"
 
 #: src/screens/Settings/Deltas/DeltasPlus/DeltasPlusSettingsScreen.tsx:35
 msgid "Spoof fediverse posts"
-msgstr "Atdarini Fediverse ierakstus"
+msgstr "Atdarināt Fediversa ierakstus"
 
 #: src/screens/Settings/Deltas/DeltasPlus/DeltasPlusSettingsScreen.tsx:67
 msgid "Spoof posting client"
-msgstr "Atdarini publicēšanas klientu"
+msgstr "Atdarina publicēšanas klientu"
 
 #: src/screens/Settings/Deltas/DeltasPlus/DeltasPlusSettingsScreen.tsx:75
 msgid "Spoofed client"
@@ -18842,7 +18850,7 @@ msgstr "Atdarinātais klients"
 
 #: src/components/Composer/SpoofFediverseBtn.tsx:51
 msgid "Spoofed fedi post"
-msgstr "Atdarinātais Fediverse ieraksts"
+msgstr "Atdarinātais Fediversa ieraksts"
 
 #: src/screens/Settings/Deltas/DeltasPlus/DeltasPlusSettingsScreen.tsx:70
 msgid "Spoofs from which client you're posting from. Your posts will not appear on the Tennalings feed if enabled."
@@ -19240,11 +19248,11 @@ msgstr "Pārslēdz OTA kanālu"
 msgid "Switch to {0}"
 msgstr "Pārslēdz uz {0}"
 
-#: src/state/shell/composer/index.tsx:322
+#: src/state/shell/composer/index.tsx:324
 msgid "Switch to quote"
 msgstr "Pārslēdz uz citēšanu"
 
-#: src/state/shell/composer/index.tsx:321
+#: src/state/shell/composer/index.tsx:323
 msgid "Switch to reply"
 msgstr "Pārslēdz uz atbildi"
 
@@ -19289,15 +19297,15 @@ msgstr "Sistēmas žurnāls"
 #: src/view/com/composer/tags/TagsBtn.tsx:67
 #: src/view/com/composer/tags/TagsBtn.tsx:77
 msgid "Tags"
-msgstr "Birkas"
+msgstr "Tagi"
 
 #: src/view/com/composer/tags/TagsBtn.tsx:213
 msgid "Tags help people find your post. They are stored separately from the post text, so they do not count toward the character limit."
-msgstr "Birkas palīdz cilvēkiem atrast tavu ierakstu. Tās glabā atsevišķi no ieraksta teksta, tāpēc tās netiek ieskaitītas rakstzīmju ierobežojumā."
+msgstr "Tagi palīdz cilvēkiem atrast tavu ierakstu. Tās glabā atsevišķi no ieraksta teksta, tāpēc tās netiek ieskaitītas rakstzīmju ierobežojumā."
 
 #: src/components/dialogs/MutedWords.tsx:294
 msgid "Tags only"
-msgstr "Tikai birkas"
+msgstr "Tikai tagu"
 
 #: src/components/dialogs/nuxs/GroupChatsAnnouncement.tsx:178
 msgid "Take the conversation private."
@@ -19501,7 +19509,7 @@ msgstr "Teksts"
 
 #: src/components/dialogs/MutedWords.tsx:278
 msgid "Text & tags"
-msgstr "Teksts un birkas"
+msgstr "Teksts un tagi"
 
 #: src/components/Gallery/Storybook.tsx:483
 msgid "Text field"
@@ -19810,7 +19818,7 @@ msgid "The support form has been moved. If you need help, please <0/> or visit {
 msgstr "Atbalsta veidlapa ir pārvietota. Ja nepieciešama palīdzība, <0/> vai apmeklē {HELP_DESK_URL}, lai sazinātos ar mums."
 
 #: src/deltas/eurodeltas/PetsSettings.tsx:36
-#: src/screens/Settings/Deltas/EuroskySettingsScreen.tsx:50
+#: src/screens/Settings/Deltas/EuroskySettingsScreen.tsx:58
 msgid "The tenna.party application and its developers are not affiliated with Eurosky."
 msgstr "tenna.party un tās veidotājiem nav saistība ar Eurosky."
 
@@ -20078,7 +20086,7 @@ msgstr "Ziņots par šo: {screenDescription}"
 
 #: src/components/PostControls/index.tsx:278
 #: src/screens/PostThread/components/ReaderSeam.tsx:271
-#: src/view/com/composer/Composer.tsx:458
+#: src/view/com/composer/Composer.tsx:459
 msgid "This account cannot reply to this post"
 msgstr "Šis konts nevar atbildēt uz šo ierakstu"
 
@@ -20488,7 +20496,7 @@ msgstr "Šis ieraksts tiks paslēpts plūsmās un pavedienos. Šo darbību nevar
 msgid "This post will be removed from {handle}'s saved posts."
 msgstr "Šis ieraksts tiks noņemts no konta {handle} saglabātajiem ierakstiem."
 
-#: src/view/com/composer/Composer.tsx:1611
+#: src/view/com/composer/Composer.tsx:1636
 msgid "This post's author has disabled quote posts."
 msgstr "Šī ieraksta autors izslēdza citēšanu."
 
@@ -20531,7 +20539,7 @@ msgstr "Par šo objektu jau iesniegta apelācija."
 
 #: src/view/com/composer/tags/TagsBtn.tsx:145
 msgid "This tag is already added"
-msgstr "Šī birka jau pievienota"
+msgstr "Šis tags ir jau pievienots"
 
 #: src/screens/Theme.tsx:224
 msgid "This theme could not be loaded."
@@ -20914,6 +20922,10 @@ msgstr "Trijstūris"
 msgid "Trolling"
 msgstr "Troļļošana"
 
+#: src/screens/Settings/Deltas/EuroskySettingsScreen.tsx:32
+msgid "Trust default Eurosky verifiers"
+msgstr "Uzticēties Eurosky verificētājiem"
+
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:147
 msgid "Trust emerges from relationships, communities, and shared context, so we’re also enabling <0>trusted verifiers</0>: organizations that can directly issue verification."
 msgstr "Uzticība rodas attiecībās, kopienās un kopīgā kontekstā, tāpēc ieviešam arī <0>uzticamus verificētājus</0>: organizācijas, kas var tieši verificēt kontus."
@@ -20951,12 +20963,12 @@ msgstr "Izmēģini citu meklējamo vārdu."
 #: src/features/tiles/screens/TileAppScreen.tsx:157
 #: src/screens/Settings/Deltas/Decorations/index.tsx:142
 msgid "Try again"
-msgstr "Mēģini vēlreiz"
+msgstr "Mēģināt vēlreiz"
 
 #: src/view/com/util/error/ErrorScreen.tsx:100
 msgctxt "action"
 msgid "Try again"
-msgstr "Mēģini vēlreiz"
+msgstr "Mēģināt vēlreiz"
 
 #: src/features/inviteFriends/InviteFriendsDialogInner.tsx:167
 msgid "Try again in a moment."
@@ -21103,12 +21115,12 @@ msgstr "Plūsmas informācija nav pieejama"
 #: src/screens/ProfileList/components/Header.tsx:177
 #: src/screens/ProfileList/components/Header.tsx:190
 msgid "Unblock"
-msgstr "Atbloķē"
+msgstr "Atbloķēt"
 
 #: src/screens/Profile/Header/ProfileHeaderStandard.tsx:563
 msgctxt "action"
 msgid "Unblock"
-msgstr "Atbloķē"
+msgstr "Atbloķēt"
 
 #: src/screens/Messages/ConversationSettings/MemberMenu.tsx:215
 msgid "Unblock {displayName}"
@@ -21177,7 +21189,7 @@ msgstr "Atcelt atteikšanos?"
 #: src/components/PostControls/RepostButtonMenu.tsx:90
 #: src/components/PostControls/RepostButtonMenu.tsx:97
 msgid "Undo repost"
-msgstr "Atcel pārpublicēšanu"
+msgstr "Atcelt pārpublicēšanu"
 
 #. Accessibility label for the repost button when the post has been reposted, verb followed by number of reposts and noun
 #. placeholder {0}: repostCount || 0
@@ -21192,7 +21204,7 @@ msgstr "Atcelt pārpublicēšanu no konta {handle}?"
 #. Confirm button label for unfollow action
 #: src/components/dialogs/FollowConfirmationDialog.tsx:50
 msgid "Unfollow"
-msgstr "Pārtrauc sekot"
+msgstr "Pārtraukt sekot"
 
 #. placeholder {0}: profile.handle
 #: src/screens/Profile/Header/ProfileHeaderStandard.tsx:619
@@ -21230,7 +21242,7 @@ msgstr "Diemžēl tavs norādītais vecums neatbilst Bluesky lietošanas prasīb
 #: src/features/tiles/components/TileActions.tsx:77
 msgctxt "action: remove an installed mini"
 msgid "Uninstall"
-msgstr "Atinstalē"
+msgstr "Atinstalēt"
 
 #: src/features/tiles/components/TileActions.tsx:69
 msgid "Uninstall {name}"
@@ -21258,7 +21270,7 @@ msgstr "Pieaugušajiem paredzēts saturs bez iezīmēm"
 
 #: src/screens/Settings/Deltas/ModerationSettingsScreen.tsx:38
 msgid "Unlabeled labeler profile"
-msgstr "Iezīmju pakalpojuma profils bez iezīmēm"
+msgstr "\"Unlabeled\" profils"
 
 #: src/components/moderation/ReportDialog/utils/useReportOptions.ts:67
 msgid "Unlabeled, abusive, or non-consensual adult content"
@@ -21268,7 +21280,7 @@ msgstr "Neiezīmēts, aizskarošs vai bez piekrišanas publicēts pieaugušajiem
 #: src/screens/CustomFeed/components/CustomFeedHeader.tsx:608
 #: src/screens/Profile/components/ProfileFeedHeader.tsx:570
 msgid "Unlike"
-msgstr "Noņem atzīmi „Patīk“"
+msgstr "Noņemt atzīmi „Patīk“"
 
 #. Accessibility label for the like button when the post has been liked, verb followed by number of likes and noun
 #. Like button, liked state
@@ -21298,13 +21310,13 @@ msgstr "Atbloķē šo grupas čatu"
 #: src/screens/ProfileList/components/Header.tsx:197
 #: src/screens/ProfileList/components/Header.tsx:210
 msgid "Unmute"
-msgstr "Atcel apklusināšanu"
+msgstr "Atcelt apklusināšanu"
 
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/VideoEmbedInnerNative.tsx:218
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/web-controls/VolumeControl.tsx:114
 msgctxt "video"
 msgid "Unmute"
-msgstr "Ieslēdz skaņu"
+msgstr "Ieslēgt skaņu"
 
 #. placeholder {0}: isCashtag ? tag : `#${tag}`
 #: src/components/RichTextTag.tsx:157
@@ -21344,7 +21356,7 @@ msgstr "Ieslēdz video skaņu"
 #: src/screens/ProfileList/components/Header.tsx:160
 #: src/screens/ProfileList/components/Header.tsx:169
 msgid "Unpin"
-msgstr "Atspraud"
+msgstr "Atspraust"
 
 #: src/components/FeedCard.tsx:388
 #: src/screens/CustomFeed/components/CustomFeedHeader.tsx:613
@@ -21436,11 +21448,11 @@ msgstr "Atcel šī iezīmju pakalpojuma abonementu"
 msgid "Unsubscribed from list"
 msgstr "Saraksta abonements atcelts"
 
-#: src/view/com/composer/text-input/TextInput.tsx:274
+#: src/view/com/composer/text-input/TextInput.tsx:273
 msgid "Unsupported clipboard content"
 msgstr "Neatbalstīts starpliktuves saturs"
 
-#: src/view/com/composer/Composer.tsx:2190
+#: src/view/com/composer/Composer.tsx:2215
 msgid "Unsupported video type: {mimeType}"
 msgstr "Neatbalstīts video tips: {mimeType}"
 
@@ -21571,7 +21583,7 @@ msgstr "Augšupielādētie SRT faili tiks pārveidoti WebVTT formātā."
 msgid "Uploading event image..."
 msgstr "Augšupielādē pasākuma attēlu…"
 
-#: src/view/com/composer/Composer.tsx:3598
+#: src/view/com/composer/Composer.tsx:3623
 msgid "Uploading GIF..."
 msgstr "Augšupielādē GIF…"
 
@@ -21585,7 +21597,7 @@ msgstr "Augšupielādē attēlus…"
 msgid "Uploading link thumbnail..."
 msgstr "Augšupielādē saites sīktēlu…"
 
-#: src/view/com/composer/Composer.tsx:3600
+#: src/view/com/composer/Composer.tsx:3625
 msgid "Uploading video..."
 msgstr "Augšupielādē video…"
 
@@ -21873,7 +21885,7 @@ msgstr "Verificē vēlreiz"
 #: src/components/dialogs/EmailDialog/screens/Verify.tsx:370
 msgctxt "action"
 msgid "Verify code"
-msgstr "Apstiprini kodu"
+msgstr "Apstiprināt kodu"
 
 #: src/screens/Settings/components/ChangeHandleDialog.tsx:554
 #: src/screens/Settings/components/ChangeHandleDialog.tsx:575
@@ -22001,7 +22013,7 @@ msgstr "Video nav atrasts."
 msgid "Video settings"
 msgstr "Video iestatījumi"
 
-#: src/view/com/composer/Composer.tsx:3618
+#: src/view/com/composer/Composer.tsx:3643
 msgid "Video uploaded"
 msgstr "Video augšupielādēts"
 
@@ -22014,8 +22026,8 @@ msgstr "Video: {0}"
 msgid "Videos"
 msgstr "Video"
 
-#: src/view/com/composer/Composer.tsx:714
-#: src/view/com/composer/Composer.tsx:843
+#: src/view/com/composer/Composer.tsx:739
+#: src/view/com/composer/Composer.tsx:868
 #: src/view/com/composer/SelectMediaButton.tsx:447
 msgid "Videos must be 10 minutes or less."
 msgstr "Video nedrīkst būt garāki par 10 minūtēm."
@@ -22024,7 +22036,7 @@ msgstr "Video nedrīkst būt garāki par 10 minūtēm."
 msgid "View"
 msgstr "Skati"
 
-#: src/view/com/composer/Composer.tsx:1728
+#: src/view/com/composer/Composer.tsx:1753
 msgctxt "Action to view the post the user just created"
 msgid "View"
 msgstr "Skati"
@@ -22254,7 +22266,7 @@ msgid "View photos in {title}"
 msgstr "Skati fotoattēlus šeit: {title}"
 
 #: src/features/bluemoji/reactions/notifications.tsx:69
-#: src/view/com/composer/Composer.tsx:1723
+#: src/view/com/composer/Composer.tsx:1748
 msgid "View post"
 msgstr "Skati ierakstu"
 
@@ -22728,7 +22740,7 @@ msgstr "Diemžēl neizdevās pabeigt meklēšanu. Mēģini vēlreiz pēc dažām
 msgid "We're sorry, you cannot access this screen at this time."
 msgstr "Diemžēl pašlaik šis ekrāns tev nav pieejams."
 
-#: src/view/com/composer/Composer.tsx:1609
+#: src/view/com/composer/Composer.tsx:1634
 msgid "We're sorry! The post you are replying to has been deleted."
 msgstr "Diemžēl ieraksts, uz kuru atbildi, ir dzēsts."
 
@@ -22801,7 +22813,7 @@ msgstr "Sveiciens!"
 
 #: src/screens/Settings/Deltas/BadgeSettingsScreen.tsx:187
 msgid "What are kins, etc?:"
-msgstr "Kas ir kin u. c.?:"
+msgstr "Kas ir kini u. c.?:"
 
 #: src/screens/Onboarding/StepInterests/index.tsx:98
 msgid "What are your interests?"
@@ -22980,12 +22992,12 @@ msgstr "Raksti ierakstu"
 msgid "Write a post with {name} in it"
 msgstr "Raksti ierakstu, pieminot {name}"
 
-#: src/view/com/composer/Composer.tsx:2302
+#: src/view/com/composer/Composer.tsx:2327
 msgid "Write post"
 msgstr "Raksti ierakstu"
 
 #: src/screens/PostThread/components/ThreadComposePrompt.tsx:116
-#: src/view/com/composer/Composer.tsx:2122
+#: src/view/com/composer/Composer.tsx:2147
 msgid "Write your reply"
 msgstr "Raksti savu atbildi"
 
@@ -23628,7 +23640,7 @@ msgstr "Aktīvā satura beigas."
 msgid "You've reached the end of your feed! Find some more accounts to follow."
 msgstr "Tavas plūsmas beigas! Atrodi vēl citus kontus, kuriem sekot."
 
-#: src/view/com/composer/Composer.tsx:1053
+#: src/view/com/composer/Composer.tsx:1078
 msgid "You've reached the maximum number of drafts"
 msgstr "Sasniegts maksimālais melnrakstu skaits"
 
@@ -23885,7 +23897,7 @@ msgstr "Tavas intereses palīdz mums atrast to, kas tev patīk!"
 msgid "Your location has been updated."
 msgstr "Tava atrašanās vieta ir atjaunināta."
 
-#: src/state/shell/composer/index.tsx:318
+#: src/state/shell/composer/index.tsx:320
 msgid "Your minimized post will stay the same, besides any current reply or quote, which will be replaced."
 msgstr "Tavs minimizētais ieraksts paliks nemainīgs, izņemot pašreizējo atbildi vai citātu, kas tiks aizstāts."
 
@@ -23930,7 +23942,7 @@ msgstr "Tavs ieraksts ir noņemts"
 msgid "Your post was restored"
 msgstr "Tavs ieraksts ir atjaunots"
 
-#: src/view/com/composer/Composer.tsx:1719
+#: src/view/com/composer/Composer.tsx:1744
 msgid "Your post was sent"
 msgstr "Tavs ieraksts ir nosūtīts"
 
@@ -23938,7 +23950,7 @@ msgstr "Tavs ieraksts ir nosūtīts"
 msgid "Your post will show here."
 msgstr "Tavs ieraksts būs redzams šeit."
 
-#: src/view/com/composer/Composer.tsx:1716
+#: src/view/com/composer/Composer.tsx:1741
 msgid "Your posts were sent"
 msgstr "Tavi ieraksti ir nosūtīti"
 
@@ -23963,7 +23975,7 @@ msgstr "Tavs profils, ieraksti, plūsmas un saraksti vairs nebūs redzami citiem
 msgid "Your pronouns show next to your handle on your profile."
 msgstr "Tavi vietniekvārdi būs redzami profilā blakus lietotājvārdam."
 
-#: src/view/com/composer/Composer.tsx:1718
+#: src/view/com/composer/Composer.tsx:1743
 msgid "Your reply was sent"
 msgstr "Tava atbilde ir nosūtīta"
 
@@ -24002,7 +24014,7 @@ msgstr "Tavas izvēlētās intereses palīdz mums parādīt tev interesējošu s
 msgid "Your themes"
 msgstr "Tavi motīvi"
 
-#: src/view/com/composer/Composer.tsx:2023
+#: src/view/com/composer/Composer.tsx:2048
 msgid "Your thread has empty posts that will be skipped. The remaining posts will be published as a thread."
 msgstr "Tavā pavedienā ir tukši ieraksti, kas tiks izlaisti. Pārējie ieraksti tiks publicēti kā pavediens."
 

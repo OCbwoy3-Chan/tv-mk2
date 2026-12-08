@@ -18,6 +18,7 @@ export const deltasPreferencesZodSchema = z
     tileRecommendations: z.boolean().optional(),
     tileHiddenWordCheck: z.boolean().optional(),
     euroskyMigrationMode: z.boolean().optional(),
+    euroskyDefaultVerifiers: z.boolean().optional(),
     euroskyNotifWorkaround: z.boolean().optional(),
 
     muffin: z.boolean().optional(),

@@ -18,6 +18,7 @@ type DeltasPreferences = {
   tileRecommendations: boolean
   tileHiddenWordCheck: boolean
   euroskyMigrationMode: boolean
+  euroskyDefaultVerifiers: boolean
   euroskyNotifWorkaround: boolean
 
   muffin: boolean,
@@ -45,6 +46,7 @@ const defaults: DeltasPreferences = {
   tileRecommendations: false,
   tileHiddenWordCheck: true,
   euroskyMigrationMode: false,
+  euroskyDefaultVerifiers: false,
   euroskyNotifWorkaround: false,
 
   muffin: false,

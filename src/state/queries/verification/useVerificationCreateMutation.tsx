@@ -3,19 +3,12 @@ import {useMutation} from '@tanstack/react-query'
 import {useQueryClient} from '@tanstack/react-query'
 
 import {until} from '#/lib/async/until'
-import {useConstellationInstance} from '#/state/preferences/constellation-instance'
-import {
-  useDeerVerificationEnabled,
-  useDeerVerificationTrusted,
-} from '#/state/preferences/deer-verification'
 import {useUpdateProfileVerificationCache} from '#/state/queries/verification/useUpdateProfileVerificationCache'
 import {useAppviewClient, usePdsClient, useSession} from '#/state/session'
 import {useAnalytics} from '#/analytics'
 import {app} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
-import {
-  RQKEY as DEER_VERIFICATION_RQKEY,
-} from '../deer-verification'
+import {RQKEY as DEER_VERIFICATION_RQKEY} from '../deer-verification'
 
 export function useVerificationCreateMutation() {
   const ax = useAnalytics()
@@ -25,9 +18,6 @@ export function useVerificationCreateMutation() {
   const updateProfileVerificationCache = useUpdateProfileVerificationCache()
 
   const qc = useQueryClient()
-  
-  const deerVerificationTrusted = useDeerVerificationTrusted()
-  
 
   return useMutation({
     async mutationFn({profile}: {profile: bsky.profile.AnyProfileView}) {
@@ -66,7 +56,7 @@ export function useVerificationCreateMutation() {
       ax.metric('verification:create', {})
       await updateProfileVerificationCache({profile})
       await qc.invalidateQueries({
-        queryKey: DEER_VERIFICATION_RQKEY(profile.did, deerVerificationTrusted),
+        queryKey: DEER_VERIFICATION_RQKEY(profile.did),
       })
     },
   })
