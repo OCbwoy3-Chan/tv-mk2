@@ -4,7 +4,7 @@ import {loadAsync} from 'expo-font'
 
 import {STALE} from '#/state/queries'
 import {createQueryKey} from '#/state/queries/util'
-import {useSession} from '#/state/session'
+import {usePdsServiceUrl, useSession} from '#/state/session'
 import {useDeltasPreferences} from '#/deltas/preferences'
 
 const useGta6FontQueryRoot = 'gta6Font'
@@ -14,7 +14,8 @@ export function useGta6FontQuery() {
   const {currentAccount} = useSession()
   const {gta6Font, gta6FontBlobCid} = useDeltasPreferences()
   const did = currentAccount?.did
-  const pds = currentAccount?.pdsUrl
+  const sessionPds = usePdsServiceUrl()
+  const pds = currentAccount?.pdsUrl ?? sessionPds
   return useQuery({
     queryKey: createQueryKey(useGta6FontQueryRoot, {
       did,

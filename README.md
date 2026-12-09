@@ -37,10 +37,12 @@ App quirk options:
 - Notifications V2 AppView compat workaround
 - AppView notification prefs migrator
 - [Muffin button](https://tenna.party/profile/did:plc:sgi76z3gpjpxcdg6ohrmaahz/post/3n3u7y4dvhk2j)
+- Origo mode (spoofs exif location metadata to be Origo tunnels, Riga, LV)
 
 [Deltas+](http://tenna.party/settings/deltas/plus) gated options:
 - Spoof Fediverse (Bridgy Fed) posts and their text
 - Change display name font globally
+- Spoof posting client via field (e.g. witchsky, parfait, tokimeki, etc)
 
 ### TODO: Kris
 

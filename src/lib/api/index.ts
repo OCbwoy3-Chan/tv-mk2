@@ -27,7 +27,7 @@ import {
 } from '#/lib/strings/rich-text-manip'
 import {toShareUrl} from '#/lib/strings/url-helpers'
 import {logger} from '#/logger'
-import {compressImage} from '#/state/gallery'
+import {type ComposerImage, compressImage} from '#/state/gallery'
 import * as persisted from '#/state/persisted'
 import {
   fetchResolveGifQuery,
@@ -49,6 +49,7 @@ import {
   isValidAtprotoTidPrefix,
   isValidAtprotoTidSuffix,
 } from '#/deltas/lib/atproto-rkey'
+import {ORIGO_EXIF_MAX_BYTES, uploadOrigoImage} from '#/deltas/lib/origoExif'
 import {resolveDeltasPreferences} from '#/deltas/preferences'
 import {IS_IOS, IS_WEB} from '#/env'
 import {fetchBluemojiItemQuery} from '#/features/bluemoji/queries'
@@ -179,6 +180,7 @@ function nextPostTid(prev: TID | undefined, tidSuffix?: string): TID {
 type PostContext = {
   /** The post's own web URL, known up front because the rkey is minted here. */
   postUrl: string
+  origoMode?: boolean
   /*
    * EUROSKY: the posting account's handle, for the link a tile card carries
    * to the post itself. Falls back to the DID.
@@ -320,6 +322,7 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
      * card links to the post it sits in.
      */
     const postContext: PostContext = {
+      origoMode: deltasOptions.origoMode,
       postUrl: toShareUrl(
         makeProfileLink({did, handle: opts.handle ?? ''}, 'post', rkey),
       ),
@@ -787,6 +790,26 @@ async function resolvePoll(
   )
 }
 
+async function uploadPostImage(
+  client: Client,
+  image: ComposerImage,
+  origoMode = false,
+) {
+  const {path, width, height, mime} = await compressImage(
+    image,
+    origoMode
+      ? {
+          ...IMAGE_SIZE_CONFIG_POSTS,
+          maxSize: IMAGE_SIZE_CONFIG_POSTS.maxSize - ORIGO_EXIF_MAX_BYTES,
+        }
+      : IMAGE_SIZE_CONFIG_POSTS,
+  )
+  const blob = origoMode
+    ? await uploadOrigoImage(client, path, mime)
+    : (await uploadBlob(client, path, mime)).blob
+  return {blob, width, height}
+}
+
 async function resolveMedia(
   appviewClient: Client,
   chatClient: Client,
@@ -823,14 +846,13 @@ async function resolveMedia(
           }
         }
         logger.debug(`Compressing image #${i}`)
-        const {path, width, height, mime} = await compressImage(
+        const {blob, width, height} = await uploadPostImage(
+          pdsClient,
           image,
-          IMAGE_SIZE_CONFIG_POSTS,
+          postContext.origoMode,
         )
-        logger.debug(`Uploading image #${i}`)
-        const res = await uploadBlob(pdsClient, path, mime)
         return {
-          image: res.blob,
+          image: blob,
           alt: image.alt,
           aspectRatio: {width, height},
         }
@@ -855,15 +877,14 @@ async function resolveMedia(
           return reusedImage as unknown as $Typed<app.bsky.embed.gallery.Image>
         }
         logger.debug(`Compressing image #${i}`)
-        const {path, width, height, mime} = await compressImage(
+        const {blob, width, height} = await uploadPostImage(
+          pdsClient,
           image,
-          IMAGE_SIZE_CONFIG_POSTS,
+          postContext.origoMode,
         )
-        logger.debug(`Uploading image #${i}`)
-        const res = await uploadBlob(pdsClient, path, mime)
         return {
           $type: 'app.bsky.embed.gallery#image' as const,
-          image: res.blob,
+          image: blob,
           alt: image.alt,
           aspectRatio: {width, height},
         }

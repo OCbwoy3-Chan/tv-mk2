@@ -10,6 +10,7 @@ import { Window_Stroke2_Corner2_Rounded as WindowIcon } from '#/components/icons
 import { InlineLinkText } from '#/components/Link'
 import { MuffinIcon } from '#/components/icons/Muffin'
 import { TILES_AVAILABLE } from '#/features/tiles/availability'
+import { Camera_Stroke2_Corner0_Rounded as CameraIcon } from '#/components/icons/Camera'
 
 export function DeltasAppQuirksSettingsScreen() {
   const { t: l } = useLingui()
@@ -53,7 +54,14 @@ export function DeltasAppQuirksSettingsScreen() {
           </InlineLinkText>.
         </Trans>
       )
-    }
+    },
+    {
+      type: 'toggle',
+      label: l`Origo mode`,
+      value: 'origoMode',
+      info: l`Spoof EXIF metadata to be taken in the Origo tunnels. Might not work. Dangerous.`,
+      icon: CameraIcon,
+    },
   ]
 
   if (TILES_AVAILABLE) {

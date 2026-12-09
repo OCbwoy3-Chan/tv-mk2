@@ -76,7 +76,7 @@ export function DeltasPlusSettingsScreen() {
       value: 'spoofViaText',
       placeholder: 'Witchsky Web App',
       visible: canSpoofVia === true && preferences.spoofViaEnabled,
-    },
+    }
   ]
 
   if (hasVip !== true && hasVip !== false) {

@@ -24,6 +24,7 @@ export const deltasPreferencesZodSchema = z
     muffin: z.boolean().optional(),
 
     spoofFediversePost: z.boolean().optional(),
+    origoMode: z.boolean().optional(),
 
     spoofViaEnabled: z.boolean().optional(),
     spoofViaText: z.string().optional(),

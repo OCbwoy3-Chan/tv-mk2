@@ -24,6 +24,7 @@ type DeltasPreferences = {
   muffin: boolean,
 
   spoofFediversePost: boolean
+  origoMode: boolean
 
   spoofViaEnabled: boolean
   spoofViaText: string
@@ -52,6 +53,7 @@ const defaults: DeltasPreferences = {
   muffin: false,
 
   spoofFediversePost: false,
+  origoMode: false,
 
   spoofViaEnabled: false,
   spoofViaText: '',
