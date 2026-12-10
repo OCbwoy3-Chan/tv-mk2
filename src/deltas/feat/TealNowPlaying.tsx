@@ -36,18 +36,17 @@ export function TealNowPlaying({did}: {did: string}) {
     return null
   }
 
-  const song = data.artists.length
-    ? `${data.trackName} - ${data.artists.join(', ')}`
-    : data.trackName
-  const tooltip = data.releaseName
-    ? l`Listening to ${data.releaseName}`
-    : l`Listening to ${song}`
+  const artists = data.artists.join(', ')
+  const details = IS_NATIVE
+    ? [artists, data.releaseName].filter(Boolean).join(' · ')
+    : data.releaseName
+  const tooltip = details || l`Listening to ${data.trackName}`
 
   const contents = (
     <Pressable
       testID="profileHeaderTealNowPlaying"
       accessibilityRole={IS_WEB ? 'link' : 'button'}
-      accessibilityLabel={tooltip}
+      accessibilityLabel={l`Listening to ${data.trackName}`}
       accessibilityHint={
         IS_NATIVE ? l`Tap for listening details. Hold to open teal.fm.` : ''
       }
@@ -83,7 +82,7 @@ export function TealNowPlaying({did}: {did: string}) {
         style={[
           a.flex_row,
           a.align_center,
-          a.flex_1,
+          a.flex_shrink,
           {minWidth: 0},
         ]}>
         <Text
@@ -95,7 +94,7 @@ export function TealNowPlaying({did}: {did: string}) {
           ]}>
           {data.trackName}
         </Text>
-        {data.artists.length > 0 && (
+        {IS_WEB && artists.length > 0 && (
           <Text
             emoji
             numberOfLines={1}
@@ -103,7 +102,7 @@ export function TealNowPlaying({did}: {did: string}) {
               t.atoms.text_contrast_medium,
               {flexShrink: 0},
             ]}>
-            {`\u00a0-\u00a0${data.artists.join(', ')}`}
+            {`\u00a0-\u00a0${artists}`}
           </Text>
         )}
       </View>
@@ -115,7 +114,7 @@ export function TealNowPlaying({did}: {did: string}) {
       color="primary"
       visible={tooltipVisible}
       onVisibleChange={setTooltipVisible}>
-      <Tooltip.Target style={{flexShrink: 1, minWidth: 0, maxWidth: '100%'}}>
+      <Tooltip.Target style={[a.self_start, a.mt_xs, {maxWidth: '100%'}]}>
         {contents}
       </Tooltip.Target>
       <Tooltip.BubbleText label={tooltip}>{tooltip}</Tooltip.BubbleText>

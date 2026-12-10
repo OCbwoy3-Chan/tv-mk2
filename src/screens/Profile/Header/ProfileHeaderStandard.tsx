@@ -156,6 +156,13 @@ let ProfileHeaderStandard = ({
     !isFollowedByMetricHidden(followedByMetricsDisplay) &&
     shouldShowKnownFollowers(profile.viewer?.knownFollowers)
 
+  const nowPlaying =
+    !isPlaceholderProfile &&
+    !isBlockedUser &&
+    !moderation.ui('profileView').blur ? (
+      <TealNowPlaying did={profile.did} />
+    ) : null
+
   return (
     <>
       <ProfileHeaderShell
@@ -295,12 +302,9 @@ let ProfileHeaderStandard = ({
                 </Text>
               )}
             </View>
-            {!isPlaceholderProfile &&
-              !isBlockedUser &&
-              !moderation.ui('profileView').blur && (
-                <TealNowPlaying did={profile.did} />
-              )}
+            {!IS_NATIVE && nowPlaying}
           </View>
+          {IS_NATIVE && nowPlaying}
 
           {!isPlaceholderProfile &&
             !isBlockedUser &&
