@@ -11,9 +11,6 @@ type SignInOptions = {
   audiences?: {appview: string; chat: string}
 }
 
-// Android may deliver one or two slashes after the custom URI scheme.
-const OAUTH_CALLBACK_RE = /^(?:app\.(?:witchsky|tennaparty)|party\.tenna):\/\/?auth\/callback\b/
-
 /**
  * Complete Android OAuth from the redirect deep link itself.
  *
@@ -65,7 +62,10 @@ export async function signInNative(
     const subscription = Linking.addEventListener(
       'url',
       ({url: callbackUrl}) => {
-        if (settled || !OAUTH_CALLBACK_RE.test(callbackUrl)) return
+        const [callback] = callbackUrl.split('?')
+        // Android may deliver two slashes after the custom URI scheme.
+        if (settled || callback.replace('://', ':/') !== NATIVE_REDIRECT_URI)
+          return
         settled = true
         cleanup()
 
