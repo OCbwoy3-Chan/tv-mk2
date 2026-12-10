@@ -83,6 +83,11 @@ jobs:
       - name: ⚙️ Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Use the installed JDK for the React Native Gradle plugin
+        run: |
+          plugin_package=$(node --print 'require.resolve("@react-native/gradle-plugin/package.json", {paths: [require.resolve("react-native/package.json")]})')
+          sed -i '/^plugins { id("org\.gradle\.toolchains\.foojay-resolver-convention")\.version("1\.0\.0") }$/d' "$(dirname "$plugin_package")/settings.gradle.kts"
+
       - name: 🔤 Compile translations
         run: pnpm intl:build
 
