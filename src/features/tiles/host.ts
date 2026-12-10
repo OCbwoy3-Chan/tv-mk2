@@ -3,23 +3,23 @@ import {
   type TileHostLimits,
 } from '@dasl/tile-host/messages'
 
-import {TILES_HOST_URL, TILES_LOAD_DOMAIN} from './constants'
+import {TILES_HOST_URL} from './constants'
 
 /**
  * The URL of the hosted page that runs a tile, for the native player. The
- * page defaults its loading server to `load.<its own host>`, so ours is only
- * passed along when it differs.
+ * page defaults to its own loading server. Only override that when the build
+ * explicitly configures one.
  */
 export function tileHostUrl(
   tileUri: string,
   {
     hostUrl = TILES_HOST_URL,
-    loadDomain = TILES_LOAD_DOMAIN,
+    loadDomain = process.env.EXPO_PUBLIC_TILES_LOAD_DOMAIN,
   }: {hostUrl?: string; loadDomain?: string} = {},
 ): string {
   const url = new URL(hostUrl)
   url.searchParams.set('tile', tileUri)
-  if (loadDomain !== `load.${url.host}`) {
+  if (loadDomain && loadDomain !== `load.${url.host}`) {
     url.searchParams.set('load', loadDomain)
   }
   return url.toString()

@@ -12,12 +12,13 @@ const TILES_HOST_URL = String(
   process.env.EXPO_PUBLIC_TILES_HOST_URL ||
     'https://mu.webtil.es/.well-known/web-tiles/host/',
 )
+const TILES_HOST_DOMAIN = new URL(TILES_HOST_URL).hostname
 const TILES_LOAD_DOMAIN = String(
-  process.env.EXPO_PUBLIC_TILES_LOAD_DOMAIN || 'load.webtil.es',
+  process.env.EXPO_PUBLIC_TILES_LOAD_DOMAIN || `load.${TILES_HOST_DOMAIN}`,
 )
 const TILES_APP_BOUND_DOMAINS = Array.from(
   new Set([
-    new URL(TILES_HOST_URL).hostname,
+    TILES_HOST_DOMAIN,
     TILES_LOAD_DOMAIN.replace(/^https?:\/\//, '')
       .replace(/:\d+$/, '')
       .replace(/^load\./, ''),

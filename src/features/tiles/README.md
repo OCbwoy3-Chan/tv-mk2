@@ -280,9 +280,11 @@ equivalent of, so iOS and Android run the tile in a WebView on a hosted page:
 [`@dasl/tile-host`](https://tangled.org/robin.berjon.com/dasl-tiles/tree/main/tile-host),
 `TILES_HOST_URL` (`EXPO_PUBLIC_TILES_HOST_URL`, default
 `https://mu.webtil.es/.well-known/web-tiles/host/`, a page Eurosky serves;
-set it to host your own). The page runs the same hardened loader against the
-same loading server; `TilePlayer` only talks to it over the WebView message
-bridge (manifest size, readiness, errors) and keeps anything but the page out
+set it to host your own). The page runs the same hardened loader and defaults
+to its own loading server (`load.mu.webtil.es` for the default host).
+`EXPO_PUBLIC_TILES_LOAD_DOMAIN` can override that when the hosted page's
+Content Security Policy permits it. `TilePlayer` talks to the page over the
+WebView message bridge (manifest size, readiness, errors) and keeps anything but the page out
 of the top frame, sending links a tile opens through `useOpenLink`.
 
 Two things the native builds need:

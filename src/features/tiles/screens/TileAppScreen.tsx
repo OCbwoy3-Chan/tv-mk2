@@ -37,9 +37,9 @@ const AUTHOR_HEIGHT = 42 + 2 * a.py_md.paddingTop
  * under it, controls for posting, installing, and sharing the tile. The page can be
  * reached for any tile, installed or not.
  *
- * The same rules decide whether the tile runs as in a post: not while tiles
- * are paused, and only if its author is one of our verified accounts, which
- * is checked afresh every time the page is opened.
+ * Opening a mini directly requires playback to be enabled and the viewer
+ * to have acknowledged the warning. Author verification controls autoplay
+ * in post embeds.
  */
 export function TileAppScreen({
   route,
