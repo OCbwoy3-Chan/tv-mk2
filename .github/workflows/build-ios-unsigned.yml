@@ -6,6 +6,9 @@ on:
 jobs:
   build:
     runs-on: macos-latest # or macos-26-xlarge if Xcode 26 needed
+    concurrency: unsigned-ios
+    env:
+      BSKY_IOS_BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
     steps:
       - name: ⬇️ Checkout
         uses: actions/checkout@v5
@@ -111,6 +114,18 @@ jobs:
             --file="${{ runner.temp }}/LOL/tennaparty.ipa" \
             --remote \
             --jurisdiction eu
+
+      - name: Publish AltStore Classic source
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          ipa="$RUNNER_TEMP/LOL/tennaparty.ipa"
+          node scripts/generate-altstore.ts "$ipa" https://depot.tenna.party/tennaparty.ipa > "$RUNNER_TEMP/altstore.json"
+          pnpm dlx wrangler r2 object put shit/altstore.json \
+            --file="$RUNNER_TEMP/altstore.json" --content-type=application/json \
+            --cache-control=no-cache --remote --jurisdiction eu
+          echo 'AltStore Classic source: https://depot.tenna.party/altstore.json' >> "$GITHUB_STEP_SUMMARY"
 
       - name: 💬 Send Discord notification
         if: success()
