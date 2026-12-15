@@ -10,6 +10,7 @@ import {
 import {logger} from '#/logger'
 import {STALE} from '#/state/queries'
 import {Nux, useNuxs, useResetNuxs, useSaveNux} from '#/state/queries/nuxs'
+import {nuxNames} from '#/state/queries/nuxs/definitions'
 import {
   usePreferencesQuery,
   type UsePreferencesQueryResponse,
@@ -120,7 +121,7 @@ function Inner({
   })
   const [activeNux, setActiveNux] = useState<Nux | undefined>()
   const {mutateAsync: saveNux} = useSaveNux()
-  const {mutate: resetNuxs} = useResetNuxs()
+  const {mutate: resetNuxs, mutateAsync: resetNuxsAsync} = useResetNuxs()
 
   const snoozeNuxDialog = useCallback(() => {
     snooze()
@@ -135,12 +136,15 @@ function Inner({
   useEffect(() => {
     if (!__DEV__ || typeof window === 'undefined') return
     // @ts-expect-error debug only
+    window.resetNuxs = () => resetNuxsAsync([...nuxNames])
+
+    // @ts-expect-error debug only
     window.clearNuxDialog = (id: Nux) => {
       if (!id) return
       resetNuxs([id])
       unsnooze()
     }
-  }, [resetNuxs])
+  }, [resetNuxs, resetNuxsAsync])
 
   useEffect(() => {
     if (snoozed) return // comment this out to test

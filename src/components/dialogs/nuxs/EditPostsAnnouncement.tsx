@@ -39,7 +39,6 @@ export function EditPostsAnnouncement() {
       control={control}
       onClose={() => nuxDialogs.dismissActiveNux()}
       nativeOptions={{preventExpansion: true}}>
-      {/* The illustration has a light background in every theme */}
       <Dialog.Handle fill={themes.lightPalette.contrast_200} />
       <Dialog.ScrollableInner
         label={l`Introducing post editing`}
@@ -53,11 +52,16 @@ export function EditPostsAnnouncement() {
               borderTopRightRadius: a.rounded_md.borderRadius,
             }),
           ]}>
+          {/*
+           * Composite of two stock photos, cropped and captioned.
+           * https://www.pexels.com/photo/close-up-photo-of-cash-money-8065262/
+           * https://www.pexels.com/photo/flames-on-black-background-9667097/
+           */}
           <Image
             accessibilityIgnoresInvertColors
             source={require('../../../../assets/images/edit_posts_announcement_nux.webp')}
-            style={[a.w_full, {aspectRatio: 1508 / 880}]}
-            alt={l`Two hands holding a printed post. One hand crosses out a line of the post with a red pencil and writes a new line below it.`}
+            style={[a.w_full, {aspectRatio: 16 / 9}]}
+            alt={l`“Eurosky:” over a pile of euro banknotes covered in flames.`}
             useAppleWebpCodec
           />
         </View>

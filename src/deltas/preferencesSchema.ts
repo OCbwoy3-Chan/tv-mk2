@@ -2,6 +2,7 @@ import {z} from 'zod'
 
 export const deltasPreferencesZodSchema = z
   .object({
+    defaultFeatureGatesUpdateRevision: z.string().optional(),
     showBlockedMessages: z.boolean().optional(),
     showHiddenList: z.boolean().optional(),
     hidePolitics: z.boolean().optional(),
