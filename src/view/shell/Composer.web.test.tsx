@@ -25,6 +25,9 @@ jest.mock('#/alf', () => ({
   useBreakpoints: () => ({gtMobile: true}),
   useTheme: () => ({atoms: {}}),
 }))
+jest.mock('#/features/editPost/EditPostComposer', () => ({
+  EditPostComposer: () => null,
+}))
 jest.mock('#/view/com/composer/Composer', () => {
   const {Text} =
     jest.requireActual<typeof import('react-native')>('react-native-web')

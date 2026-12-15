@@ -456,7 +456,11 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
   }
 }
 
-async function resolveRT(appviewClient: Client, richtext: RichText) {
+/**
+ * Trims the text, detects and resolves facets, shortens links, and drops
+ * mentions that didn't resolve, as for a post about to be published.
+ */
+export async function resolveRT(appviewClient: Client, richtext: RichText) {
   const trimmedText = richtext.text
     // Trim leading whitespace-only lines (but don't break ASCII art).
     .replace(/^(\s*\n)+/, '')

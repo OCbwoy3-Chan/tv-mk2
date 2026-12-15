@@ -60,7 +60,13 @@ export type OnPostSuccessData =
   | undefined
 
 export type ComposerLogContext =
-  'Fab' | 'PostReply' | 'QuotePost' | 'ProfileFeed' | 'Deeplink' | 'Other'
+  | 'Fab'
+  | 'PostReply'
+  | 'QuotePost'
+  | 'ProfileFeed'
+  | 'Deeplink'
+  | 'Hashtag'
+  | 'Other'
 
 export interface ComposerOpts {
   /** Retain the minimized presentation when recovering a composition. */
@@ -76,6 +82,12 @@ export interface ComposerOpts {
   onPost?: (postUri: string | undefined, data?: OnPostSuccessData) => void
   onPostSuccess?: (data: OnPostSuccessData) => void
   quote?: app.bsky.feed.defs.PostView
+  /**
+   * A post to quote by at-uri, for callers that only have the URI. Unlike
+   * `quote`, the composer fetches and checks the post itself, and drops the
+   * quote if it can't be loaded or quoted.
+   */
+  quoteUri?: string
   mention?: string // handle of user to mention
   text?: string
   /**
@@ -101,6 +113,11 @@ export interface ComposerOpts {
   }
   openGallery?: boolean
   logContext?: ComposerLogContext
+  /**
+   * A post of the viewer's to edit. Opens the edit composer instead, and the
+   * other options are ignored.
+   */
+  editPost?: app.bsky.feed.defs.PostView
 }
 
 type ComposerTarget = Pick<ComposerOpts, 'replyTo' | 'quote'>

@@ -5,6 +5,7 @@ import {useLingui} from '@lingui/react'
 import {Plural, Trans} from '@lingui/react/macro'
 
 import {MAX_ALT_TEXT} from '#/lib/constants'
+import {isIMEComposing} from '#/lib/ime'
 import {isOverMaxGraphemeCount} from '#/lib/strings/helpers'
 import {LANGUAGES} from '#/locale/languages'
 import {useLanguagePrefs} from '#/state/preferences'
@@ -131,9 +132,26 @@ function SubtitleDialogInner({
             multiline
             style={{maxHeight: 300}}
             numberOfLines={3}
-            onKeyPress={({nativeEvent}) => {
+            onKeyPress={e => {
+              const {nativeEvent} = e
+              if (IS_WEB && isIMEComposing(nativeEvent)) {
+                return
+              }
+
               if (nativeEvent.key === 'Escape') {
                 control.close()
+              } else if (
+                IS_WEB &&
+                nativeEvent.key === 'Enter' &&
+                (('ctrlKey' in nativeEvent && nativeEvent.ctrlKey) ||
+                  ('metaKey' in nativeEvent && nativeEvent.metaKey))
+              ) {
+                e.preventDefault()
+                e.stopPropagation()
+                // Closing the dialog saves the alt text
+                if (!isOverMaxLength) {
+                  control.close()
+                }
               }
             }}
           />
@@ -168,9 +186,7 @@ function SubtitleDialogInner({
               <Trans>Captions</Trans>
             </Text>
             <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
-              <Trans>
-                Uploaded SRT files will be converted to WebVTT.
-              </Trans>
+              <Trans>Uploaded SRT files will be converted to WebVTT.</Trans>
             </Text>
             <SubtitleFilePicker
               onSelectFile={handleSelectFile}

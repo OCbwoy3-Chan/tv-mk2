@@ -10,8 +10,10 @@ import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {type ComposerOpts, useComposerState} from '#/state/shell/composer'
 import {ComposePost, useComposerCancelRef} from '#/view/com/composer/Composer'
 import {atoms as a, flatten, useBreakpoints, useTheme} from '#/alf'
+import {EditPostComposer} from '#/features/editPost/EditPostComposer'
 
 const BOTTOM_BAR_HEIGHT = 61
+const TOP_MARGIN = 50
 
 export function Composer() {
   const state = useComposerState()
@@ -24,6 +26,16 @@ export function Composer() {
 
 function Session({state}: {state: ComposerOpts & {isMinimized?: boolean}}) {
   const ref = useComposerCancelRef()
+  if (state.editPost) {
+    return (
+      <>
+        <RemoveScrollBar />
+        <Inner onDismiss={() => ref.current?.onPressCancel()}>
+          <EditPostComposer cancelRef={ref} post={state.editPost} />
+        </Inner>
+      </>
+    )
+  }
   return (
     <ComposePost
       {...state}
@@ -64,6 +76,7 @@ function Inner({
         style={flatten([
           {position: 'fixed'},
           a.inset_0,
+          a.z_10,
           {backgroundColor: '#000c'},
           a.flex,
           a.flex_col,
@@ -95,7 +108,7 @@ function Inner({
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 50,
+    marginTop: TOP_MARGIN,
     maxWidth: 600,
     width: '100%',
     paddingVertical: 0,
@@ -108,6 +121,6 @@ const styles = StyleSheet.create({
   containerMobile: {
     borderRadius: 0,
     marginBottom: BOTTOM_BAR_HEIGHT,
-    maxHeight: `calc(100% - ${BOTTOM_BAR_HEIGHT}px)`,
+    maxHeight: `calc(100% - ${TOP_MARGIN + BOTTOM_BAR_HEIGHT}px)`,
   },
 })

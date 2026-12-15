@@ -72,7 +72,7 @@ function PostSkeleton({index}: {index: number}) {
           style={getShapeStyle(avatarShape, a.rounded_sm, a.rounded_full)}
         />
 
-        <Skele.Col style={[a.gap_xs]}>
+        <Skele.Col style={[a.flex_1, a.gap_xs]}>
           <Skele.Row style={[a.gap_sm]}>
             <Skele.Text style={[a.text_md, {width: name}]} />
             <Skele.Text blend style={[a.text_md, {width: handle}]} />

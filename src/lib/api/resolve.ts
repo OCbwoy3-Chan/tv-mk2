@@ -52,6 +52,7 @@ type ResolvedExternalLink = {
    */
   associatedRefs?: LinkMeta['associatedRefs']
   view?: LinkMeta['view']
+  data?: LinkMeta['data']
 }
 
 type ResolvedPostRecord = {
@@ -416,6 +417,7 @@ async function resolveExternal(uri: string): Promise<ResolvedExternalLink> {
        */
       associatedRefs: result.associatedRefs,
       view: result.view,
+      data: result.data,
     }
   } finally {
     telemetry?.finish('error')

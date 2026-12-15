@@ -1,11 +1,12 @@
-import {useState} from 'react'
-import {View} from 'react-native'
+import {useEffect, useRef, useState} from 'react'
+import {AccessibilityInfo, View} from 'react-native'
 import type Animated from 'react-native-reanimated'
 import {useAnimatedRef, useScrollOffset} from 'react-native-reanimated'
 import {TID} from '@atproto/common-web'
-import {msg} from '@lingui/core/macro'
+import {AtUri} from '@atproto/syntax'
+import {msg, plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
-import {Trans} from '@lingui/react/macro'
+import {Trans, useLingui as useLinguiMacro} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
 import {type NativeStackScreenProps} from '@react-navigation/native-stack'
 
@@ -36,15 +37,17 @@ import {
   ArrowBottom_Stroke2_Corner0_Rounded as ArrowDownIcon,
   ArrowTop_Stroke2_Corner0_Rounded as ArrowUpIcon,
 } from '#/components/icons/Arrow'
-import {FilterTimeline_Stroke2_Corner0_Rounded as FilterTimeline} from '#/components/icons/FilterTimeline'
+import {FilterTimeline_Stroke2_Corner0_Rounded as FilterTimelineIcon} from '#/components/icons/Filter'
 import {FloppyDisk_Stroke2_Corner0_Rounded as SaveIcon} from '#/components/icons/FloppyDisk'
 import {Pin_Filled_Corner0_Rounded as PinIcon} from '#/components/icons/Pin'
 import {Trash_Stroke2_Corner0_Rounded as TrashIcon} from '#/components/icons/Trash'
+import {Warning_Stroke2_Corner0_Rounded as WarningIcon} from '#/components/icons/Warning'
 import * as Layout from '#/components/Layout'
 import {InlineLinkText} from '#/components/Link'
 import {Loader} from '#/components/Loader'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
+import {IS_IOS} from '#/env'
 import {accentForeground} from '#/features/themes/accentForeground'
 import {type app} from '#/lexicons'
 
@@ -79,9 +82,8 @@ function SavedFeedsInner({
    * Use optimistic data if exists and no error, otherwise fallback to remote
    * data
    */
-  const [currentFeeds, setCurrentFeeds] = useState(
-    () => preferences.savedFeeds || [],
-  )
+  const {currentFeeds, setCurrentFeeds, invalidCount, removedInvalidCount} =
+    useSavedFeedsDraft(preferences)
   const hasUnsavedChanges = currentFeeds !== preferences.savedFeeds
   const pinnedFeeds = currentFeeds.filter(f => f.pinned)
   const unpinnedFeeds = currentFeeds.filter(f => !f.pinned)
@@ -91,6 +93,8 @@ function SavedFeedsInner({
   const [isDragging, setIsDragging] = useState(false)
 
   const onSaveChanges = async () => {
+    if (invalidCount > 0) return
+
     try {
       await overwriteSavedFeeds(currentFeeds)
       Toast.show(_(msg({message: 'Feeds updated!', context: 'toast'})))
@@ -122,7 +126,9 @@ function SavedFeedsInner({
           color={hasUnsavedChanges ? 'primary' : 'secondary'}
           onPress={onSaveChanges}
           label={_(msg`Save changes`)}
-          disabled={isOverwritePending || !hasUnsavedChanges}>
+          disabled={
+            isOverwritePending || !hasUnsavedChanges || invalidCount > 0
+          }>
           <ButtonIcon icon={isOverwritePending ? Loader : SaveIcon} />
           <ButtonText>
             {gtMobile ? <Trans>Save changes</Trans> : <Trans>Save</Trans>}
@@ -134,6 +140,10 @@ function SavedFeedsInner({
         ref={scrollRef}
         scrollEnabled={!isDragging}
         style={userStyle('wsky-saved-feeds')}>
+        <InvalidFeedsNotice
+          invalidCount={invalidCount}
+          removedCount={removedInvalidCount}
+        />
         {noSavedFeedsOfAnyType && (
           <View style={[t.atoms.border_contrast_low, a.border_b]}>
             <NoSavedFeedsOfAnyType
@@ -262,9 +272,8 @@ function SavedFeedsA11y({
     useOverwriteSavedFeedsMutation()
   const navigation = useNavigation<NavigationProp>()
 
-  const [currentFeeds, setCurrentFeeds] = useState(
-    () => preferences.savedFeeds || [],
-  )
+  const {currentFeeds, setCurrentFeeds, invalidCount, removedInvalidCount} =
+    useSavedFeedsDraft(preferences)
   const hasUnsavedChanges = currentFeeds !== preferences.savedFeeds
   const pinnedFeeds = currentFeeds.filter(f => f.pinned)
   const unpinnedFeeds = currentFeeds.filter(f => !f.pinned)
@@ -273,6 +282,8 @@ function SavedFeedsA11y({
     currentFeeds.every(f => f.type !== 'timeline') && !noSavedFeedsOfAnyType
 
   const onSaveChanges = async () => {
+    if (invalidCount > 0) return
+
     try {
       await overwriteSavedFeeds(currentFeeds)
       Toast.show(_(msg({message: 'Feeds updated!', context: 'toast'})))
@@ -316,7 +327,9 @@ function SavedFeedsA11y({
           color={hasUnsavedChanges ? 'primary' : 'secondary'}
           onPress={onSaveChanges}
           label={_(msg`Save changes`)}
-          disabled={isOverwritePending || !hasUnsavedChanges}>
+          disabled={
+            isOverwritePending || !hasUnsavedChanges || invalidCount > 0
+          }>
           <ButtonIcon icon={isOverwritePending ? Loader : SaveIcon} />
           <ButtonText>
             {gtMobile ? <Trans>Save changes</Trans> : <Trans>Save</Trans>}
@@ -325,6 +338,10 @@ function SavedFeedsA11y({
       </Layout.Header.Outer>
 
       <Layout.Content style={userStyle('wsky-saved-feeds')}>
+        <InvalidFeedsNotice
+          invalidCount={invalidCount}
+          removedCount={removedInvalidCount}
+        />
         {noSavedFeedsOfAnyType && (
           <View style={[t.atoms.border_contrast_low, a.border_b]}>
             <NoSavedFeedsOfAnyType
@@ -446,6 +463,7 @@ function PinnedFeedItem({
   const t = useTheme()
   const haptics = useHaptics()
   const feedUri = feed.value
+  const isInvalid = isInvalidSavedFeed(feed)
 
   const onTogglePinned = () => {
     haptics.confirm()
@@ -465,6 +483,8 @@ function PinnedFeedItem({
       ]}>
       {feed.type === 'timeline' ? (
         <FollowingFeedCard />
+      ) : isInvalid ? (
+        <InvalidFeedCard type={feed.type} />
       ) : (
         <FeedSourceCard
           feedUri={feedUri}
@@ -475,13 +495,24 @@ function PinnedFeedItem({
       )}
       <View style={[a.pr_sm, a.flex_row, a.align_center, a.gap_sm]}>
         <Button
-          testID={`feed-${feed.type}-togglePin`}
-          label={_(msg`Unpin feed`)}
-          onPress={onTogglePinned}
+          testID={
+            isInvalid
+              ? `feed-${feed.id}-removeInvalid`
+              : `feed-${feed.type}-togglePin`
+          }
+          label={isInvalid ? _(msg`Remove from my feeds`) : _(msg`Unpin feed`)}
+          onPress={
+            isInvalid
+              ? () => {
+                  haptics.confirm()
+                  setCurrentFeeds(feeds => feeds.filter(f => f.id !== feed.id))
+                }
+              : onTogglePinned
+          }
           size="small"
-          color="primary_subtle"
+          color={isInvalid ? 'secondary' : 'primary_subtle'}
           shape="square">
-          <ButtonIcon icon={PinIcon} />
+          <ButtonIcon icon={isInvalid ? TrashIcon : PinIcon} />
         </Button>
         {onMoveUp !== undefined ? (
           <>
@@ -529,6 +560,7 @@ function UnpinnedFeedItem({
   const t = useTheme()
   const haptics = useHaptics()
   const feedUri = feed.value
+  const isInvalid = isInvalidSavedFeed(feed)
 
   const onTogglePinned = () => {
     haptics.confirm()
@@ -554,6 +586,8 @@ function UnpinnedFeedItem({
       ]}>
       {feed.type === 'timeline' ? (
         <FollowingFeedCard />
+      ) : isInvalid ? (
+        <InvalidFeedCard type={feed.type} />
       ) : (
         <FeedSourceCard
           feedUri={feedUri}
@@ -563,7 +597,11 @@ function UnpinnedFeedItem({
       )}
       <View style={[a.pr_lg, a.flex_row, a.align_center, a.gap_sm]}>
         <Button
-          testID={`feed-${feedUri}-toggleSave`}
+          testID={
+            isInvalid
+              ? `feed-${feed.id}-removeInvalid`
+              : `feed-${feedUri}-toggleSave`
+          }
           label={_(msg`Remove from my feeds`)}
           onPress={onPressRemove}
           size="small"
@@ -572,15 +610,17 @@ function UnpinnedFeedItem({
           shape="square">
           <ButtonIcon icon={TrashIcon} />
         </Button>
-        <Button
-          testID={`feed-${feed.type}-togglePin`}
-          label={_(msg`Pin feed`)}
-          onPress={onTogglePinned}
-          size="small"
-          color="secondary"
-          shape="square">
-          <ButtonIcon icon={PinIcon} />
-        </Button>
+        {!isInvalid && (
+          <Button
+            testID={`feed-${feed.type}-togglePin`}
+            label={_(msg`Pin feed`)}
+            onPress={onTogglePinned}
+            size="small"
+            color="secondary"
+            shape="square">
+            <ButtonIcon icon={PinIcon} />
+          </Button>
+        )}
       </View>
     </View>
   )
@@ -622,7 +662,7 @@ function FollowingFeedCard() {
             backgroundColor: t.palette.primary_500,
           },
         ]}>
-        <FilterTimeline
+        <FilterTimelineIcon
           style={[
             {
               width: 22,
@@ -635,6 +675,130 @@ function FollowingFeedCard() {
       <View style={[a.flex_1, a.flex_row, a.gap_sm, a.align_center]}>
         <Text style={[a.text_sm, a.font_semi_bold, a.leading_snug]}>
           <Trans context="feed-name">Following</Trans>
+        </Text>
+      </View>
+    </View>
+  )
+}
+
+/** Matches the SDK's saved-feed URI checks before rendering or saving a draft. */
+function isInvalidSavedFeed(feed: app.bsky.actor.defs.SavedFeed) {
+  if (feed.type === 'timeline') return false
+
+  let uri: AtUri
+  try {
+    uri = new AtUri(feed.value)
+  } catch {
+    return true
+  }
+  return (
+    uri.collection !==
+    (feed.type === 'feed' ? 'app.bsky.feed.generator' : 'app.bsky.graph.list')
+  )
+}
+
+/** Shares cleanup tracking between the sortable and screen-reader layouts. */
+function useSavedFeedsDraft(preferences: UsePreferencesQueryResponse) {
+  const [currentFeeds, setCurrentFeeds] = useState(() => preferences.savedFeeds)
+  const [initialInvalidIds] = useState(() =>
+    preferences.savedFeeds.filter(isInvalidSavedFeed).map(feed => feed.id),
+  )
+  const currentIds = new Set(currentFeeds.map(feed => feed.id))
+  return {
+    currentFeeds,
+    setCurrentFeeds,
+    invalidCount: currentFeeds.filter(isInvalidSavedFeed).length,
+    removedInvalidCount: initialInvalidIds.filter(id => !currentIds.has(id))
+      .length,
+  }
+}
+
+function InvalidFeedsNotice({
+  invalidCount,
+  removedCount,
+}: {
+  invalidCount: number
+  removedCount: number
+}) {
+  const {t: l} = useLinguiMacro()
+  const {screenReaderEnabled} = useA11y()
+  const removedMessage =
+    removedCount > 0
+      ? plural(removedCount, {
+          one: '# invalid saved feed marked for removal. Save your changes to apply.',
+          other:
+            '# invalid saved feeds marked for removal. Save your changes to apply.',
+        })
+      : ''
+  const remainingMessage =
+    invalidCount > 0
+      ? l`Some saved feeds are invalid. Remove them before saving your changes.`
+      : ''
+  const message = [removedMessage, remainingMessage].filter(Boolean).join(' ')
+  const previousMessage = useRef(message)
+
+  /** React Native doesn’t support accessibilityLiveRegion="polite" on iOS. */
+  useEffect(() => {
+    if (
+      IS_IOS &&
+      screenReaderEnabled &&
+      message &&
+      message !== previousMessage.current
+    ) {
+      AccessibilityInfo.announceForAccessibilityWithOptions(message, {
+        queue: true,
+      })
+    }
+    previousMessage.current = message
+  }, [message, screenReaderEnabled])
+
+  return (
+    <View accessibilityLiveRegion="polite" style={message ? a.p_lg : undefined}>
+      {message ? (
+        <Admonition type={invalidCount > 0 ? 'warning' : 'info'}>
+          {message}
+        </Admonition>
+      ) : null}
+    </View>
+  )
+}
+
+function InvalidFeedCard({
+  type,
+}: {
+  type: app.bsky.actor.defs.SavedFeed['type']
+}) {
+  const t = useTheme()
+  const {t: l} = useLinguiMacro()
+  const title = type === 'list' ? l`Invalid saved list` : l`Invalid saved feed`
+  const description = l`Remove this entry to continue.`
+  return (
+    <View
+      accessible
+      accessibilityLabel={l`${title}. ${description}`}
+      accessibilityHint=""
+      style={[a.flex_1, a.flex_row, a.align_center, a.p_lg, a.pr_sm]}>
+      <View
+        style={[
+          a.align_center,
+          a.justify_center,
+          a.rounded_sm,
+          a.mr_md,
+          t.atoms.bg_contrast_25,
+          {width: 36, height: 36},
+        ]}>
+        <WarningIcon size="lg" />
+      </View>
+      <View style={[a.flex_1]}>
+        <Text
+          style={[a.text_sm, a.font_semi_bold, a.leading_snug]}
+          numberOfLines={1}>
+          {title}
+        </Text>
+        <Text
+          style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}
+          numberOfLines={1}>
+          {description}
         </Text>
       </View>
     </View>

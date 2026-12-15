@@ -4,7 +4,7 @@ import {useLingui} from '@lingui/react/macro'
 
 import {atoms as a, useTheme} from '#/alf'
 import {Button} from '#/components/Button'
-import {Poll_Stroke2_Corner0_Rounded as PollIcon} from '#/components/icons/Poll'
+import {PollBars_Stroke2_Corner0_Rounded as PollIcon} from '#/components/icons/PollBars'
 import {useAnalytics} from '#/analytics'
 
 type Props = {

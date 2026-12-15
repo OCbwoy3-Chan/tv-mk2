@@ -11,6 +11,7 @@ import {makeProfileLink} from '#/lib/routes/links'
 import {getShapeRadius} from '#/lib/shapes'
 import {userStyle} from '#/lib/userstyles'
 import {
+  getShadowedPostRecord,
   POST_TOMBSTONE,
   type Shadow,
   usePostShadow,
@@ -244,7 +245,7 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
       : 0
 
   const post = item.value.post
-  const record = item.value.post.record
+  const record = getShadowedPostRecord(postShadow, item.value.post.record)
   const postNumbering = item.value
   const showPostNumber = useHasThreadItemPostNumber(postNumbering)
   const moderation = item.moderation
@@ -373,7 +374,9 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
                 author={post.author}
                 moderation={moderation}
                 timestamp={post.indexedAt}
+                editedAt={postShadow.editedAt}
                 postHref={postHref}
+                postUri={post.uri}
                 style={[
                   compactPosts ? a.pb_0 : a.pb_xs,
                   maybeApplyGalleryOffsetStyles('meta', {
@@ -457,6 +460,7 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
                 onPressReply={onPressReply}
                 logContext="PostThreadItem"
                 threadgateRecord={threadgateRecord}
+                postNumbering={postNumbering}
               />
               <DebugFieldDisplay subject={post} />
             </View>

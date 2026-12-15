@@ -20,6 +20,7 @@ export function ComposerExitDialog({
   control,
   isEditingDraft,
   canSaveDraft,
+  hasPoll = false,
   onSave,
   onEditLater,
   onDiscard,
@@ -27,6 +28,8 @@ export function ComposerExitDialog({
   control: Prompt.PromptControlProps
   isEditingDraft: boolean
   canSaveDraft: boolean
+  /** Bluesky polls are dropped from saved drafts, so the user is warned. */
+  hasPoll?: boolean
   onSave: () => void
   onEditLater: () => void
   onDiscard: () => void
@@ -63,6 +66,12 @@ export function ComposerExitDialog({
             )
           ) : (
             <Trans>You can only save drafts up to 1000 characters.</Trans>
+          )}
+          {canSaveDraft && hasPoll && (
+            <>
+              {' '}
+              <Trans>Polls aren’t saved in drafts.</Trans>
+            </>
           )}
         </Prompt.DescriptionText>
       </Prompt.Content>
