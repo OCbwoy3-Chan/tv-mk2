@@ -2,7 +2,9 @@ import {z} from 'zod'
 
 export const deltasPreferencesZodSchema = z
   .object({
+    // FEATURE GATES REVISION. DO NOT CHANGE. UPDATE defaultFeatureGates.ts instead
     defaultFeatureGatesUpdateRevision: z.string().optional(),
+    
     showBlockedMessages: z.boolean().optional(),
     showHiddenList: z.boolean().optional(),
     hidePolitics: z.boolean().optional(),
