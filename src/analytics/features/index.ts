@@ -43,8 +43,21 @@ export const features = new GrowthBook({
  */
 export const init = Promise.resolve()
 
+/**
+ * Witchsky doesn't fetch gates from GrowthBook, so every feature is off
+ * unless it is listed here or overridden in the feature gate settings.
+ */
+export const DEFAULT_FEATURE_VALUES: Partial<Record<Features, boolean>> = {
+  [Features.PostEditingEnable]: true,
+  [Features.PostViewCountsEnable]: true,
+}
+
+features.setForcedFeatures(new Map(Object.entries(DEFAULT_FEATURE_VALUES)))
+
 export function setForcedFeatureValues(overrides?: Record<string, boolean>) {
-  const next = new Map(Object.entries(overrides ?? {}))
+  const next = new Map(
+    Object.entries({...DEFAULT_FEATURE_VALUES, ...overrides}),
+  )
   const previous = features.getForcedFeatures()
   if (
     next.size === previous.size &&
