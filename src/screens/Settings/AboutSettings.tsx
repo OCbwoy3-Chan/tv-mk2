@@ -16,7 +16,7 @@ import * as SettingsList from '#/screens/Settings/components/SettingsList'
 import {Atom_Stroke2_Corner0_Rounded as AtomIcon} from '#/components/icons/Atom'
 import {BroomSparkle_Stroke2_Corner2_Rounded as BroomSparkleIcon} from '#/components/icons/BroomSparkle'
 import {Bubbles_Stroke2_Corner2_Rounded as BubblesIcon} from '#/components/icons/Bubble'
-import {CodeBrackets_Stroke2_Corner2_Rounded as CodeBracketsIcon} from '#/components/icons/CodeBrackets'
+import {CodeBrackets_Stroke2_Corner2_Rounded as CodeBracketsIcon} from '#/components/icons/Code'
 import {CodeLines_Stroke2_Corner2_Rounded as CodeLinesIcon} from '#/components/icons/CodeLines'
 import {Globe_Stroke2_Corner0_Rounded as GlobeIcon} from '#/components/icons/Globe'
 import {Newspaper_Stroke2_Corner2_Rounded as NewspaperIcon} from '#/components/icons/Newspaper'
@@ -116,7 +116,9 @@ export function AboutSettingsScreen({}: Props) {
               <Trans>Status Page</Trans>
             </SettingsList.ItemText>
           </SettingsList.LinkItem>
-          <SettingsList.LinkItem to={"https://tangled.org/did:plc:3thjdgidhlxp7qzhffroeece"} label={_(msg`Source code`)}>
+          <SettingsList.LinkItem
+            to={'https://tangled.org/did:plc:3thjdgidhlxp7qzhffroeece'}
+            label={_(msg`Source code`)}>
             <SettingsList.ItemIcon icon={CodeBracketsIcon} />
             <SettingsList.ItemText>
               <Trans>Source code</Trans>

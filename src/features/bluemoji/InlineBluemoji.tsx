@@ -53,6 +53,7 @@ export function InlineBluemoji({
         testID="inlineBluemojiSkeleton"
         loading
         accessibilityLabel={l`Loading emoji`}
+        accessibilityHint={undefined}
         size={size}
         baselineOffset={baselineOffset}
       />

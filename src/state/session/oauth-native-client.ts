@@ -6,7 +6,9 @@ import {createOAuthMetadata, getNativeRedirectUri} from './oauth-config'
 import {getOAuthAudiences} from './oauth-scopes'
 
 const baseUrl = process.env.EXPO_PUBLIC_OAUTH_BASE_URL || 'https://tenna.party'
-export const NATIVE_REDIRECT_URI = getNativeRedirectUri(new URL(baseUrl).hostname)
+export const NATIVE_REDIRECT_URI = getNativeRedirectUri(
+  new URL(baseUrl).hostname,
+) as `${string}.${string}:/auth/callback`
 const clients = new Map<string, ExpoOAuthClient>()
 
 export function getNativeOAuthClient(

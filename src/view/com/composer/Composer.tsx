@@ -56,7 +56,7 @@ import {type RichText} from '@bsky/sdk/richtext'
 import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
-import {useQueries, useQueryClient} from '@tanstack/react-query'
+import {useQueries, useQuery, useQueryClient} from '@tanstack/react-query'
 
 import {generateAltText} from '#/lib/ai/generateAltText'
 import {eventHasContent} from '#/lib/api/event'
@@ -81,6 +81,7 @@ import {useCallOnce} from '#/lib/once'
 import {type NavigationProp} from '#/lib/routes/types'
 import {getShapeStyle} from '#/lib/shapes'
 import {cleanError} from '#/lib/strings/errors'
+import {isInvalidHandle} from '#/lib/strings/handles'
 import {colors} from '#/lib/styles'
 import {userStyle} from '#/lib/userstyles'
 import {matchXrpcError} from '#/lib/xrpc-error'
@@ -261,7 +262,7 @@ import {type TextInputRef} from './text-input/TextInput.types'
 import {getVideoMetadata} from './videos/metadata'
 import {clearThumbnailCache} from './videos/VideoTranscodeBackdrop'
 
-type CancelRef = {
+export type CancelRef = {
   onPressCancel: () => void
   onPressMinimize: () => void
 }
@@ -336,6 +337,7 @@ export const ComposePost = ({
   onPost,
   onPostSuccess,
   quote: initQuote,
+  quoteUri: initQuoteUri,
   mention: initMention,
   text: initText,
   bluemoji: initBluemoji,
@@ -520,7 +522,7 @@ export const ComposePost = ({
     recoveredState ??
       createComposerState({
         initImageUris,
-        initQuoteUri: initQuote?.uri,
+        initQuoteUri: initQuote?.uri ?? initQuoteUri,
         initText: initTile ? initTile.text : initText,
         initBluemoji,
         initExternalUri,
@@ -577,6 +579,57 @@ export const ComposePost = ({
     setReplyToLanguages(target.replyTo?.langs ?? [])
     composerDispatch({type: 'retarget', quoteUri: target.quote?.uri})
   }, [target, composerDispatch])
+
+  /*
+   * A quote opened by URI (from a deep link) skips the quote button's checks,
+   * so run them once the post resolves. When it can't be quoted, drop the
+   * quote and keep whatever else came with it.
+   */
+  const [uncheckedQuoteUri] = useState(() =>
+    initQuoteUri && !initQuote ? thread.posts[0].embed.quote?.uri : undefined,
+  )
+  const {data: uncheckedQuote, error: uncheckedQuoteError} = useQuery({
+    ...resolveLinkQueryOptions(
+      {appviewClient: client, chatClient},
+      uncheckedQuoteUri ?? '',
+    ),
+    enabled: !!uncheckedQuoteUri,
+  })
+  useEffect(() => {
+    if (!uncheckedQuoteUri) return
+    let problem: {message: string; type: 'error' | 'warning'} | undefined
+    if (uncheckedQuoteError) {
+      problem =
+        uncheckedQuoteError instanceof EmbeddingDisabledError
+          ? {
+              message: l`This post's author has disabled quote posts.`,
+              type: 'warning',
+            }
+          : {message: l`Couldn’t load the post to quote`, type: 'error'}
+    } else if (
+      uncheckedQuote?.type === 'record' &&
+      uncheckedQuote.kind === 'post'
+    ) {
+      const author = uncheckedQuote.view.author.viewer
+      if (author?.blocking || author?.blockedBy || author?.blockingByList) {
+        problem = {
+          message: l`Cannot interact with a blocked user`,
+          type: 'warning',
+        }
+      }
+    }
+    if (!problem) return
+    const post = thread.posts.find(
+      p => p.embed.quote?.uri === uncheckedQuoteUri,
+    )
+    if (!post) return
+    composerDispatch({
+      type: 'update_post',
+      postId: post.id,
+      postAction: {type: 'embed_remove_quote'},
+    })
+    Toast.show(problem.message, {type: problem.type})
+  }, [uncheckedQuoteUri, uncheckedQuote, uncheckedQuoteError, thread, l])
 
   // Clear error when composer content changes, but only if all posts are
   // back within the character limit.
@@ -778,7 +831,7 @@ export const ComposePost = ({
     ax.metric('composer:open', {
       logContext: logContext ?? 'Other',
       isReply: !!replyTo,
-      hasQuote: !!initQuote,
+      hasQuote: !!initQuote || !!initQuoteUri,
       hasDraft: false,
     })
   })()
@@ -1747,7 +1800,9 @@ export const ComposePost = ({
             <Toast.Action
               label={l`View post`}
               onPress={() => {
-                const {host: name, rkey} = new AtUri(postUri)
+                const {host: did, rkey} = new AtUri(postUri)
+                const handle = currentAccount?.handle
+                const name = handle && !isInvalidHandle(handle) ? handle : did
                 navigation.navigate('PostThread', {name, rkey})
               }}>
               <Trans context="Action to view the post the user just created">
@@ -1777,6 +1832,7 @@ export const ComposePost = ({
     setPublishOnUpload,
     queryClient,
     navigation,
+    currentAccount?.handle,
     composerState.draftId,
     composerState.originalLocalRefs,
     composerState.isDirty,

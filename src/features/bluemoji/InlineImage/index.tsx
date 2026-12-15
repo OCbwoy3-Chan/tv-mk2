@@ -11,7 +11,7 @@ export function InlineImage({
   size: number
   baselineOffset?: number
   loading?: boolean
-} & Omit<ImageProps, 'style'>) {
+} & Omit<ImageProps, 'style' | 'loading'>) {
   const t = useTheme()
   return (
     <Image

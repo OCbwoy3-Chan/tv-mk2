@@ -9,6 +9,9 @@ const mockCancel = jest.fn()
 const mockMinimize = jest.fn()
 
 jest.mock('react-native', () => jest.requireActual('react-native-web'))
+jest.mock('#/features/editPost/EditPostComposer', () => ({
+  EditPostComposer: () => null,
+}))
 jest.mock('#/lib/shapes', () => ({SHARP_CORNERS: {}}))
 jest.mock('#/state/a11y', () => ({
   useA11y: () => ({reduceMotionEnabled: true}),

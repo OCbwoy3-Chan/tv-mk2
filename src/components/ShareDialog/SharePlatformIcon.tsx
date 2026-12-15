@@ -1,47 +1,51 @@
-import {View} from 'react-native'
+import {Image, type ImageSourcePropType, View} from 'react-native'
 import Svg, {Circle, Defs, LinearGradient, Stop} from 'react-native-svg'
 import {useLingui} from '@lingui/react/macro'
 
 import {atoms as a, useTheme} from '#/alf'
 import {type Props as SVGIconProps} from '#/components/icons/common'
 import {Discord} from '#/components/icons/community/Discord'
-import {Facebook} from '#/components/icons/community/Facebook'
 import {Fluxer} from '#/components/icons/community/Fluxer'
 import {Line} from '#/components/icons/community/Line'
-import {Messenger} from '#/components/icons/community/Messenger'
 import {Reddit} from '#/components/icons/community/Reddit'
 import {Signal} from '#/components/icons/community/Signal'
 import {Telegram} from '#/components/icons/community/Telegram'
-import {Threads} from '#/components/icons/community/Threads'
 import {WhatsApp} from '#/components/icons/community/WhatsApp'
-import {X} from '#/components/icons/community/X'
 import {IS_IOS} from '#/env'
 import {getSharePlatform, type SharePlatformId} from './catalog'
 import {GmailColor, MailEnvelope, MessagesBubble, SnapchatGhost} from './icons'
 
-type Appearance = {
-  /**
-   * The logo, drawn in white. The full-color logos in `./icons` (Gmail, Mail,
-   * Snapchat) draw their own colors.
-   */
-  icon: React.ComponentType<SVGIconProps>
-  /** Brand color, used to fill the circle behind the logo. */
-  color: string
-  /**
-   * Top and bottom colors of a vertical gradient drawn over `color`, for
-   * brands whose icon fades (Mail).
-   */
-  gradient?: [top: string, bottom: string]
-  /** Adds a hairline so a black or white tile doesn't blend into the sheet. */
-  outline?: boolean
-  /** Logo width as a fraction of `LOGO_REFERENCE_SIZE`. See below. */
-  scale: number
-  /**
-   * The logo's optical center in its 24x24 viewBox, moved to the middle of
-   * the circle. See below.
-   */
-  center: [x: number, y: number]
-}
+export type BrandAppearance =
+  | {
+      /**
+       * The logo, drawn in white. The full-color logos in `./icons` (Gmail,
+       * Mail, Snapchat) draw their own colors.
+       */
+      icon: React.ComponentType<SVGIconProps>
+      /** Brand color, used to fill the circle behind the logo. */
+      color: string
+      /**
+       * Top and bottom colors of a vertical gradient drawn over `color`, for
+       * brands whose icon fades (Mail).
+       */
+      gradient?: [top: string, bottom: string]
+      /** Adds a hairline so a black or white tile doesn't blend into the sheet. */
+      outline?: boolean
+      /** Logo width as a fraction of `LOGO_REFERENCE_SIZE`. See below. */
+      scale: number
+      /**
+       * The logo's optical center in its 24x24 viewBox, moved to the middle of
+       * the circle. See below.
+       */
+      center: [x: number, y: number]
+    }
+  | {
+      /**
+       * A full-color logo clipped to the circle, for marks that can't be a
+       * white glyph (Instagram's gradient, Germ's).
+       */
+      image: ImageSourcePropType
+    }
 
 /*
  * Logos differ a lot in how much of their 24x24 box they fill, and in how
@@ -61,7 +65,7 @@ type Appearance = {
  * their measured size, Facebook about 25% under and X about 40% under, since
  * at the measured size they read as too big.
  */
-const APPEARANCE: Record<SharePlatformId, Appearance> = {
+const APPEARANCE: Record<SharePlatformId, BrandAppearance> = {
   messages: {
     icon: MessagesBubble,
     color: '#34C759',
@@ -97,6 +101,9 @@ const APPEARANCE: Record<SharePlatformId, Appearance> = {
     color: '#3A76F0',
     scale: 0.502,
     center: [11.9, 12.18],
+  },
+  germ: {
+    image: require('../../../assets/icons/community/germ_logo.webp'),
   },
   email: {
     icon: MailEnvelope,
@@ -197,7 +204,7 @@ export function useSharePlatformLabel(id: SharePlatformId): string {
 }
 
 /**
- * The round, brand-colored tile for a platform, with its logo.
+ * A share platform's logo in a circle of its brand color.
  */
 export function SharePlatformIcon({
   id,
@@ -208,8 +215,56 @@ export function SharePlatformIcon({
   size: number
   pressed?: boolean
 }) {
+  return (
+    <BrandIcon
+      appearance={APPEARANCE[id]}
+      gradientId={`share-platform-${id}`}
+      size={size}
+      pressed={pressed}
+    />
+  )
+}
+
+/**
+ * Instagram's glyph for the Story tile, which opens our story screen rather
+ * than a share link, so it isn't in the catalog.
+ */
+export const INSTAGRAM_APPEARANCE: BrandAppearance = {
+  // Instagram's 2022 icon from Wikimedia's SVG, cropped to a circle
+  image: require('../../../assets/images/share_instagram.png'),
+}
+
+/**
+ * A logo in a circle of its brand color, sized for the share sheet's tiles.
+ */
+export function BrandIcon({
+  appearance,
+  gradientId,
+  size,
+  pressed = false,
+}: {
+  appearance: BrandAppearance
+  /** Unique per brand, for the gradient's SVG id. */
+  gradientId: string
+  size: number
+  pressed?: boolean
+}) {
   const t = useTheme()
-  const {icon: Icon, color, gradient, outline, scale, center} = APPEARANCE[id]
+
+  if ('image' in appearance) {
+    return (
+      <Image
+        source={appearance.image}
+        accessibilityIgnoresInvertColors
+        style={[
+          a.rounded_full,
+          {width: size, height: size, opacity: pressed ? 0.8 : 1},
+        ]}
+      />
+    )
+  }
+
+  const {icon: Icon, color, gradient, outline, scale, center} = appearance
   const iconSize = LOGO_REFERENCE_SIZE * scale
   const [cx, cy] = center
 
@@ -230,12 +285,7 @@ export function SharePlatformIcon({
       {gradient && (
         <Svg width={size} height={size} style={[a.absolute, a.inset_0]}>
           <Defs>
-            <LinearGradient
-              id={`share-platform-${id}`}
-              x1="0"
-              y1="0"
-              x2="0"
-              y2="1">
+            <LinearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
               <Stop offset={0} stopColor={gradient[0]} />
               <Stop offset={1} stopColor={gradient[1]} />
             </LinearGradient>
@@ -244,7 +294,7 @@ export function SharePlatformIcon({
             cx={size / 2}
             cy={size / 2}
             r={size / 2}
-            fill={`url(#share-platform-${id})`}
+            fill={`url(#${gradientId})`}
           />
         </Svg>
       )}

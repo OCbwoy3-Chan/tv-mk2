@@ -47,15 +47,12 @@ import {
   useReportDialogControl,
 } from '#/components/moderation/ReportDialog'
 import {RichText} from '#/components/RichText'
-import {
-  ShareSheet,
-  useShareSheetEnabled,
-} from '#/components/ShareDialog/ShareSheet'
+import {ShareSheet} from '#/components/ShareDialog/ShareSheet'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {KrisFeedSettings} from '#/deltas/feat/krisFeedSettings'
-import {IS_WEB} from '#/env'
+import {IS_NATIVE, IS_WEB} from '#/env'
 
 export function CustomFeedHeaderSkeleton() {
   const t = useTheme()
@@ -101,7 +98,6 @@ export function CustomFeedHeader({
   const {gtMobile} = useBreakpoints()
   const infoControl = Dialog.useDialogControl()
   const shareSheetControl = Dialog.useDialogControl()
-  const shareSheetEnabled = useShareSheetEnabled()
   const haptics = useHaptics()
 
   const {data: preferences} = usePreferencesQuery()
@@ -419,12 +415,12 @@ export function CustomFeedHeader({
             onTogglePinned={() => void onTogglePinned()}
             isFeedStateChangePending={isFeedStateChangePending}
             onOpenShareSheet={
-              shareSheetEnabled ? () => shareSheetControl.open() : undefined
+              IS_NATIVE ? () => shareSheetControl.open() : undefined
             }
           />
         </Dialog.ScrollableInner>
       </Dialog.Outer>
-      {shareSheetEnabled && (
+      {IS_NATIVE && (
         <ShareSheet
           control={shareSheetControl}
           subject={{
@@ -654,6 +650,7 @@ function DialogInner({
             {info.view && (
               <ReportDialog
                 control={reportDialogControl}
+                showSuccessToast
                 subject={{
                   ...info.view,
                   $type: 'app.bsky.feed.defs#generatorView',

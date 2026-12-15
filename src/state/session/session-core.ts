@@ -18,6 +18,7 @@ import {
   getUnauthenticatedThrowingClient,
   routeSessionToPds,
 } from './clients'
+import {createSessionDiagnostics, reportSessionFailure} from './diagnostics'
 import {addSessionErrorLog} from './logging'
 import {
   configureModerationForAccount,
@@ -187,17 +188,23 @@ export function makeSessionHooks({
       })
     }
   }
+  const diagnostics = createSessionDiagnostics(networkAwareFetch)
   const hooks: PasswordSessionOptions = {
     fetch: (input, init) => {
       if (killed) {
         throw new Error('session disposed')
       }
-      return networkAwareFetch(input, init)
+      return diagnostics.fetch(input, init)
     },
     onUpdated(data) {
       dispatch('update', data)
     },
     onDeleted(data) {
+      if (!armed && !killed) {
+        reportSessionFailure(diagnostics, {
+          phase: 'initialization',
+        })
+      }
       dispatch('expired', data)
     },
     onUpdateFailure() {
@@ -207,6 +214,7 @@ export function makeSessionHooks({
   return Object.assign(hooks, {
     arm() {
       armed = true
+      diagnostics.bind(getBundle())
     },
     kill() {
       killed = true

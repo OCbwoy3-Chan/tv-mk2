@@ -23,7 +23,7 @@ export function InlineImage({
   size: number
   baselineOffset?: number
   loading?: boolean
-} & Omit<ImageProps, 'style'>) {
+} & Omit<ImageProps, 'style' | 'loading'>) {
   const t = useTheme()
   const emojiFont = useEmojiFont()
   const probe = useRef<HTMLSpanElement>(null)
@@ -44,8 +44,7 @@ export function InlineImage({
     const glyph = range.getBoundingClientRect()
     if (!glyph.width || !glyph.height) return
     setBox(previous =>
-      previous?.width === glyph.width &&
-      previous.height === glyph.height
+      previous?.width === glyph.width && previous.height === glyph.height
         ? previous
         : {width: glyph.width, height: glyph.height},
     )

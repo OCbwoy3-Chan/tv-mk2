@@ -326,10 +326,9 @@ function LightboxGallery({
                   uri: img.uri,
                   downloadName: img.downloadName,
                   format: downloadFormat,
-                }).then(
-                  () => Toast.show(l`Download started`),
-                  () => Toast.show(l`Failed to save image`, {type: 'error'}),
-                )
+                }).catch(() => {
+                  Toast.show(l`Failed to save image`, {type: 'error'})
+                })
               }}>
               <Menu.ItemText>
                 <Trans>Download image</Trans>

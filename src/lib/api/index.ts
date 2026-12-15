@@ -541,10 +541,14 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
   }
 }
 
-async function resolveRT(
+/**
+ * Trims the text, detects and resolves facets, shortens links, and drops
+ * mentions that didn't resolve, as for a post about to be published.
+ */
+export async function resolveRT(
   appviewClient: Client,
   richtext: RichText,
-  lookupEmoji: Parameters<typeof detectBluemojiFacets>[1],
+  lookupEmoji?: Parameters<typeof detectBluemojiFacets>[1],
 ) {
   const trimmedText = richtext.text
     // Trim leading whitespace-only lines (but don't break ASCII art).
@@ -575,7 +579,7 @@ async function resolveRT(
     ) as typeof rt.facets
   }
 
-  await detectBluemojiFacets(rt, lookupEmoji)
+  if (lookupEmoji) await detectBluemojiFacets(rt, lookupEmoji)
   rt = applyFacetSyntax(rt, {removeSyntax: true})
   await resolveSyntaxMentions(rt, appviewClient)
 

@@ -7,7 +7,7 @@ import {Referrer} from '@bsky.app/expo-bluesky-swiss-army'
 import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
 import {parseLinkingUrl} from '#/lib/parseLinkingUrl'
 import {untrackedText} from '#/lib/strings/trackers'
-import {CHAT_INVITE_CODE_REGEX} from '#/lib/strings/url-helpers'
+import {CHAT_INVITE_CODE_REGEX, parsePostAtUri} from '#/lib/strings/url-helpers'
 import {usePrefetchJoinLinkPreviews} from '#/state/queries/join-links'
 import {useSession} from '#/state/session'
 import {useSetActiveLanding} from '#/state/shell/landing'
@@ -88,9 +88,9 @@ export function useIntentHandler() {
         case 'compose': {
           composeIntent({
             text: params.get('text'),
-            atUri: params.get('at-uri'),
             imageUrisStr: params.get('imageUris'),
             videoUri: params.get('videoUri'),
+            atUri: params.get('at-uri'),
           })
           return
         }
@@ -164,14 +164,15 @@ export function useComposeIntent() {
   return useCallback(
     ({
       text,
-      atUri,
       imageUrisStr,
       videoUri,
+      atUri,
     }: {
       text: string | null
-      atUri?: string | null
       imageUrisStr: string | null
       videoUri: string | null
+      /** A post to quote, from apps sharing a post into Bluesky. */
+      atUri?: string | null
     }) => {
       if (!hasSession) return
       closeAllActiveElements()
@@ -180,6 +181,8 @@ export function useComposeIntent() {
       text = text && untrackedText(text)
       const tileUri =
         TILES_AVAILABLE && atUri ? tileUriFromInput(atUri) : undefined
+      // Anything that isn't a post at-uri is ignored
+      const quoteUri = parsePostAtUri(atUri)
 
       // Whenever a video URI is present, we don't support adding images right now.
       if (videoUri) {
@@ -188,6 +191,7 @@ export function useComposeIntent() {
           text: text ?? undefined,
           tileUri,
           videoUri: {uri, width: Number(width), height: Number(height)},
+          quoteUri,
           logContext: 'Deeplink',
         })
         return
@@ -215,6 +219,7 @@ export function useComposeIntent() {
           text: text ?? undefined,
           tileUri,
           imageUris: IS_NATIVE ? imageUris : undefined,
+          quoteUri,
           logContext: 'Deeplink',
         })
       }, 500)

@@ -74,12 +74,13 @@ import {
   useReportDialogControl,
 } from '#/components/moderation/ReportDialog'
 import * as Prompt from '#/components/Prompt'
+import {ShareSheet} from '#/components/ShareDialog/ShareSheet'
 import * as Toast from '#/components/Toast'
 import {useFullVerificationState} from '#/components/verification'
 import {VerificationCreatePrompt} from '#/components/verification/VerificationCreatePrompt'
 import {VerificationRemovePrompt} from '#/components/verification/VerificationRemovePrompt'
 import {useAnalytics} from '#/analytics'
-import {IS_IOS, IS_WEB} from '#/env'
+import {IS_IOS, IS_NATIVE, IS_WEB} from '#/env'
 import {useActorStatus, useLiveNowConfig} from '#/features/liveNow'
 import {EditLiveDialog} from '#/features/liveNow/components/EditLiveDialog'
 import {GoLiveDialog} from '#/features/liveNow/components/GoLiveDialog'
@@ -142,6 +143,7 @@ let ProfileMenu = ({
   const addToListsDialogControl = useDialogControl()
   const pendingShareAction = useRef<() => void>(() => {})
   const reportLinkDialogControl = useDialogControl()
+  const shareSheetControl = useDialogControl()
   const reportableLinks = useReportableProfileLinks(profile)
 
   const atprotoExplorer = useAtprotoExplorer()
@@ -452,6 +454,17 @@ let ProfileMenu = ({
               </Menu.ItemText>
               <Menu.ItemIcon icon={ChainLinkIcon} position="right" />
             </Menu.Item>
+
+            {IS_NATIVE && (
+              <Menu.Item
+                label={l`Share profile`}
+                onPress={() => shareSheetControl.open()}>
+                <Menu.ItemText>
+                  <Trans>Share profile</Trans>
+                </Menu.ItemText>
+                <Menu.ItemIcon icon={ShareIcon} position="right" />
+              </Menu.Item>
+            )}
 
             <Menu.Submenu
               label={l`Share link`}
@@ -862,6 +875,7 @@ let ProfileMenu = ({
       />
       <ReportDialog
         control={reportDialogControl}
+        showSuccessToast
         subject={{
           ...profile,
           $type: 'app.bsky.actor.defs#profileViewDetailed',
@@ -885,6 +899,25 @@ let ProfileMenu = ({
         actionType={confirmationAction}
         onConfirm={onConfirmFollowAction}
       />
+      {IS_NATIVE && (
+        <ShareSheet
+          control={shareSheetControl}
+          subject={{
+            type: 'profile',
+            uri: `at://${profile.did}`,
+            authorDid: profile.did,
+            url: toShareUrl(makeProfileLink(profile)),
+            title: l({
+              message: `@${profile.handle} on Bluesky`,
+              comment:
+                'Prefilled subject line when sharing a profile to email or Reddit',
+            }),
+            loggedInOnlyNotice: showLoggedOutWarning
+              ? l`This profile is only visible to logged-in users.`
+              : undefined,
+          }}
+        />
+      )}
       <Prompt.Basic
         control={loggedOutWarningPromptControl}
         title={l`Note about sharing`}

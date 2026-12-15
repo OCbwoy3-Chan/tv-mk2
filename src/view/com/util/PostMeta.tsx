@@ -18,6 +18,7 @@ import {useDisplayHandle} from '#/state/queries/bridged-handle'
 import {unstableCacheProfileView} from '#/state/queries/profile'
 import {atoms as a, platform, useBreakpoints, useTheme, web} from '#/alf'
 import {WebOnlyInlineLinkText} from '#/components/Link'
+import {EditedIcon} from '#/components/Post/Edited'
 import {ProfileBadgesFromProfileShadow} from '#/components/ProfileBadges'
 import {ProfileHoverCard} from '#/components/ProfileHoverCard'
 import {PronounPill} from '#/components/PronounPill'
@@ -33,7 +34,9 @@ interface PostMetaOpts {
   author: app.bsky.actor.defs.ProfileViewBasic
   moderation: ModerationDecision | undefined
   postHref: string
+  postUri: string
   timestamp: string
+  editedAt?: string
   linkDisabled?: boolean
   narrowLayout?: boolean
   constrainWidth?: boolean
@@ -260,6 +263,12 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
             </MaybeLinkText>
           )}
         </TimeElapsed>
+        {opts.editedAt && (
+          <EditedIcon
+            post={{author, uri: opts.postUri}}
+            linkDisabled={opts.linkDisabled}
+          />
+        )}
       </View>
     </View>
   )
