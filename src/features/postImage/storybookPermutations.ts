@@ -45,8 +45,10 @@ function assetUri(module: number) {
   return Asset.fromModule(module).uri as `${string}:${string}`
 }
 
-const LANDSCAPE = assetUri(require('../../../assets/kawaii.png')) // 1920x1080
-const PHOTO = assetUri(require('../../../assets/images/welcome-modal-bg.jpg')) // 1432x1025
+const LANDSCAPE = assetUri(require('../../../assets/kawaii.avif')) // 1920x1080
+const PHOTO = assetUri(
+  require('../../../assets/images/welcome-modal-bg.webp'),
+) // 3072x2262
 const PORTRAIT = assetUri(
   require('../../../assets/images/chat-mobile-bg-light.webp'),
 ) // 393x814
@@ -198,7 +200,7 @@ function gallery(count: number) {
       fullsize: i % 2 ? PHOTO : LANDSCAPE,
       alt: 'A photo',
       aspectRatio:
-        i % 2 ? {width: 1432, height: 1025} : {width: 1920, height: 1080},
+        i % 2 ? {width: 3072, height: 2262} : {width: 1920, height: 1080},
     })),
   } as app.bsky.embed.gallery.View & {$type: 'app.bsky.embed.gallery#view'}
 }
