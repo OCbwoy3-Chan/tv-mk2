@@ -8,6 +8,7 @@ import {
 } from '#/lib/strings/markdown-links'
 import {
   getEnclosedFacet,
+  getMarkdownTagFeature,
   isEscapedFacetSyntax,
   isInsideEscapedFacetSyntax,
 } from '#/lib/strings/rich-text-manip'
@@ -94,6 +95,12 @@ export function normalizeComposerLink(facet: TapperFacet): TapperFacet {
     }
   }
   if (facet.type !== 'maskedLink') return facet
+  const tag = getMarkdownTagFeature(facet.value)
+  if (tag) {
+    return tag.tag.startsWith('$')
+      ? {...facet, type: 'cashtag', value: tag.tag.slice(1)}
+      : {...facet, type: 'tag', value: tag.tag}
+  }
   const mention = getMarkdownMentionDestination(facet.value)
   if (mention) return {...facet, type: 'mention', value: mention}
   return {

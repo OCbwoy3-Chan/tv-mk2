@@ -126,12 +126,22 @@ export function richTextToRedraftString(
       continue
     }
 
+    const tag = facet.features.find(AppBskyRichtextFacet.isTag)
+    if (tag) {
+      result += `[${segment.text}](${tagDestination(tag.tag)})`
+      continue
+    }
+
     result += link
       ? `[${segment.text}](${formatMarkdownLinkDestination(link.uri)})`
       : segment.text
   }
 
   return result
+}
+
+function tagDestination(tag: string) {
+  return formatMarkdownLinkDestination(tag.startsWith('$') ? tag : `#${tag}`)
 }
 
 /** Rebuild source syntax from overlapping facets, including markerless foreign facets. */
@@ -188,10 +198,19 @@ function redraftFormatting(rt: RichText): string {
           open: '[',
           close: `](${formatMarkdownLinkDestination(feature.uri)})`,
         })
-      } else if (
-        AppBskyRichtextFacet.isMention(feature) ||
-        AppBskyRichtextFacet.isTag(feature)
-      ) {
+      } else if (AppBskyRichtextFacet.isTag(feature)) {
+        const enclosed = getEnclosedFacet(plain.slice(start, end))
+        if (enclosed && sharesFeature(facet, enclosed)) {
+          wrappers.push({start, end, open: '<', close: '>'})
+        } else {
+          wrappers.push({
+            start,
+            end,
+            open: '[',
+            close: `](${tagDestination(feature.tag)})`,
+          })
+        }
+      } else if (AppBskyRichtextFacet.isMention(feature)) {
         wrappers.push({start, end, open: '<', close: '>'})
       }
     }

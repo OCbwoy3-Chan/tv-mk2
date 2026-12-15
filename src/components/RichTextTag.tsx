@@ -60,8 +60,9 @@ export function RichTextTag({
   const hint = IS_NATIVE
     ? l`Long press to open tag menu for ${isCashtag ? tag : `#${tag}`}`
     : l`Click to open tag menu for ${isCashtag ? tag : `#${tag}`}`
-  const postWithTagLabel = l`Post with ${display}`
-  const copyTagLabel = l`Copy ${display}`
+  const tagText = isCashtag ? tag : `#${tag}`
+  const postWithTagLabel = l`Post with ${tagText}`
+  const copyTagLabel = l`Copy ${tagText}`
 
   const isMuted = Boolean(
     (preferences?.moderationPrefs.mutedWords?.find(
@@ -162,7 +163,7 @@ export function RichTextTag({
             label={postWithTagLabel}
             onPress={() => {
               openComposer({
-                text: `${display} `,
+                text: `${tagText} `,
                 logContext: 'Hashtag',
               })
             }}>
@@ -175,7 +176,7 @@ export function RichTextTag({
           <Menu.Item
             label={copyTagLabel}
             onPress={() => {
-              void Clipboard.setStringAsync(display)
+              void Clipboard.setStringAsync(tagText)
               Toast.show(l`Copied to clipboard`, {
                 type: 'success',
               })

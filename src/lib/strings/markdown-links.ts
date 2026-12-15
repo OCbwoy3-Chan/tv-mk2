@@ -25,11 +25,15 @@ export function isEmojiDestination(destination: string) {
   return /^:[^\s:]{1,128}:$/u.test(destination)
 }
 
-/** Remove destination delimiters and Markdown punctuation escapes. */
-export function normalizeMarkdownLinkDestination(destination: string): string {
-  const uri = (
+export function unwrapMarkdownDestination(destination: string): string {
+  return (
     destination.startsWith('<') ? destination.slice(1, -1).trim() : destination
   ).replace(MARKDOWN_ESCAPE_PATTERN, '$1')
+}
+
+/** Remove destination delimiters and Markdown punctuation escapes. */
+export function normalizeMarkdownLinkDestination(destination: string): string {
+  const uri = unwrapMarkdownDestination(destination)
   // A bare hostname with a numeric port is still a web destination.
   const isHostWithPort =
     /^(?:localhost|[^/:?#]+\.[^/:?#]+):\d+(?:[/?#]|$)/i.test(uri)
@@ -62,9 +66,7 @@ export function getMarkdownLinkHighlightRanges(
 export function getMarkdownMentionDestination(
   destination: string,
 ): string | undefined {
-  const value = (
-    destination.startsWith('<') ? destination.slice(1, -1).trim() : destination
-  ).replace(MARKDOWN_ESCAPE_PATTERN, '$1')
+  const value = unwrapMarkdownDestination(destination)
   if (value.startsWith('@') && isValidHandle(value.slice(1))) {
     return value.slice(1).toLowerCase()
   }

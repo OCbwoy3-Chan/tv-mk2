@@ -11,8 +11,7 @@ export function TextSyntaxHelp() {
   const label = l`Text formatting help`
   const slash = String.fromCharCode(92)
   const help = [
-    // l`[label](url) makes a masked link`,
-    l`[label](...) makes a masked link, emoji or a mention`,
+    l`[label](...) makes a masked link, emoji, tag or a mention`,
     l`**bold**, *italic* or _italic_, ~~strikethrough~~, and \`code\` format text`,
     l`Three backticks \`\`\` make a codeblock`,
     l`||spoiler|| hides text until tapped (ROT18)`,

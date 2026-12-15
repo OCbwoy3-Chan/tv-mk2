@@ -14,6 +14,7 @@ import {
   MARKDOWN_ESCAPE_PATTERN,
   MARKDOWN_LINK_PATTERN,
   normalizeMarkdownLinkDestination,
+  unwrapMarkdownDestination,
 } from './markdown-links'
 import {toShortUrl} from './url-helpers'
 
@@ -585,8 +586,19 @@ export async function resolveSyntaxMentions(rt: RichText, client: Client) {
   }
 }
 
-/** Use a mention facet for identity destinations and a link facet otherwise. */
+/** Detect a hashtag or cashtag that fills the entire destination. */
+export function getMarkdownTagFeature(destination: string) {
+  const value = unwrapMarkdownDestination(destination)
+  if (!/^[#＃$]/u.test(value)) return
+  const facet = firstDetectedFacet(value)
+  if (facet?.index.byteEnd === new UnicodeString(value).length) {
+    return facet.features.find(AppBskyRichtextFacet.isTag)
+  }
+}
+
 function getMarkdownDestinationFeature(destination: string) {
+  const tag = getMarkdownTagFeature(destination)
+  if (tag) return tag
   const did = getMarkdownMentionDestination(destination)
   return did
     ? {$type: 'app.bsky.richtext.facet#mention' as const, did}
