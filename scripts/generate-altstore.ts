@@ -25,6 +25,9 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
 const name = 'tenna.party'
 const website = 'https://tenna.party'
 const iconURL = `${website}/pwa/icon-180.png`
+const branch =
+  process.env.GITHUB_REF_NAME ||
+  execFileSync('git', ['branch', '--show-current'], {encoding: 'utf8'}).trim() || "main"
 const source = {
   name,
   website,
@@ -34,7 +37,8 @@ const source = {
       name,
       bundleIdentifier: app.CFBundleIdentifier,
       developerName: "Kris",
-      localizedDescription: 'Stupid ATProto thing',
+      localizedDescription:
+        `A Witchsky fork by @kris.kralsei.stream with niche features. (${branch})`,
       iconURL,
       versions: [
         {
