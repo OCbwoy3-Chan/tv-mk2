@@ -17,6 +17,7 @@ type DeltasPreferences = {
 
   tileRecommendations: boolean
   tileHiddenWordCheck: boolean
+  atmochiCompanionEnabled: boolean
   euroskyMigrationMode: boolean
   euroskyDefaultVerifiers: boolean
   euroskyNotifWorkaround: boolean
@@ -46,6 +47,7 @@ const defaults: DeltasPreferences = {
 
   tileRecommendations: false,
   tileHiddenWordCheck: true,
+  atmochiCompanionEnabled: false,
   euroskyMigrationMode: false,
   euroskyDefaultVerifiers: false,
   euroskyNotifWorkaround: false,

@@ -10,19 +10,46 @@ import Animated, {
 } from 'react-native-reanimated'
 import {useLingui} from '@lingui/react/macro'
 
+import {useAtmochiSpecies} from '#/features/petCompanion/atmochi/useAtmochiPet'
+import {useDeltasPreferences} from '#/deltas/preferences'
 import {useHaptics} from '#/lib/haptics'
 import {usePdsServiceUrl, useSession} from '#/state/session'
 import {useShellLayout} from '#/state/shell/shell-layout'
 import {IS_WEB} from '#/env'
-import {type PetEntry, petId, sheetUrl} from './petData'
+import {petId, sheetUrl} from './petData'
 import {useEurodeltasAvailable, useOwnPet} from './petQueries'
-import {PetSprite} from './PetSprite'
+import {type DrawablePet, PetSprite} from './PetSprite'
 
 export function PetCompanion() {
   const available = useEurodeltasAvailable()
   const {currentAccount} = useSession()
   const pds = usePdsServiceUrl()
   const {data} = useOwnPet()
+  const {atmochiCompanionEnabled} = useDeltasPreferences()
+  const wantsAtmochi = available && atmochiCompanionEnabled
+  const atmochi = useAtmochiSpecies({enabled: wantsAtmochi})
+  const species = atmochi.species
+  const sheet = species?.sheets.default
+
+  if (wantsAtmochi && atmochi.status === 'pending') return null
+  if (wantsAtmochi && species && typeof sheet === 'object' && sheet.uri) {
+    return (
+      <WanderingPet
+        key={sheet.uri}
+        uri={sheet.uri}
+        pet={{
+          ...species,
+          species: species.id,
+          variant: species.defaultVariant,
+          clips: Object.entries(species.clips).map(([name, clip]) => ({
+            name,
+            ...clip,
+          })),
+        }}
+      />
+    )
+  }
+
   if (!available || !currentAccount || !pds || !data?.enabled) return null
 
   const {pet} = data
@@ -35,7 +62,7 @@ export function PetCompanion() {
   )
 }
 
-function WanderingPet({pet, uri}: {pet: PetEntry; uri: string}) {
+function WanderingPet({pet, uri}: {pet: DrawablePet; uri: string}) {
   const {t: l} = useLingui()
   const {width} = useWindowDimensions()
   const {footerHeight} = useShellLayout()
@@ -88,9 +115,12 @@ function WanderingPet({pet, uri}: {pet: PetEntry; uri: string}) {
       const target = between(0, maxX)
       const from = x.get()
       const duration = Math.max(700, Math.abs(target - from) / behavior.walkSpeed * 1000)
-      setFacing((target > from) === (behavior.walkFacesRight !== false) ? 1 : -1)
+      const goingRight = target > from
+      const facesRight = goingRight === (behavior.walkFacesRight !== false)
+      setFacing(behavior.walkLeft || facesRight ? 1 : -1)
       x.set(withTiming(target, {duration, easing: Easing.linear}))
-      playThen(behavior.walk, rest, duration)
+      const walk = (!goingRight && behavior.walkLeft) || behavior.walk
+      playThen(walk, rest, duration)
     }
 
     if (reaction) {

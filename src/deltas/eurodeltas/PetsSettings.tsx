@@ -3,6 +3,8 @@ import {ActivityIndicator, View} from 'react-native'
 import {useReducedMotion} from 'react-native-reanimated'
 import {Trans, useLingui} from '@lingui/react/macro'
 
+import {useDeltasPreferences, useSetDeltasPreference} from '#/deltas/preferences'
+import {useAtmochiSpecies} from '#/features/petCompanion/atmochi/useAtmochiPet'
 import {useSession} from '#/state/session'
 import * as SettingsList from '#/screens/Settings/components/SettingsList'
 import {RunesScreenLayout} from '#/screens/Settings/RunesSettings/components/RunesScreenLayout'
@@ -44,6 +46,9 @@ export function EurodeltasPetsScreen() {
 
 function PetsSettings() {
   const {t: l} = useLingui()
+  const {atmochiCompanionEnabled} = useDeltasPreferences()
+  const setPreference = useSetDeltasPreference()
+  const atmochi = useAtmochiSpecies()
   const catalog = usePetCatalog()
   const own = useOwnPet()
   const save = useSavePet()
@@ -75,16 +80,34 @@ function PetsSettings() {
         </Text>
         <Toggle.Item
           name="eurodeltas-pet"
-          label={l`Show the companion`}
+          label={l`Show the catalog pet`}
           value={own.data?.enabled ?? false}
           disabled={!own.data || save.isPending}
           onChange={enabled => save.mutate({enabled})}
           style={a.w_full}>
           <Toggle.LabelText style={a.flex_1}>
-            <Trans>Show the companion</Trans>
+            <Trans>Show the catalog pet</Trans>
           </Toggle.LabelText>
           <Toggle.Platform />
         </Toggle.Item>
+        {(atmochi.species || atmochiCompanionEnabled) && (
+          <Toggle.Item
+            name="atmochi-companion"
+            label={l`Use your Atmochi pet`}
+            value={atmochiCompanionEnabled}
+            onChange={enabled => setPreference('atmochiCompanionEnabled', enabled)}
+            style={a.w_full}>
+            <Toggle.LabelText style={a.flex_1}>
+              <Trans>Use your Atmochi pet</Trans>
+            </Toggle.LabelText>
+            <Toggle.Platform />
+          </Toggle.Item>
+        )}
+        {atmochi.status === 'unshared' && (
+          <Text>
+            <Trans>Share your pet’s sprite in Atmochi to use it here.</Trans>
+          </Text>
+        )}
       </SettingsList.Group>
       {own.isFetching && !own.data && <ActivityIndicator />}
       {own.isError && (

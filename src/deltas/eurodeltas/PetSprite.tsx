@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react'
 import {View} from 'react-native'
 
+import {type PetClip} from '#/features/petCompanion/types'
 import {type PetEntry} from './petData'
 import {PetSpriteImage} from './PetSpriteImage'
 
@@ -8,6 +9,12 @@ const krisReactionOffsets: Record<string, readonly number[]> = {
   Act: [13, 13, 13, 13, 13, 13, 13, 13, 13, 14, 19, 20],
   Guard: [5, 5, 5, 5, 5, 5],
   Peace: [1],
+}
+
+export type DrawablePet = Omit<PetEntry, 'sheet' | 'label' | 'clips' | 'loopStates' | 'behavior'> & {
+  clips: (PetClip & {name: string})[]
+  loopStates: readonly string[]
+  behavior: PetEntry['behavior'] & {walkLeft?: string}
 }
 
 export function PetSprite({
@@ -19,7 +26,7 @@ export function PetSprite({
   animate,
   onError,
 }: {
-  pet: PetEntry
+  pet: DrawablePet
   uri: string
   state?: string
   size?: number
@@ -51,9 +58,9 @@ function Frames({
   animate,
   onError,
 }: {
-  pet: PetEntry
+  pet: DrawablePet
   uri: string
-  clip: PetEntry['clips'][number]
+  clip: DrawablePet['clips'][number]
   size: number
   facing: 1 | -1
   animate: boolean
@@ -75,7 +82,7 @@ function Frames({
 
   const {cols, rows, frame} = pet
   const frameOffset = animate ? offset : 0
-  const cell = clip.row * cols + (clip.col ?? 0) + frameOffset
+  const cell = clip.row * cols + (clip.col ?? 0) + (clip.order?.[frameOffset] ?? frameOffset)
   const horizontalOffset =
     pet.species === 'kris' && pet.variant === 'dark-world'
       ? (krisReactionOffsets[clip.name]?.[frameOffset] ?? 0) * (size / frame)
@@ -88,7 +95,7 @@ function Frames({
           width: size,
           height: size,
           overflow: 'hidden',
-          transform: [{translateY: (clip.pad * size) / frame}, {scaleX: facing}],
+          transform: [{translateY: ((clip.pad - (clip.lift?.[frameOffset] ?? 0)) * size) / frame}, {scaleX: facing}],
         }}>
         <PetSpriteImage
           uri={uri}
