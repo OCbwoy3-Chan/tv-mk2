@@ -19,6 +19,7 @@ import {PostMediaDialog} from './PostMediaDialog.web'
 import {
   clickPost,
   clickPostAction,
+  getCurrentPost,
   getInitialVisiblePost,
   getNavigablePosts,
   getPostActivityShortcut,
@@ -158,6 +159,7 @@ export function KeyboardShortcuts() {
   const moveSelection = useNonReactiveCallback((direction: 1 | -1) => {
     const posts = getNavigablePosts()
     if (posts.length === 0) return false
+    syncCurrentPost()
 
     const selected = selectedPostRef.current
     if (!selected || !isPostVisible(selected)) {
@@ -183,7 +185,28 @@ export function KeyboardShortcuts() {
     return true
   })
 
+  /**
+   * Moves the selection to the post the page marks as current (the thread
+   * reader's focused post) when that changed without j/k, e.g. by scrolling
+   * or tapping, so shortcuts act on the post that looks selected.
+   */
+  const syncCurrentPost = () => {
+    const current = getCurrentPost()
+    if (!current) return
+    const selected = selectedPostRef.current
+    if (
+      selected === current ||
+      (selected &&
+        isPostVisible(selected) &&
+        !selected.dataset.keyboardNavigationReader)
+    ) {
+      return
+    }
+    selectPost(current, false)
+  }
+
   const getSelectedVisiblePost = () => {
+    syncCurrentPost()
     const selected = selectedPostRef.current
     if (selected) {
       const revealed = getRevealedPostWarning(
@@ -422,7 +445,8 @@ export function KeyboardShortcuts() {
         scroll-margin-top: 64px;
       }
       [data-keyboard-navigation-scope][data-keyboard-navigation-selected="true"],
-      [data-keyboard-navigation-warning][data-keyboard-navigation-selected="true"] {
+      [data-keyboard-navigation-warning][data-keyboard-navigation-selected="true"],
+      [data-keyboard-navigation-reader][data-keyboard-navigation-selected="true"] {
         outline: none !important;
       }
       [data-keyboard-navigation-scope][data-keyboard-navigation-selected="true"]::after,

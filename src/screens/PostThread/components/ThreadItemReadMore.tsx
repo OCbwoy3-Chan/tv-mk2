@@ -9,8 +9,7 @@ import {
 import {useContinueReaderThread} from '#/state/queries/usePostThread/useContinueReaderThread'
 import {
   LINEAR_AVI_WIDTH,
-  READER_LINE_INDENT,
-  READER_SEAM_HEIGHT,
+  OUTER_SPACE,
   REPLY_LINE_WIDTH,
   TREE_AVI_WIDTH,
   TREE_INDENT,
@@ -20,9 +19,6 @@ import {Button, ButtonText} from '#/components/Button'
 import {CirclePlus_Stroke2_Corner0_Rounded as CirclePlus} from '#/components/icons/CirclePlus'
 import {Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
-
-/** Align the continuation button with the reader content. */
-const READER_BUTTON_INSET = 14
 
 export const ThreadItemReadMore = memo(function ThreadItemReadMore({
   item,
@@ -62,10 +58,8 @@ export const ThreadItemReadMore = memo(function ThreadItemReadMore({
         style={[
           a.flex_row,
           a.align_center,
-          {
-            height: READER_SEAM_HEIGHT,
-            paddingLeft: READER_LINE_INDENT + READER_BUTTON_INSET,
-          },
+          a.pb_md,
+          {paddingHorizontal: OUTER_SPACE},
         ]}>
         <ReaderContinueButton />
       </View>

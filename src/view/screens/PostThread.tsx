@@ -29,6 +29,12 @@ export function PostThreadScreen({route}: Props) {
       testID="postThreadScreen"
       style={userStyle('wsky-screen--post-thread')}>
       <PostThread
+        /*
+         * Navigating to another post can reuse this screen with new params,
+         * e.g. "View post" after replying. Start that post's thread afresh,
+         * rather than keep state such as reader view from the last one.
+         */
+        key={uri}
         uri={uri}
         // `view` can be a web query param, so validate it
         initialView={view === 'reader' ? 'reader' : undefined}

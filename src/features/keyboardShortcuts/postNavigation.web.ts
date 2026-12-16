@@ -85,6 +85,17 @@ export function getNavigablePosts() {
     : items
 }
 
+/**
+ * A post the page marks as the one shortcuts act on, e.g. the thread reader's
+ * focused post, which follows scrolling as well as j/k.
+ */
+export function getCurrentPost() {
+  const current = document.querySelector<HTMLElement>(
+    '[data-keyboard-navigation-current="true"]',
+  )
+  return current && isPostVisible(current) ? current : null
+}
+
 export function getInitialVisiblePost(posts: HTMLElement[]) {
   return posts.find(isPostVisible)
 }
@@ -97,6 +108,20 @@ export function setPostSelected(element: HTMLElement, selected: boolean) {
   }
 }
 
+/**
+ * Where a post's action controls are. Usually inside the post, but a post can
+ * point to controls elsewhere, e.g. the thread reader's bar, by name.
+ */
+function getPostActionsRoot(element: HTMLElement) {
+  const name = element.dataset.keyboardNavigationActions
+  if (!name) return element
+  return (
+    document.querySelector<HTMLElement>(
+      `[data-keyboard-navigation-actions-target="${CSS.escape(name)}"]`,
+    ) ?? element
+  )
+}
+
 export function clickPostAction(
   element: HTMLElement,
   action: PostAction,
@@ -106,7 +131,7 @@ export function clickPostAction(
     const targets = getPostMediaTargets(element)
     return targets.length === 1 ? openPostMediaTarget(targets[0]) : false
   }
-  const control = element.querySelector<HTMLElement>(
+  const control = getPostActionsRoot(element).querySelector<HTMLElement>(
     `[data-testid="${ACTION_TEST_IDS[action]}"]`,
   )
   if (!control) return false

@@ -1,6 +1,5 @@
 import {AtUri} from '@atproto/api'
 
-import {makeProfileLink} from '#/lib/routes/links'
 import {type ThreadItem} from '#/state/queries/usePostThread/types'
 
 export type ThreadPostItem = Extract<ThreadItem, {type: 'threadPost'}>
@@ -54,73 +53,52 @@ export function hasReaderThread(items: ThreadItem[]): boolean {
 }
 
 /**
- * A toggle rendered after a post, inside its bracket. Expanding it reveals the
- * post's actions and replies, so the post bodies themselves stay plain,
- * selectable text.
+ * Consecutive posts of the reader thread rendered as one list item. Plain
+ * text posts in a row share a block, so their text reads, and can be
+ * selected, as one continuous piece. A post with anything else (media, an
+ * embed, a poll, moderation notices) gets a block of its own.
  */
-export type ReaderSeam = {
-  expanded: boolean
-  /**
-   * Number of replies to this post that are not hydrated in the linear
-   * response and are therefore not rendered anywhere on this screen.
-   */
-  hiddenReplyCount: number
-  /**
-   * URI of the next post in the OP chain, which renders as its own segment.
-   * Excluded from the seam's fetched replies.
-   */
-  continuationUri: string
-  href: string
-  /**
-   * True when this is the last post in the OP chain and no "Read more
-   * replies" follows - the visual end of the thread on this screen.
-   * Seams here get a trailing spacer so the bracket can close above it.
-   */
-  isThreadEnd: boolean
-}
-
-export type ReaderSegmentItem = {
-  type: 'readerSegment'
+export type ReaderBlockItem = {
+  type: 'readerBlock'
   key: string
-  uri: string
-  depth: number
-  item: ThreadPostItem
-  /** The seam rendered after this post, within its bracket. */
-  seam: ReaderSeam
-  /**
-   * A "read more" that belonged immediately after this segment's post in the
-   * linear thread. Rendered under the seam (and hidden while the seam is
-   * expanded) so its connector can meet the bracket hairline.
-   */
-  trailingReadMore?: Extract<ThreadItem, {type: 'readMore'}>
+  /** The posts in this block, in thread order. */
+  parts: ThreadPostItem[]
+  /** Whether the posts are plain text, merged into one text run. */
+  isTextRun: boolean
+  /** The 1-based position of the block's first post in the reader thread. */
+  startIndex: number
+  /** Whether this is the last block, with nothing after it to read on to. */
+  isThreadEnd?: boolean
 }
 
-export type ReaderItem = ThreadItem | ReaderSegmentItem
+export type ReaderItem = ThreadItem | ReaderBlockItem
 
 /**
- * Transforms linear thread items into the reader view: the anchor post plus
- * the OP's contiguous self-thread collapse into continuous "segments" of plain
- * text, with a "seam" toggle after each post that reveals its actions and
- * replies, so a multi-part thread reads as one post.
+ * Transforms linear thread items into the reader view: the anchor (rendered
+ * as just its author header) and the author's contiguous self-thread below
+ * it become blocks of post bodies, so a multi-part thread reads as one post.
+ * Interactions live in a floating bar for whichever post has focus.
  *
- * Items before the anchor (parents) pass through unchanged. If no OP chain is
+ * Items before the anchor (parents) pass through unchanged. If no chain is
  * found, the input is returned as-is.
  */
 export function buildReaderThread(
   items: ThreadItem[],
-  {expandedSeamUri}: {expandedSeamUri: string | null},
+  {
+    isPlainText = () => false,
+  }: {
+    /**
+     * Whether a post is plain text that can merge with its neighbours into
+     * one text run.
+     */
+    isPlainText?: (item: ThreadPostItem) => boolean
+  } = {},
 ): {
   items: ReaderItem[]
-  /** The anchor's seam, rendered inside the anchor post. */
-  anchorSeam?: ReaderSeam
-  /** The open seam, if any. Resolved here to spare consumers a scan. */
-  expandedSeam?: ReaderSeam
+  /** Every post of the reader thread, anchor first. Empty without a chain. */
+  parts: ThreadPostItem[]
 } {
-  const noChain = {
-    items: items as ReaderItem[],
-    anchorSeam: undefined as ReaderSeam | undefined,
-    expandedSeam: undefined as ReaderSeam | undefined,
-  }
+  const noChain = {items: items as ReaderItem[], parts: []}
 
   const anchorIndex = items.findIndex(
     item => item.type === 'threadPost' && item.depth === 0,
@@ -131,10 +109,10 @@ export function buildReaderThread(
   const anchorDid = anchor.value.post.author.did
 
   /*
-   * Locate the start of the OP self-thread chain: a depth-1 reply by the
-   * anchor author. The appview usually
-   * serves it directly below the anchor, but depending on sort it may not be
-   * the first sibling, so scan all hydrated depth-1 replies.
+   * Locate the start of the self-thread chain: a depth-1 reply by the anchor
+   * author. The appview usually serves it directly below the anchor, but
+   * depending on sort it may not be the first sibling, so scan all hydrated
+   * depth-1 replies.
    */
   const chainStart = items.findIndex(
     (item, i) =>
@@ -149,8 +127,8 @@ export function buildReaderThread(
    * Collect the contiguous chain. Branches are served depth-first, one post
    * per level in linear view, so the chain is a contiguous run of items each
    * one level deeper than the last. Anything else - a tombstone, a read more
-   * link, a reply by someone else - ends the chain, and we collapse only the
-   * clean prefix.
+   * link, a reply by someone else - ends the chain, and we keep only the
+   * clean prefix. Other people's replies are a tap away via "Open in thread".
    */
   const chain: ThreadPostItem[] = [items[chainStart] as ThreadPostItem]
   let chainEnd = chainStart
@@ -169,99 +147,49 @@ export function buildReaderThread(
     }
   }
 
-  /*
-   * A "read more" immediately following the chain belongs to the chain's
-   * branch (sibling branches always start with a depth-1 post), so it is
-   * attached to the last segment and rendered under its seam.
-   */
-  let chainReadMore: Extract<ThreadItem, {type: 'readMore'}> | undefined
-  const afterChain = items[chainEnd + 1]
-  if (afterChain?.type === 'readMore') {
-    chainReadMore = afterChain
-    chainEnd++
-  }
-
+  const parts = [anchor, ...chain]
   const result: ReaderItem[] = items.slice(0, anchorIndex + 1)
 
-  let expandedSeam: ReaderSeam | undefined
+  let block: ReaderBlockItem | undefined
+  parts.forEach((part, i) => {
+    const plain = isPlainText(part)
+    if (block && block.isTextRun && plain) {
+      block.parts.push(part)
+      return
+    }
+    block = {
+      type: 'readerBlock',
+      key: `readerBlock:${part.uri}`,
+      parts: [part],
+      isTextRun: plain,
+      startIndex: i + 1,
+    }
+    result.push(block)
+  })
 
   /*
-   * The anchor's seam has a continuation (the first OP-chain segment) already
-   * on screen, so its count must exclude that reply - same idea as mid-chain
-   * seams using moreReplies. createSeam subtracts the continuation when
-   * fullCount is set.
+   * A "read more" immediately following the chain belongs to the chain's
+   * branch (sibling branches always start with a depth-1 post), so it
+   * continues the reader thread.
    */
-  const anchorSeam = createSeam(anchor, {
-    expandedSeamUri,
-    continuationUri: chain[0].uri,
-    fullCount: true,
-    isThreadEnd: false,
-  })
-  if (anchorSeam.expanded) expandedSeam = anchorSeam
-
-  for (let i = 0; i < chain.length; i++) {
-    const post = chain[i]
-    const continuation = chain[i + 1]
-    const isLast = !continuation
-    const seam = createSeam(post, {
-      expandedSeamUri,
-      continuationUri: continuation?.uri ?? '',
-      fullCount: isLast,
-      isThreadEnd: isLast && !chainReadMore,
-    })
-    if (seam.expanded) expandedSeam = seam
-    result.push({
-      type: 'readerSegment',
-      key: `readerSegment:${post.uri}`,
-      uri: post.uri,
-      depth: post.depth,
-      item: post,
-      seam,
-      /*
-       * Attach to the last segment so the connector can meet the seam
-       * hairline inside the same bracket. Omitted while that seam is
-       * expanded - those unreplied descendants are behind the opened replies.
-       */
-      trailingReadMore:
-        isLast && chainReadMore && !seam.expanded ? chainReadMore : undefined,
-    })
+  const afterChain = items[chainEnd + 1]
+  const lastItem = result.at(-1)
+  if (afterChain?.type === 'readMore') {
+    result.push(afterChain)
+  } else if (lastItem?.type === 'readerBlock') {
+    lastItem.isThreadEnd = true
   }
 
-  return {items: result, anchorSeam, expandedSeam}
+  return {items: result, parts}
 }
 
-function createSeam(
-  post: ThreadPostItem,
-  {
-    expandedSeamUri,
-    continuationUri,
-    fullCount,
-    isThreadEnd,
-  }: {
-    expandedSeamUri: string | null
-    continuationUri: string
-    fullCount: boolean
-    isThreadEnd: boolean
-  },
-): ReaderSeam {
-  const urip = new AtUri(post.uri)
-  /*
-   * Mid-chain seams have a continuation on screen, so use moreReplies (exact
-   * with branchingFactor 1). The last post uses replyCount - every reply is
-   * behind the seam. The anchor also uses replyCount but with a continuation,
-   * so we subtract 1 for the chain start already rendered as a segment.
-   */
-  const replyCount = post.value.post.replyCount ?? 0
-  const hiddenReplyCount = fullCount
-    ? continuationUri
-      ? Math.max(0, replyCount - 1)
-      : replyCount
-    : post.value.moreReplies || 0
-  return {
-    expanded: expandedSeamUri === post.uri,
-    hiddenReplyCount,
-    continuationUri,
-    href: makeProfileLink(post.value.post.author, 'post', urip.rkey),
-    isThreadEnd,
-  }
+/**
+ * How many posts the reader thread has, including any the appview hasn't
+ * returned yet, as far as it says.
+ */
+export function getReaderThreadCount(parts: ThreadPostItem[]) {
+  return parts.reduce(
+    (count, part) => Math.max(count, part.value.opThreadPostCount ?? 0),
+    parts.length,
+  )
 }

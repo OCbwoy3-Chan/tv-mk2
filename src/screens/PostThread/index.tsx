@@ -6,23 +6,27 @@ import {
   useRef,
   useState,
 } from 'react'
-import {type HostInstance, useWindowDimensions, View} from 'react-native'
-import Animated, {FadeIn, useAnimatedStyle} from 'react-native-reanimated'
+import {
+  type HostInstance,
+  type LayoutChangeEvent,
+  useWindowDimensions,
+  View,
+} from 'react-native'
+import Animated, {useAnimatedStyle} from 'react-native-reanimated'
 import {moderatePost} from '@bsky/sdk/moderation'
-import {Trans, useLingui} from '@lingui/react/macro'
+import {Plural, Trans} from '@lingui/react/macro'
 
-import {HITSLOP_10} from '#/lib/constants'
 import {useInitialNumToRender} from '#/lib/hooks/useInitialNumToRender'
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
 import {usePostViewTracking} from '#/lib/hooks/usePostViewTracking'
 import {useSetPostTitle} from '#/lib/hooks/useSetPostTitle'
-import {getShapeStyle} from '#/lib/shapes'
+import {getBridgedHtml} from '#/lib/strings/bridged-html'
 import {usePostViewAuthorShadowFilter} from '#/state/cache/profile-shadow'
 import {useAlsoLikedCollapseByDefault} from '#/state/preferences/also-liked-collapse-by-default'
 import {useAlsoLikedFeedEnabled} from '#/state/preferences/also-liked-feed-enabled'
-import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
+import {useRenderBridgedHtml} from '#/state/preferences/render-bridged-html'
 import {
   ALSO_LIKED_PAGE_SIZE,
   usePostAlsoLikedQuery,
@@ -37,7 +41,16 @@ import {type OnPostSuccessData} from '#/state/shell/composer'
 import {useShellLayout} from '#/state/shell/shell-layout'
 import {List, type ListMethods} from '#/view/com/util/List'
 import {HeaderDropdown} from '#/screens/PostThread/components/HeaderDropdown'
+import {HeaderReaderBarToggle} from '#/screens/PostThread/components/HeaderReaderBarToggle'
 import {HeaderReaderToggle} from '#/screens/PostThread/components/HeaderReaderToggle'
+import {
+  READER_BAR_SPACE,
+  ReaderBar,
+} from '#/screens/PostThread/components/ReaderBar'
+import {
+  ReaderFocusProvider,
+  useReaderFocusController,
+} from '#/screens/PostThread/components/ReaderFocus'
 import {ThreadAlsoLiked} from '#/screens/PostThread/components/ThreadAlsoLiked'
 import {ThreadComposePrompt} from '#/screens/PostThread/components/ThreadComposePrompt'
 import {ThreadError} from '#/screens/PostThread/components/ThreadError'
@@ -52,7 +65,7 @@ import {
 } from '#/screens/PostThread/components/ThreadItemPost'
 import {ThreadItemPostNoUnauthenticated} from '#/screens/PostThread/components/ThreadItemPostNoUnauthenticated'
 import {ThreadItemPostTombstone} from '#/screens/PostThread/components/ThreadItemPostTombstone'
-import {ThreadItemReaderSegment} from '#/screens/PostThread/components/ThreadItemReaderSegment'
+import {ThreadItemReaderBlock} from '#/screens/PostThread/components/ThreadItemReaderBlock'
 import {ThreadItemReadMore} from '#/screens/PostThread/components/ThreadItemReadMore'
 import {ThreadItemReadMoreUp} from '#/screens/PostThread/components/ThreadItemReadMoreUp'
 import {ThreadItemReplyComposerSkeleton} from '#/screens/PostThread/components/ThreadItemReplyComposer'
@@ -61,25 +74,17 @@ import {
   ThreadItemTreePost,
   ThreadItemTreePostSkeleton,
 } from '#/screens/PostThread/components/ThreadItemTreePost'
+import {measureViewRect} from '#/screens/PostThread/measure'
 import {
   buildReaderThread,
   getReaderRoot,
+  getReaderThreadCount,
   hasReaderThread,
   type ReaderItem,
+  type ThreadPostItem,
 } from '#/screens/PostThread/reader'
-import {
-  atoms as a,
-  native,
-  platform,
-  tokens,
-  useBreakpoints,
-  useTheme,
-  web,
-} from '#/alf'
-import {Button} from '#/components/Button'
-import {ChevronTop_Stroke2_Corner0_Rounded as ChevronTopIcon} from '#/components/icons/Chevron'
+import {atoms as a, native, platform, useBreakpoints, web} from '#/alf'
 import * as Layout from '#/components/Layout'
-import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {IS_IOS, IS_NATIVE, IS_WEB} from '#/env'
 import {
@@ -91,9 +96,28 @@ import {
   feedItemFromPostSource,
   usePostSource,
 } from '#/features/feedFeedback/postSource'
+import {pollPostParts} from '#/features/pollblue/parse'
 
 const PARENT_CHUNK_SIZE = IS_NATIVE ? 5 : 20
 const CHILDREN_CHUNK_SIZE = 50
+const NO_PARTS: ThreadPostItem[] = []
+
+/**
+ * Whether a reader thread post is only text, so it can share a text run with
+ * its neighbours. Anything that renders more than its text (media, embeds,
+ * polls, tags, labels or moderation notices) gets a block of its own.
+ */
+function isPlainTextPart(item: ThreadPostItem, renderBridgedHtml: boolean) {
+  const post = item.value.post
+  const record = post.record
+  if (!record.text.trim()) return false
+  if (post.embed || record.embed) return false
+  if (record.tags?.length || post.labels?.length) return false
+  if (pollPostParts(record)) return false
+  if (renderBridgedHtml && getBridgedHtml(record)) return false
+  const ui = item.moderation.ui('contentView')
+  return !ui.blur && !ui.alert && !ui.inform
+}
 
 export function PostThread({
   uri,
@@ -344,10 +368,14 @@ export function PostThread({
     }),
   )
 
+  const listContentHeight = useRef(0)
+  const listHeight = useRef(0)
+
   /**
    * Ditto the above, but for native.
    */
-  const onContentSizeChangeNativeOnly = native(() => {
+  const onContentSizeChangeNativeOnly = native((_: number, height: number) => {
+    listContentHeight.current = height
     const list = listRef.current
     const anchorElement = anchorRef.current
 
@@ -403,26 +431,12 @@ export function PostThread({
 
   const setSortWrapped = useCallback(
     (sort: string) => {
-      setExpandedSeamUri(null)
       prepareForParamsUpdate()
       thread.actions.setSort(sort)
     },
     [thread, prepareForParamsUpdate],
   )
 
-  /*
-   * Reader view state. At most one seam is open at a time, tracked by its post
-   * URI (null when none). Resets any time thread params change.
-   */
-  const [expandedSeamUri, setExpandedSeamUri] = useState<string | null>(null)
-  const toggleSeam = useCallback(
-    (seamUri: string) => {
-      const willExpand = expandedSeamUri !== seamUri
-      ax.metric('thread:click:readerSeamToggle', {expanded: willExpand})
-      setExpandedSeamUri(willExpand ? seamUri : null)
-    },
-    [ax, expandedSeamUri],
-  )
   /**
    * The view to restore when the header reader toggle is switched off. Null
    * until a non-reader view is seen this visit (e.g. when deep-linked
@@ -446,7 +460,6 @@ export function PostThread({
       } else {
         setReaderRoot(null)
       }
-      setExpandedSeamUri(null)
       prepareForParamsUpdate()
       thread.actions.setView(view)
     },
@@ -542,22 +555,37 @@ export function PostThread({
   }
 
   /*
-   * In reader view, the OP self-thread chain is collapsed into continuous
-   * segments separated by expandable seams before pagination slicing.
+   * In reader view, the anchor and the author's self-thread below it become
+   * blocks of post bodies before pagination slicing. Plain text posts merge
+   * so they can be selected as one.
    */
+  const renderBridgedHtml = !!useRenderBridgedHtml()
   const reader = useMemo(() => {
     return thread.state.view === 'reader'
-      ? buildReaderThread(thread.data.items, {expandedSeamUri})
+      ? buildReaderThread(thread.data.items, {
+          isPlainText: item => isPlainTextPart(item, renderBridgedHtml),
+        })
       : null
-  }, [thread.state.view, thread.data.items, expandedSeamUri])
+  }, [thread.state.view, thread.data.items, renderBridgedHtml])
   const sourceItems = reader?.items ?? thread.data.items
+  const readerParts = reader?.parts ?? NO_PARTS
+  const readerTotal = getReaderThreadCount(readerParts)
 
   /*
-   * Show a floating collapse button when the open seam has replies, so the
-   * user can close them without scrolling back up.
+   * The reader's floating bar acts on whichever post has focus: the one being
+   * read as the list scrolls, or the one last tapped.
    */
-  const showHideRepliesButton =
-    !!expandedSeamUri && (reader?.expandedSeam?.hiddenReplyCount ?? 0) > 0
+  const [readerBarHidden, setReaderBarHidden] = useState(false)
+  const showReaderBar = readerParts.length > 0 && !readerBarHidden
+  const readerFocus = useReaderFocusController({
+    parts: readerParts,
+    showFocus: showReaderBar,
+  })
+  const focusedPartIndex = readerParts.findIndex(
+    part => part.uri === readerFocus.value.focusedUri,
+  )
+  const focusedPart =
+    focusedPartIndex === -1 ? undefined : readerParts[focusedPartIndex]
 
   const slices = useMemo(() => {
     const results: ReaderItem[] = []
@@ -683,15 +711,7 @@ export function PostThread({
                 <ThreadItemAnchor
                   item={item}
                   showViewCount={showViewCount}
-                  readerSeam={
-                    reader?.anchorSeam
-                      ? {
-                          ...reader.anchorSeam,
-                          onToggle: () => toggleSeam(item.uri),
-                          sort: thread.state.sort,
-                        }
-                      : undefined
-                  }
+                  readerHeader={readerParts.length > 0}
                   threadgateRecord={thread.data.threadgate?.record ?? undefined}
                   onPostSuccess={optimisticOnPostReply}
                 />
@@ -723,16 +743,8 @@ export function PostThread({
             )
           }
         }
-      } else if (item.type === 'readerSegment') {
-        return (
-          <ThreadItemReaderSegment
-            item={item}
-            sort={thread.state.sort}
-            onToggleSeam={toggleSeam}
-            threadgateRecord={thread.data.threadgate?.record ?? undefined}
-            onPostSuccess={optimisticOnPostReply}
-          />
-        )
+      } else if (item.type === 'readerBlock') {
+        return <ThreadItemReaderBlock block={item} />
       } else if (item.type === 'threadPostNoUnauthenticated') {
         if (item.depth < 0) {
           return <ThreadItemPostNoUnauthenticated item={item} />
@@ -779,8 +791,7 @@ export function PostThread({
     },
     [
       thread,
-      reader,
-      toggleSeam,
+      readerParts.length,
       optimisticOnPostReply,
       onReplyToAnchor,
       gtMobile,
@@ -848,8 +859,28 @@ export function PostThread({
       runAlsoLikedScrollStateUpdate(requestId)
     })
   })
+  /*
+   * How far the list can scroll, so the reader can give short posts at the
+   * end their turn. The web list scrolls the window.
+   */
+  const getMaxScrollOffset = () => {
+    if (IS_WEB) {
+      const scroller = document.scrollingElement
+      return scroller ? scroller.scrollHeight - window.innerHeight : undefined
+    }
+    return listContentHeight.current && listHeight.current
+      ? listContentHeight.current - listHeight.current
+      : undefined
+  }
   const handleScrollOffsetChange = useNonReactiveCallback((offsetY: number) => {
     currentScrollOffsetRef.current = offsetY
+    if (readerParts.length) {
+      // The reader focuses the post being read a little above mid-screen
+      readerFocus.onScroll(offsetY, () => ({
+        readingLine: windowHeight * 0.4,
+        maxOffset: getMaxScrollOffset(),
+      }))
+    }
     if (offsetY <= 1) {
       scrollStateRequestIdRef.current += 1
       setIsAlsoLikedFocused(false)
@@ -888,6 +919,8 @@ export function PostThread({
           <Layout.Header.TitleText>
             {isAlsoLikedFocused ? (
               <Trans>Posts also liked</Trans>
+            ) : readerParts.length > 0 ? (
+              <Plural value={readerTotal} one="# post" other="# posts" />
             ) : (
               <Trans context="description">Post</Trans>
             )}
@@ -901,13 +934,20 @@ export function PostThread({
           />
         )}
         <Layout.Header.Slot>
-          <HeaderDropdown
-            sort={thread.state.sort}
-            setSort={setSortWrapped}
-            view={thread.state.view}
-            setView={setViewWrapped}
-            showReader={hasOpThreadChain || thread.state.view === 'reader'}
-          />
+          {thread.state.view === 'reader' ? (
+            // Reader shows only the author's thread, so replies have no options
+            <HeaderReaderBarToggle
+              visible={!readerBarHidden}
+              onPress={() => setReaderBarHidden(!readerBarHidden)}
+            />
+          ) : (
+            <HeaderDropdown
+              sort={thread.state.sort}
+              setSort={setSortWrapped}
+              view={thread.state.view}
+              setView={setViewWrapped}
+            />
+          )}
         </Layout.Header.Slot>
       </Layout.Header.Outer>
 
@@ -918,89 +958,99 @@ export function PostThread({
         />
       ) : (
         <FeedFeedbackProvider value={feedFeedback}>
-          <List
-            ref={listRef}
-            data={deferredSlices}
-            renderItem={renderItem}
-            keyExtractor={keyExtractor}
-            onContentSizeChange={platform({
-              web: onContentSizeChangeWebOnly,
-              default: onContentSizeChangeNativeOnly,
-            })}
-            onStartReached={onStartReached}
-            onEndReached={onEndReached}
-            onEndReachedThreshold={2}
-            onStartReachedThreshold={1}
-            onScrollOffsetChange={handleScrollOffsetChange}
-            onItemSeen={(item: ReaderItem) => {
-              // Track post:view for parent posts and replies (non-anchor posts)
-              if (item.type === 'threadPost' && item.depth !== 0) {
-                trackThreadItemView(item.value.post)
-              } else if (item.type === 'readerSegment') {
-                trackThreadItemView(item.item.value.post)
-              }
-            }}
-            /**
-             * NATIVE ONLY
-             * {@link https://reactnative.dev/docs/scrollview#maintainvisiblecontentposition}
-             */
-            maintainVisibleContentPosition={
-              disableIosVisiblePositionMaintenance
-                ? undefined
-                : {minIndexForVisible: 0}
-            }
-            /*
-             * The web anchor positioning in onContentSizeChangeWebOnly reads
-             * the parents' layout as they're prepended, so the thread renders
-             * every row on web.
-             */
-            disableVirtualization={IS_WEB}
-            desktopFixedHeight
-            sideBorders={false}
-            ListFooterComponent={
-              <ThreadAlsoLiked
-                posts={visibleAlsoLikedPosts}
-                visible={alsoLikedVisible}
-                collapsed={alsoLikedCollapsed}
-                isLoading={alsoLiked.isLoading}
-                showLoadingState={
-                  !alsoLikedCollapsed &&
-                  !alsoLiked.error &&
-                  visibleAlsoLikedPosts.length === 0 &&
-                  (!alsoLiked.isFetched ||
-                    alsoLiked.isLoading ||
-                    (alsoLiked.hasNextPage && alsoLiked.isFetchingNextPage))
+          <ReaderFocusProvider value={readerFocus.value}>
+            <List
+              ref={listRef}
+              data={deferredSlices}
+              renderItem={renderItem}
+              keyExtractor={keyExtractor}
+              onContentSizeChange={platform({
+                web: onContentSizeChangeWebOnly,
+                default: onContentSizeChangeNativeOnly,
+              })}
+              onLayout={native((event: LayoutChangeEvent) => {
+                listHeight.current = event.nativeEvent.layout.height
+              })}
+              onStartReached={onStartReached}
+              onEndReached={onEndReached}
+              onEndReachedThreshold={2}
+              onStartReachedThreshold={1}
+              onScrollOffsetChange={handleScrollOffsetChange}
+              onItemSeen={(item: ReaderItem) => {
+                // Track post:view for parent posts and replies (non-anchor posts)
+                if (item.type === 'threadPost' && item.depth !== 0) {
+                  trackThreadItemView(item.value.post)
+                } else if (item.type === 'readerBlock') {
+                  for (const part of item.parts) {
+                    trackThreadItemView(part.value.post)
+                  }
                 }
-                isFetchingNextPage={alsoLiked.isFetchingNextPage}
-                error={alsoLiked.error}
-                onRetry={retryAlsoLiked}
-                headerRef={alsoLikedHeaderRef}
-                onToggleCollapsed={toggleAlsoLikedCollapsed}
-                spacerHeight={platform({
-                  web: defaultListFooterHeight,
-                  default: deferParents
-                    ? windowHeight * 2
-                    : defaultListFooterHeight,
-                })}
-                isTombstoneView={isTombstoneView}
-              />
-            }
-            initialNumToRender={initialNumToRender}
-            /**
-             * Default: 21
-             *
-             * Smaller for placeholder data so we don't waste time rendering skeletons
-             */
-            windowSize={thread.state.isPlaceholderData ? 1 : 7}
-            /**
-             * Default: 10
-             */
-            maxToRenderPerBatch={5}
-            /**
-             * Default: 50
-             */
-            updateCellsBatchingPeriod={100}
-          />
+              }}
+              /**
+               * NATIVE ONLY
+               * {@link https://reactnative.dev/docs/scrollview#maintainvisiblecontentposition}
+               */
+              maintainVisibleContentPosition={
+                disableIosVisiblePositionMaintenance
+                  ? undefined
+                  : {minIndexForVisible: 0}
+              }
+              /*
+               * The web anchor positioning in onContentSizeChangeWebOnly reads
+               * the parents' layout as they're prepended, so the thread renders
+               * every row on web.
+               */
+              disableVirtualization={IS_WEB}
+              desktopFixedHeight
+              sideBorders={false}
+              ListFooterComponent={
+                <ThreadAlsoLiked
+                  posts={visibleAlsoLikedPosts}
+                  visible={alsoLikedVisible}
+                  collapsed={alsoLikedCollapsed}
+                  isLoading={alsoLiked.isLoading}
+                  showLoadingState={
+                    !alsoLikedCollapsed &&
+                    !alsoLiked.error &&
+                    visibleAlsoLikedPosts.length === 0 &&
+                    (!alsoLiked.isFetched ||
+                      alsoLiked.isLoading ||
+                      (alsoLiked.hasNextPage && alsoLiked.isFetchingNextPage))
+                  }
+                  isFetchingNextPage={alsoLiked.isFetchingNextPage}
+                  error={alsoLiked.error}
+                  onRetry={retryAlsoLiked}
+                  headerRef={alsoLikedHeaderRef}
+                  onToggleCollapsed={toggleAlsoLikedCollapsed}
+                  spacerHeight={platform({
+                    web: defaultListFooterHeight,
+                    default: deferParents
+                      ? windowHeight * 2
+                      : defaultListFooterHeight,
+                  })}
+                  isTombstoneView={isTombstoneView}
+                />
+              }
+              initialNumToRender={initialNumToRender}
+              /**
+               * Default: 21
+               *
+               * Smaller for placeholder data so we don't waste time rendering skeletons
+               */
+              windowSize={thread.state.isPlaceholderData ? 1 : 7}
+              /**
+               * Default: 10
+               */
+              maxToRenderPerBatch={5}
+              /**
+               * Default: 50
+               */
+              updateCellsBatchingPeriod={100}
+              contentContainerStyle={
+                showReaderBar ? {paddingBottom: READER_BAR_SPACE} : undefined
+              }
+            />
+          </ReaderFocusProvider>
         </FeedFeedbackProvider>
       )}
 
@@ -1011,63 +1061,23 @@ export function PostThread({
           <MobileComposePrompt onPressReply={onReplyToAnchor} />
         )}
 
-      {showHideRepliesButton && (
-        <ReaderHideRepliesButton onPress={() => toggleSeam(expandedSeamUri)} />
+      {/*
+       * Scrolled into Also liked, the thread is off screen, so the bar would
+       * act on a post the user can't see. Those posts have their own actions.
+       */}
+      {showReaderBar && focusedPart && !isAlsoLikedFocused && (
+        <ReaderBar
+          part={focusedPart}
+          position={focusedPartIndex + 1}
+          total={readerTotal}
+          threadgateRecord={thread.data.threadgate?.record ?? undefined}
+          onPostSuccess={optimisticOnPostReply}
+        />
       )}
     </PostThreadContextProvider>
   )
 }
 
-/**
- * Floating pill shown while a reader seam is expanded to show replies, so
- * they can be collapsed from anywhere without scrolling back to the seam.
- */
-function ReaderHideRepliesButton({onPress}: {onPress: () => void}) {
-  const t = useTheme()
-  const {t: l} = useLingui()
-  const {footerHeight} = useShellLayout()
-  const enableSquareButtons = useEnableSquareButtons()
-
-  const animatedStyle = useAnimatedStyle(() => {
-    return {
-      bottom: footerHeight.get() + tokens.space.lg,
-    }
-  })
-
-  return (
-    <Animated.View
-      entering={FadeIn.duration(150)}
-      pointerEvents="box-none"
-      style={[a.fixed, a.left_0, a.right_0, a.align_center, animatedStyle]}>
-      <Button label={l`Hide replies`} onPress={onPress} hitSlop={HITSLOP_10}>
-        {({hovered, pressed}) => (
-          <View
-            style={[
-              a.flex_row,
-              a.align_center,
-              a.gap_xs,
-              a.px_lg,
-              a.py_sm,
-              getShapeStyle(enableSquareButtons, a.rounded_sm, a.rounded_full),
-              a.border,
-              t.atoms.shadow_sm,
-              t.atoms.border_contrast_low,
-              hovered || pressed ? t.atoms.bg_contrast_25 : t.atoms.bg,
-            ]}>
-            <ChevronTopIcon
-              size="sm"
-              style={[t.atoms.text_contrast_medium]}
-              aria-hidden
-            />
-            <Text style={[a.text_sm, a.font_semi_bold]}>
-              <Trans>Hide replies</Trans>
-            </Text>
-          </View>
-        )}
-      </Button>
-    </Animated.View>
-  )
-}
 function MobileComposePrompt({onPressReply}: {onPressReply: () => unknown}) {
   const {footerHeight} = useShellLayout()
 
@@ -1086,60 +1096,4 @@ function MobileComposePrompt({onPressReply}: {onPressReply: () => unknown}) {
 
 const keyExtractor = (item: ReaderItem) => {
   return item.key
-}
-
-type ViewRect = {
-  x: number
-  y: number
-  width: number
-  height: number
-}
-
-function measureViewRect(
-  view: HostInstance | null,
-  cb: (rect: ViewRect | null) => void,
-) {
-  const target = view
-  if (!target) {
-    cb(null)
-    return
-  }
-
-  if (typeof target.measureInWindow === 'function') {
-    target.measureInWindow(
-      (x: number, y: number, width: number, height: number) => {
-        cb({x, y, width, height})
-      },
-    )
-    return
-  }
-
-  if (typeof target.getBoundingClientRect === 'function') {
-    const rect = target.getBoundingClientRect()
-    cb({
-      x: rect.left,
-      y: rect.top,
-      width: rect.width,
-      height: rect.height,
-    })
-    return
-  }
-
-  if (typeof target.measure === 'function') {
-    target.measure(
-      (
-        _x: number,
-        _y: number,
-        width: number,
-        height: number,
-        pageX: number,
-        pageY: number,
-      ) => {
-        cb({x: pageX, y: pageY, width, height})
-      },
-    )
-    return
-  }
-
-  cb(null)
 }
