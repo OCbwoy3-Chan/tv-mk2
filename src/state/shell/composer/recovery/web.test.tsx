@@ -23,6 +23,7 @@ const mockMediaStorage = new Map<string, Record<string, Blob>>()
 let mockReadRecovery: typeof readRecovery | undefined
 const mockSwitchOpen = jest.fn()
 let mockSwitchPrompt: {
+  hasPoll: boolean
   onMove: () => void
   onSaveAndStartNew: () => void
   onClose: () => void
@@ -645,7 +646,13 @@ it('reopens a minimized session when opened without anything new', () => {
 function summary(
   overrides: Partial<ReturnType<ComposerHandle['getSummary']>> = {},
 ) {
-  return {isEmpty: false, preview: 'my post', canSaveDraft: true, ...overrides}
+  return {
+    isEmpty: false,
+    preview: 'my post',
+    canSaveDraft: true,
+    hasPoll: false,
+    ...overrides,
+  }
 }
 
 it('replaces an empty minimized session without asking', () => {
@@ -680,16 +687,35 @@ it('reopens a minimized reply to the same post without asking', () => {
 
 it('saves the minimized session as a draft before starting another', async () => {
   const saveDraft = jest.fn(() => Promise.resolve(true))
-  const session = observeComposer({getSummary: () => summary(), saveDraft})
+  const session = observeComposer({
+    getSummary: () => summary({hasPoll: true}),
+    saveDraft,
+  })
   act(() => session.open!({text: 'first post'}))
   act(() => session.controls!.minimizeComposer())
   act(() => session.open!({quote: targetPost()}))
+  expect(mockSwitchPrompt.hasPoll).toBe(true)
   act(() => mockSwitchPrompt.onSaveAndStartNew())
 
   await waitFor(() => expect(session.state?.quote).toBeDefined())
   expect(saveDraft).toHaveBeenCalledTimes(1)
   expect(session.state?.text).toBeUndefined()
   expect(session.state?.isMinimized).toBeFalsy()
+})
+
+it('keeps the minimized post’s quote when moving it to a reply', () => {
+  const session = observeComposer({
+    getSummary: () =>
+      summary({quoteUri: 'https://witchsky.app/profile/c/post/q'}),
+    saveDraft: jest.fn(),
+  })
+  act(() => session.open!({text: 'quoting carol'}))
+  act(() => session.controls!.minimizeComposer())
+  act(() => session.open!({replyTo: {...targetPost(), text: 'target post'}}))
+  act(() => mockSwitchPrompt.onMove())
+
+  expect(session.state?.replyTo?.uri).toBe(targetPost().uri)
+  expect(session.state?.target?.keepQuote).toBe(true)
 })
 
 it('does not create a session when minimizing or restoring a closed composer', () => {
@@ -749,7 +775,10 @@ it.each(['replyTo', 'quote'] as const)(
 
     expect(session.state?.isMinimized).toBe(false)
     expect(session.state?.recoveredState).toBe(recoveredState)
-    expect(session.state?.target).toEqual(target)
+    expect(session.state?.target).toEqual({
+      ...target,
+      keepQuote: kind === 'replyTo',
+    })
     expect(session.state?.[kind]?.uri).toBe(post.uri)
     expect(session.state?.onPost).toBe(onPost)
   },

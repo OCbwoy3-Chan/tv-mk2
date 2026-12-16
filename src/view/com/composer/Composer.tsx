@@ -389,6 +389,7 @@ export const ComposePost = ({
   const textInputRef = useRef<TextInputRef>(null)
   const discardPromptControl = Prompt.usePromptControl()
   const altTextEditors = useAltTextEditors()
+  const removeReplyPromptControl = Prompt.usePromptControl()
   const emptyPostsPromptControl = Prompt.usePromptControl()
   const missingAltTextPromptControl = Prompt.usePromptControl()
   const skipEmptyConfirmedRef = useRef(false)
@@ -547,10 +548,12 @@ export const ComposePost = ({
     if (!target) return
     setReplyTo(target.replyTo)
     setReplyToLanguages(target.replyTo?.langs ?? [])
-    composerDispatch({
-      type: 'retarget',
-      quoteUri: target.quote?.uri ?? target.quoteUri,
-    })
+    if (!target.keepQuote) {
+      composerDispatch({
+        type: 'retarget',
+        quoteUri: target.quote?.uri ?? target.quoteUri,
+      })
+    }
   }, [target, composerDispatch])
 
   /*
@@ -1237,6 +1240,7 @@ export const ComposePost = ({
       replyToUri: replyTo?.uri,
       quoteUri: thread.posts[0].embed.quote?.uri,
       canSaveDraft: allPostsWithinLimit,
+      hasPoll,
     }
   })
   const saveDraftForShell = useNonReactiveCallback(async () => {
@@ -2066,10 +2070,7 @@ export const ComposePost = ({
             {replyTo ? (
               <ComposerReplyTo
                 replyTo={replyTo}
-                onRemove={() => {
-                  setReplyTo(undefined)
-                  setReplyToLanguages([])
-                }}
+                onRemove={removeReplyPromptControl.open}
               />
             ) : undefined}
             {thread.posts.map((post, index) => (
@@ -2117,6 +2118,19 @@ export const ComposePost = ({
             onDiscard={handleDiscard}
           />
 
+          {replyTo && (
+            <Prompt.Basic
+              control={removeReplyPromptControl}
+              title={l`Detach post?`}
+              description={l`Your post will appear on its own instead of as a reply. This can’t be undone.`}
+              confirmButtonCta={l`Detach`}
+              confirmButtonColor="negative_subtle"
+              onConfirm={() => {
+                setReplyTo(undefined)
+                setReplyToLanguages([])
+              }}
+            />
+          )}
           <Prompt.Basic
             control={emptyPostsPromptControl}
             title={l`Skip empty posts?`}
@@ -2825,6 +2839,8 @@ function ComposerEmbeds({
   clearVideo: () => void
   isActivePost: boolean
 }) {
+  const {t: l} = useLingui()
+  const removeQuotePromptControl = Prompt.usePromptControl()
   const video = embed.media?.type === 'video' ? embed.media.video : null
   return (
     <>
@@ -2933,8 +2949,16 @@ function ComposerEmbeds({
           <View style={[a.relative]}>
             <LazyQuoteEmbed uri={embed.quote.uri} linkDisabled />
             <ExternalEmbedRemoveBtn
-              onRemove={() => dispatch({type: 'embed_remove_quote'})}
+              onRemove={removeQuotePromptControl.open}
               style={{top: 16}}
+            />
+            <Prompt.Basic
+              control={removeQuotePromptControl}
+              title={l`Detach post?`}
+              description={l`Your post will no longer quote this post. This can’t be undone.`}
+              confirmButtonCta={l`Detach`}
+              confirmButtonColor="negative_subtle"
+              onConfirm={() => dispatch({type: 'embed_remove_quote'})}
             />
           </View>
         </View>

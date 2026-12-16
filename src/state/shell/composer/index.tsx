@@ -122,7 +122,10 @@ export interface ComposerOpts {
   editPost?: app.bsky.feed.defs.PostView
 }
 
-type ComposerTarget = Pick<ComposerOpts, 'replyTo' | 'quote' | 'quoteUri'>
+type ComposerTarget = Pick<ComposerOpts, 'replyTo' | 'quote' | 'quoteUri'> & {
+  /** Leave the post's quote as it is, rather than set it from `quote`. */
+  keepQuote?: boolean
+}
 type StateContext =
   | (ComposerOpts & {
       isMinimized?: boolean
@@ -148,6 +151,7 @@ export type ComposerHandle = {
     replyToUri?: string
     quoteUri?: string
     canSaveDraft: boolean
+    hasPoll: boolean
   }
   /** Saves the composition as a draft, without closing. */
   saveDraft: () => Promise<boolean>
@@ -393,17 +397,24 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
             }}
             preview={pendingTarget?.summary?.preview}
             canSaveDraft={!!pendingTarget?.summary?.canSaveDraft}
+            hasPoll={!!pendingTarget?.summary?.hasPoll}
             onClose={() => setPendingTarget(undefined)}
             onMove={() => {
               if (!pendingTarget) return
               const {opts, session} = pendingTarget
+              /*
+               * Replying keeps the post's quote; quoting replaces it. Either
+               * way, a reply it had goes.
+               */
+              const keepQuote = !opts.quote && !opts.quoteUri
               setState(previous =>
                 previous === session
                   ? {
                       ...previous,
                       replyTo: opts.replyTo,
-                      quote: opts.quote,
-                      quoteUri: opts.quoteUri,
+                      ...(keepQuote
+                        ? {}
+                        : {quote: opts.quote, quoteUri: opts.quoteUri}),
                       onPost: opts.onPost,
                       onPostSuccess: opts.onPostSuccess,
                       logContext: opts.logContext,
@@ -411,6 +422,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
                         replyTo: opts.replyTo,
                         quote: opts.quote,
                         quoteUri: opts.quoteUri,
+                        keepQuote,
                       },
                       isMinimized: false,
                     }

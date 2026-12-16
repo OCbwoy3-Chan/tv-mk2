@@ -171,7 +171,6 @@ export function Outer({
                   web(a.fixed),
                   a.inset_0,
                   a.px_xl,
-                  webOptions?.alignCenter ? a.justify_center : undefined,
                   a.align_center,
                   {
                     overflowY: 'auto',
@@ -186,6 +185,8 @@ export function Outer({
                  */}
                 <View
                   style={[
+                    // Auto margins center short dialogs without clipping the top of tall ones.
+                    webOptions?.alignCenter && a.my_auto,
                     a.w_full,
                     a.z_20,
                     a.align_center,
