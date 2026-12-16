@@ -15,7 +15,7 @@ import {CalendarDays_Stroke2_Corner0_Rounded as CalendarIcon} from '#/components
 import {CirclePlus_Stroke2_Corner0_Rounded as CirclePlusIcon} from '#/components/icons/CirclePlus'
 import {type Props as SVGIconProps} from '#/components/icons/common'
 import {DotGrid3x1_Stroke2_Corner0_Rounded as DotsIcon} from '#/components/icons/DotGrid'
-import {Poll_Stroke2_Corner0_Rounded as PollIcon} from '#/components/icons/Poll'
+import {PollBars_Stroke2_Corner0_Rounded as PollIcon} from '#/components/icons/PollBars'
 import {CloseQuote_Stroke2_Corner0_Rounded as CloseQuoteIcon} from '#/components/icons/Quote'
 import {Reply_Stroke2_Corner0_Rounded as ReplyIcon} from '#/components/icons/Reply'
 import {Warning_Stroke2_Corner0_Rounded as WarningIcon} from '#/components/icons/Warning'

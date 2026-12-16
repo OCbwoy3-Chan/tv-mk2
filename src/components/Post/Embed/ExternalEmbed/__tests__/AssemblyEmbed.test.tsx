@@ -20,8 +20,8 @@ jest.mock('#/components/Typography', () => {
   const {Text} = require('react-native')
   return {Text}
 })
-jest.mock('#/components/icons/Poll', () => ({
-  Poll_Stroke2_Corner0_Rounded: () => null,
+jest.mock('#/components/icons/PollBars', () => ({
+  PollBars_Stroke2_Corner0_Rounded: () => null,
 }))
 jest.mock('#/state/preferences/enable-square-buttons', () => ({
   useEnableSquareButtons: () => false,

@@ -18,7 +18,7 @@ import {STALE} from '#/state/queries'
 import {usePreferencesQuery} from '#/state/queries/preferences'
 import {createQueryKey} from '#/state/queries/util'
 import {useAppviewClient, useSession} from '#/state/session'
-import {isLive} from '#/screens/Atmosphere/activity/components/LivestreamCard'
+import {isLive} from '#/screens/Atmosphere/activity/isLive'
 import {moderateActivity} from '#/screens/Atmosphere/activity/moderation'
 import {
   type ActivityRow,

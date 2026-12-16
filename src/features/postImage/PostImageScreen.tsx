@@ -138,10 +138,7 @@ function PostImage({
     frame.width > 0
       ? Math.min(area.width / frame.width, area.height / frame.height)
       : 0
-  /*
-   * Hidden until the clouds load, so the sky doesn't fill in after the preview
-   * appears, and nothing is shared without them.
-   */
+  /** Keep the preview hidden while the card assets load. */
   const [isReady, setIsReady] = useState(false)
   const previewOpacity = useSharedValue(0)
   const previewStyle = useAnimatedStyle(() => ({

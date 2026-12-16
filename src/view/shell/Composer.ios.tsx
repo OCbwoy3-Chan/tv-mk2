@@ -70,15 +70,15 @@ export function Composer() {
       <TooltipSheetCompatProvider>
         {editPost ? (
           renderPresentation(
-            <EditPostComposer post={editPost} cancelRef={ref} />,
+            <EditPostComposer cancelRef={ref} post={editPost} />,
           )
-        ) : (
+        ) : state ? (
           <ComposePost
             {...state}
             cancelRef={ref}
             renderPresentation={renderPresentation}
           />
-        )}
+        ) : null}
       </TooltipSheetCompatProvider>
     </BreakpointWidthContext>
   )

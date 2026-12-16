@@ -2,7 +2,14 @@ import {View} from 'react-native'
 import {Image} from 'expo-image'
 import {Plural} from '@lingui/react/macro'
 
+import {getShapeRadius, getShapeStyle} from '#/lib/shapes'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
+import {useEnableSquareAvatars} from '#/state/preferences/enable-square-avatars'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
+import {
+  maybeModifyImageCdnHost,
+  useImageCdnHost,
+} from '#/state/preferences/image-cdn-host'
 import {atoms as a, useTheme} from '#/alf'
 import {AvatarStack} from '#/components/AvatarStack'
 import {ChainLink_Stroke2_Corner0_Rounded as ChainLinkIcon} from '#/components/icons/ChainLink'
@@ -19,24 +26,34 @@ export function AppIdentity({
   size?: 'sm' | 'lg'
 }) {
   const t = useTheme()
+  const shape = useEnableSquareButtons()
+  const avatarShape = useEnableSquareAvatars()
+  const imageCdnHost = useImageCdnHost()
   const categories = useAtmosphereAppCategories()
   const category = categories.find(({key}) => key === app.category)?.label
   const {logoSize, titleStyle} = {
     sm: {logoSize: 48, titleStyle: a.text_lg},
     lg: {logoSize: 64, titleStyle: a.text_2xl},
   }[size]
+  const logoRadius = {
+    borderRadius: getShapeRadius(
+      avatarShape,
+      a.rounded_lg.borderRadius,
+      a.rounded_lg.borderRadius,
+    ),
+  }
 
   return (
     <View style={[a.flex_row, a.align_center, a.gap_md]}>
       {app.logo ? (
         <View style={[a.relative, {width: logoSize, height: logoSize}]}>
           <Image
-            source={app.logo}
+            source={maybeModifyImageCdnHost(app.logo, imageCdnHost)}
             contentFit="cover"
-            style={[a.rounded_lg, {width: logoSize, height: logoSize}]}
+            style={[logoRadius, {width: logoSize, height: logoSize}]}
             accessible={false}
           />
-          <MediaInsetBorder style={a.rounded_lg} />
+          <MediaInsetBorder style={logoRadius} />
         </View>
       ) : undefined}
       <View style={[a.flex_1, a.gap_2xs]}>
@@ -53,7 +70,7 @@ export function AppIdentity({
                 a.flex_shrink_0,
                 a.px_sm,
                 a.py_2xs,
-                a.rounded_full,
+                getShapeStyle(shape, a.rounded_xs, a.rounded_full),
                 t.atoms.bg_contrast_200,
                 {backgroundColor: t.palette.primary_100},
               ]}>

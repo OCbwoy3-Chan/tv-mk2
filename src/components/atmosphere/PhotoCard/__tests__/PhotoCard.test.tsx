@@ -23,7 +23,15 @@ jest.mock('#/alf', () => ({
     jest.requireActual<typeof import('@bsky.app/alf')>('@bsky.app/alf').utils,
 }))
 jest.mock('react-native-reanimated', () => ({useReducedMotion: () => false}))
-jest.mock('expo-image', () => ({Image: () => null}))
+jest.mock('expo-image', () => {
+  const {View} =
+    jest.requireActual<typeof import('react-native')>('react-native')
+  return {Image: (props: object) => <View {...props} testID="card-image" />}
+})
+jest.mock('#/state/preferences/image-cdn-host', () => ({
+  ...jest.requireActual('#/state/preferences/image-cdn-host'),
+  useImageCdnHost: () => 'https://images.example',
+}))
 jest.mock('expo-linear-gradient', () => {
   const {View} =
     jest.requireActual<typeof import('react-native')>('react-native')
@@ -149,4 +157,29 @@ it('keeps profile actions separate from gallery clicks', () => {
   expect(mockFeedback).toHaveBeenCalledWith(
     'app.bsky.feed.defs#clickthroughItem',
   )
+})
+
+it('routes Atmosphere images through the configured blob proxy', () => {
+  render(
+    <PhotoCard
+      view={{
+        ...view,
+        items: [
+          {
+            $type: 'app.bsky.embed.external#viewGalleryImage',
+            thumbnail:
+              'https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:author/cid@jpeg',
+            fullsize:
+              'https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:author/cid@jpeg',
+          },
+        ],
+      }}
+    />,
+  )
+  expect(
+    screen.getByTestId('card-image', {includeHiddenElements: true}).props
+      .source,
+  ).toEqual({
+    uri: 'https://images.example/img/feed_thumbnail/plain/did:plc:author/cid@jpeg',
+  })
 })

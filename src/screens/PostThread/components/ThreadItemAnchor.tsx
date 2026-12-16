@@ -746,7 +746,7 @@ function ExpandedPostDetails({
 
   /*
    * The via client is left out of the date's measured width and is capped
-   * to whatever room the reply setting and view count leave, so a long
+   * to whatever room the reply setting and post meta leave, so a long
    * client name gets cut off rather than wrapping them onto a new line.
    * Native layout snaps sizes to the pixel grid, so onLayout can report a
    * fraction less than a sibling really takes; the spare point keeps that

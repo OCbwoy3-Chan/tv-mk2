@@ -3,8 +3,14 @@ import {Image} from 'expo-image'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {makeProfileLink} from '#/lib/routes/links'
+import {getShapeRadius, getShapeStyle} from '#/lib/shapes'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
+import {
+  maybeModifyImageCdnHost,
+  useImageCdnHost,
+} from '#/state/preferences/image-cdn-host'
 import {useLogContentPress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
 import {AppName} from '#/components/atmosphere/AppName'
@@ -38,6 +44,7 @@ export function DocumentListItem({
 }) {
   const {t: l} = useLingui()
   const t = useTheme()
+  const shape = useEnableSquareButtons()
   const label = view.title || l`Open link to ${toNiceDomain(view.uri)}`
   const linkProps = {
     to: view.uri,
@@ -56,7 +63,10 @@ export function DocumentListItem({
         <Link
           {...linkProps}
           testID="documentListItemImage"
-          style={[a.rounded_sm, a.overflow_hidden]}>
+          style={[
+            getShapeStyle(shape, a.rounded_sm, a.rounded_sm),
+            a.overflow_hidden,
+          ]}>
           <Thumbnail view={view} />
         </Link>
       }
@@ -84,6 +94,15 @@ export function DocumentListItem({
 
 function Thumbnail({view}: {view: app.bsky.embed.external.ViewArticle}) {
   const t = useTheme()
+  const shape = useEnableSquareButtons()
+  const imageCdnHost = useImageCdnHost()
+  const rounded = {
+    borderRadius: getShapeRadius(
+      shape,
+      a.rounded_sm.borderRadius,
+      a.rounded_sm.borderRadius,
+    ),
+  }
   const theme = view.publisher && getLegiblePublicationTheme(view.publisher)
   // Wide, like the image on the article's card.
   const size = {
@@ -95,13 +114,13 @@ function Thumbnail({view}: {view: app.bsky.embed.external.ViewArticle}) {
     return (
       <View style={size}>
         <Image
-          source={{uri: view.image}}
+          source={{uri: maybeModifyImageCdnHost(view.image, imageCdnHost)}}
           contentFit="cover"
           accessibilityIgnoresInvertColors
           loading="lazy"
-          style={[a.rounded_sm, size]}
+          style={[rounded, size]}
         />
-        <MediaInsetBorder style={a.rounded_sm} />
+        <MediaInsetBorder style={rounded} />
       </View>
     )
   }
@@ -110,7 +129,7 @@ function Thumbnail({view}: {view: app.bsky.embed.external.ViewArticle}) {
       style={[
         a.align_center,
         a.justify_center,
-        a.rounded_sm,
+        rounded,
         t.atoms.bg_contrast_50,
         theme && {backgroundColor: theme.accent},
         size,

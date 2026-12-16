@@ -4,9 +4,15 @@ import {Trans, useLingui} from '@lingui/react/macro'
 
 import {useHaptics} from '#/lib/haptics'
 import {makeProfileLink} from '#/lib/routes/links'
+import {getShapeStyle} from '#/lib/shapes'
 import {shareUrl} from '#/lib/sharing'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
+import {
+  maybeModifyImageCdnHost,
+  useImageCdnHost,
+} from '#/state/preferences/image-cdn-host'
 import {useLogContentPress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
 import {AppName} from '#/components/atmosphere/AppName'
@@ -71,9 +77,12 @@ export function Document({
   const {t: l} = useLingui()
   const t = useTheme()
   const haptics = useHaptics()
+  const shape = useEnableSquareButtons()
+  const imageCdnHost = useImageCdnHost()
   const author = getAssociatedProfile(view.associatedProfiles)
   const label = view.title || l`Open link to ${toNiceDomain(view.uri)}`
   const hasImage = variant !== 'compact' && !!view.image
+  const image = view.image && maybeModifyImageCdnHost(view.image, imageCdnHost)
   const headerTheme =
     view.publisher && getLegiblePublicationTheme(view.publisher)
 
@@ -99,10 +108,11 @@ export function Document({
   return (
     <View
       testID="document"
+      {...{dataSet: {keyboardNavigationItem: 'true'}}}
       style={[
         a.w_full,
         a.overflow_hidden,
-        a.rounded_lg,
+        getShapeStyle(shape, a.rounded_lg, a.rounded_lg),
         a.border,
         t.atoms.bg,
         t.atoms.border_contrast_low,
@@ -115,7 +125,7 @@ export function Document({
           label={label}
           style={[a.w_full, a.aspect_card, t.atoms.bg_contrast_25]}>
           <Image
-            source={{uri: view.image}}
+            source={{uri: image}}
             contentFit="cover"
             accessibilityIgnoresInvertColors
             loading="lazy"
@@ -201,7 +211,7 @@ export function Document({
             a.mx_sm,
             a.mb_sm,
             a.p_sm,
-            a.rounded_md,
+            getShapeStyle(shape, a.rounded_md, a.rounded_md),
             a.border,
             t.atoms.bg_contrast_25,
             t.atoms.border_contrast_low,

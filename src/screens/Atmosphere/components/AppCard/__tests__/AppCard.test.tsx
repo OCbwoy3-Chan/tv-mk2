@@ -191,7 +191,7 @@ describe('AppCard', () => {
 
     expect(
       screen.getByTestId('featuredAppProfile').props.accessibilityValue,
-    ).toEqual({text: '/profile/app.test'})
+    ).toEqual({text: '/profile/did:plc:6ayddqghxhciedbaofoxkcbs'})
   })
 
   it('hides Website without a url', () => {

@@ -322,6 +322,8 @@ function LightboxGallery({
             <Menu.Item
               label={l`Download image`}
               onPress={() => {
+                // On web this only starts a browser download, so success
+                // can't be confirmed here.
                 saveImageToMediaLibrary({
                   uri: img.uri,
                   downloadName: img.downloadName,

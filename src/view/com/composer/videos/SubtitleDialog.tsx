@@ -148,6 +148,7 @@ function SubtitleDialogInner({
               ) {
                 e.preventDefault()
                 e.stopPropagation()
+                // Closing the dialog saves the alt text
                 if (!isOverMaxLength) {
                   control.close()
                 }

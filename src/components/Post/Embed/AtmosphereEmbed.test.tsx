@@ -32,6 +32,7 @@ jest.mock('#/analytics', () => ({
 }))
 jest.mock('#/alf', () => ({
   atoms: {mt_sm: {marginTop: 8}},
+  platform: () => undefined,
   web: () => undefined,
 }))
 jest.mock('#/view/com/util/EventStopper', () => {
@@ -111,7 +112,33 @@ jest.mock('./PostPlaceholder', () => {
   return {PostPlaceholder: Text}
 })
 // Unrelated embed types and post chrome aren't exercised here.
-jest.mock('#/lib/at-card', () => ({getEmbedCreator: () => undefined}))
+jest.mock('#/lib/at-card', () => ({
+  getEmbedCreator: () => undefined,
+  getLinkAssociatedRefs: () => undefined,
+}))
+// Witchsky-only embeds, which these tests never render
+jest.mock('#/components/Post/Embed/ThemeEmbed', () => ({}))
+jest.mock('#/components/Post/Embed/ThemeEmbed/utils', () => ({
+  isThemeEmbed: () => false,
+}))
+jest.mock('#/features/events/components/EventEmbed', () => ({}))
+jest.mock('#/features/events/url', () => ({
+  eventFromRefs: () => undefined,
+  parseEventUrl: () => undefined,
+}))
+jest.mock('#/features/tokimeki/components/TokimekiPollEmbed', () => ({}))
+jest.mock('#/features/tokimeki/parse', () => ({
+  parseTokimekiPollUrl: () => undefined,
+  tokimekiPollFromRefs: () => undefined,
+}))
+jest.mock('#/features/pollblue/components/PostPoll', () => ({}))
+jest.mock('#/components/PostTags', () => ({}))
+jest.mock('#/state/preferences/direct-fetch-records', () => ({
+  useDirectFetchRecords: () => false,
+}))
+jest.mock('#/state/queries/direct-fetch-record', () => ({
+  useDirectFetchEmbedRecord: () => ({data: undefined}),
+}))
 jest.mock('#/lib/routes/links', () => ({}))
 jest.mock('#/state/queries/profile', () => ({}))
 jest.mock('#/state/session', () => ({}))

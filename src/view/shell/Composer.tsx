@@ -43,9 +43,9 @@ export function Composer() {
       </Animated.View>
     ) : null
 
-  return state.editPost ? (
-    renderPresentation(<EditPostComposer post={state.editPost} />)
-  ) : (
-    <ComposePost {...state} renderPresentation={renderPresentation} />
-  )
+  if (state.editPost) {
+    return renderPresentation(<EditPostComposer post={state.editPost} />)
+  }
+
+  return <ComposePost {...state} renderPresentation={renderPresentation} />
 }

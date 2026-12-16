@@ -5,7 +5,7 @@ import {useTheme} from '#/alf'
 import {Button} from '#/components/Button'
 import {CalendarDays_Stroke2_Corner0_Rounded as CalendarIcon} from '#/components/icons/CalendarDays'
 import {DotGrid3x1_Stroke2_Corner0_Rounded as DotsIcon} from '#/components/icons/DotGrid'
-import {Poll_Stroke2_Corner0_Rounded as PollIcon} from '#/components/icons/Poll'
+import {PollBars_Stroke2_Corner0_Rounded as PollIcon} from '#/components/icons/PollBars'
 import * as Menu from '#/components/Menu'
 import {useAnalytics} from '#/analytics'
 

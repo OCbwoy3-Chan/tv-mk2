@@ -6,8 +6,8 @@ import {Plural, Trans} from '@lingui/react/macro'
 
 import {HITSLOP_10, MAX_ALT_TEXT} from '#/lib/constants'
 import {parseAltFromGIFDescription} from '#/lib/gif-alt-text'
-import {getShapeRadius} from '#/lib/shapes'
 import {isIMEComposing} from '#/lib/ime'
+import {getShapeRadius} from '#/lib/shapes'
 import {
   type EmbedPlayerParams,
   parseEmbedPlayerFromUrl,

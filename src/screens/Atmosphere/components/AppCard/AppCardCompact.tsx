@@ -1,6 +1,8 @@
 import {View} from 'react-native'
 import {useLingui} from '@lingui/react/macro'
 
+import {getShapeRadius} from '#/lib/shapes'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {type AppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
@@ -26,6 +28,7 @@ export function AppCardCompact({
 }) {
   const {t: l} = useLingui()
   const t = useTheme()
+  const shape = useEnableSquareButtons()
   const ax = useAnalytics()
   const metricContext = useAtmosphereMetricContext()
   const control = useDialogControl()
@@ -35,6 +38,7 @@ export function AppCardCompact({
   return (
     <>
       <Button
+        {...{dataSet: {keyboardNavigationItem: 'true'}}}
         testID="appCardCompact"
         label={l`View details for ${app.title}`}
         accessibilityHint=""
@@ -56,7 +60,7 @@ export function AppCardCompact({
           a.border,
           t.atoms.bg_contrast_25,
           t.atoms.border_contrast_low,
-          {borderRadius: 24},
+          {borderRadius: getShapeRadius(shape, 24, 24)},
         ]}>
         {({hovered, pressed}) => (
           <View

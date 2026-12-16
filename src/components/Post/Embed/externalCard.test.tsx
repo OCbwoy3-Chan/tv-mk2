@@ -48,6 +48,15 @@ jest.mock('#/components/StarterPack/StarterPackCard', () => ({}))
 jest.mock('#/view/com/util/Link', () => ({}))
 jest.mock('#/view/com/util/PostMeta', () => ({}))
 jest.mock('#/screens/PostThread/components/ThreadItemPostNumber', () => ({}))
+jest.mock('#/analytics', () => ({
+  useAnalytics: () => ({
+    features: {enabled: () => false, PostAtmosphereEmbedEnable: ''},
+  }),
+}))
+jest.mock('./AtmosphereEmbed', () => ({
+  AtmosphereEmbed: () => null,
+  getAtmosphereEmbedContent: () => undefined,
+}))
 jest.mock('./ChatInviteEmbed', () => ({}))
 jest.mock('./ExternalEmbed', () => ({}))
 jest.mock('./FeedEmbed', () => ({}))

@@ -170,6 +170,7 @@ function Inner({
     }
   }
 
+  // The edit composer can't be minimized, so minimizing goes through cancel
   useImperativeHandle(cancelRef, () => ({
     onPressCancel,
     onPressMinimize: onPressCancel,

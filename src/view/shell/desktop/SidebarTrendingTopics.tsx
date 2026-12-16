@@ -7,7 +7,10 @@ import {
   useTrendingSettings,
   useTrendingSettingsApi,
 } from '#/state/preferences/trending'
-import {useGetTrendsQuery} from '#/state/queries/trending/useGetTrendsQuery'
+import {
+  DEFAULT_LIMIT,
+  useGetTrendsQuery,
+} from '#/state/queries/trending/useGetTrendsQuery'
 import {useTrendingConfig} from '#/state/service-config'
 import {atoms as a, useTheme} from '#/alf'
 import {Button, ButtonIcon} from '#/components/Button'
@@ -35,7 +38,7 @@ function Inner() {
   const ax = useAnalytics()
 
   const {trendingTopicCount: preferredTopicCount} = useTrendingSettings()
-  const trendingTopicCount = Math.min(preferredTopicCount, 7)
+  const trendingTopicCount = Math.min(preferredTopicCount, DEFAULT_LIMIT)
 
   const trendingPrompt = Prompt.usePromptControl()
   const {setTrendingDisabled} = useTrendingSettingsApi()

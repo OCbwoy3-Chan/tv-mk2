@@ -3,6 +3,13 @@ import {Image} from 'expo-image'
 import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 
+import {getShapeRadius, getShapeStyle} from '#/lib/shapes'
+import {useEnableSquareAvatars} from '#/state/preferences/enable-square-avatars'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
+import {
+  maybeModifyImageCdnHost,
+  useImageCdnHost,
+} from '#/state/preferences/image-cdn-host'
 import {AppCard} from '#/screens/Atmosphere/components/AppCard'
 import {
   type FeaturedApp,
@@ -90,6 +97,7 @@ function FeaturedAppsSkeleton() {
 
 function AppCardSkeleton() {
   const t = useTheme()
+  const shape = useEnableSquareButtons()
 
   return (
     <View
@@ -98,9 +106,15 @@ function AppCardSkeleton() {
         a.p_md,
         a.gap_md,
         t.atoms.bg,
-        {width: CARD_WIDTH, borderRadius: 24},
+        {width: CARD_WIDTH, borderRadius: getShapeRadius(shape, 24, 24)},
       ]}>
-      <Skeleton.Block style={[a.w_full, a.rounded_lg, {aspectRatio: 2.15}]} />
+      <Skeleton.Block
+        style={[
+          a.w_full,
+          getShapeStyle(shape, a.rounded_lg, a.rounded_lg),
+          {aspectRatio: 2.15},
+        ]}
+      />
       <View style={[a.flex_row, a.align_center, a.gap_md, a.pt_xs]}>
         <Skeleton.Block style={{width: LOGO_SIZE, height: LOGO_SIZE}} />
         <Skeleton.Col style={[a.gap_2xs]}>
@@ -255,6 +269,15 @@ function ViewMoreApps({
 
 /** Up to two rows of three logos. Placeholder tiles without `logos`. */
 function LogoGrid({logos}: {logos?: {id: string; uri: string}[]}) {
+  const avatarShape = useEnableSquareAvatars()
+  const imageCdnHost = useImageCdnHost()
+  const rounded = {
+    borderRadius: getShapeRadius(
+      avatarShape,
+      a.rounded_md.borderRadius,
+      a.rounded_md.borderRadius,
+    ),
+  }
   const tiles = logos ?? Array.from({length: PREVIEW_LOGO_COUNT}, () => null)
 
   return (
@@ -276,21 +299,21 @@ function LogoGrid({logos}: {logos?: {id: string; uri: string}[]}) {
               {width: PREVIEW_LOGO_SIZE, height: PREVIEW_LOGO_SIZE},
             ]}>
             <Image
-              source={logo.uri}
+              source={maybeModifyImageCdnHost(logo.uri, imageCdnHost)}
               contentFit="cover"
               accessible={false}
               style={[
-                a.rounded_md,
+                rounded,
                 {width: PREVIEW_LOGO_SIZE, height: PREVIEW_LOGO_SIZE},
               ]}
             />
-            <MediaInsetBorder style={a.rounded_md} />
+            <MediaInsetBorder style={rounded} />
           </View>
         ) : (
           <Skeleton.Block
             key={index}
             style={[
-              a.rounded_md,
+              rounded,
               {width: PREVIEW_LOGO_SIZE, height: PREVIEW_LOGO_SIZE},
             ]}
           />

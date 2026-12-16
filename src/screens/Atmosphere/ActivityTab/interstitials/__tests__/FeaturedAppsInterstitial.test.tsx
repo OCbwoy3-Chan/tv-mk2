@@ -228,7 +228,9 @@ it('preserves card content, links, focus, and metrics', () => {
   const website = screen.getByRole('link', {name: 'Visit the Test app website'})
   const profile = screen.getByRole('link', {name: 'View Test app profile'})
   expect(website.props.accessibilityValue).toEqual({text: app.url})
-  expect(profile.props.accessibilityValue).toEqual({text: '/profile/app.test'})
+  expect(profile.props.accessibilityValue).toEqual({
+    text: '/profile/did:plc:6ayddqghxhciedbaofoxkcbs',
+  })
   expect(website.props.tabIndex).toBe(0)
   expect(profile.props.tabIndex).toBe(0)
   fireEvent(website, 'focus')

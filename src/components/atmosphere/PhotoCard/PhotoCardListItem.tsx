@@ -4,7 +4,13 @@ import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {makeProfileLink} from '#/lib/routes/links'
+import {getShapeStyle} from '#/lib/shapes'
 import {sanitizeHandle} from '#/lib/strings/handles'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
+import {
+  maybeModifyImageCdnHost,
+  useImageCdnHost,
+} from '#/state/preferences/image-cdn-host'
 import {atoms as a, useTheme} from '#/alf'
 import {AppName} from '#/components/atmosphere/AppName'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
@@ -155,17 +161,19 @@ function FannedPhotos({images}: {images: ReturnType<typeof getGalleryImages>}) {
 }
 
 function Photo({uri, style}: {uri: string; style: StyleProp<ViewStyle>}) {
+  const shape = useEnableSquareButtons()
+  const imageCdnHost = useImageCdnHost()
+  const rounded = getShapeStyle(shape, a.rounded_sm, a.rounded_sm)
   return (
-    <View
-      style={[a.absolute, a.inset_0, a.overflow_hidden, a.rounded_sm, style]}>
+    <View style={[a.absolute, a.inset_0, a.overflow_hidden, rounded, style]}>
       <Image
-        source={{uri}}
+        source={{uri: maybeModifyImageCdnHost(uri, imageCdnHost)}}
         contentFit="cover"
         accessibilityIgnoresInvertColors
         loading="lazy"
         style={[a.absolute, a.inset_0]}
       />
-      <MediaInsetBorder style={a.rounded_sm} />
+      <MediaInsetBorder style={rounded} />
     </View>
   )
 }

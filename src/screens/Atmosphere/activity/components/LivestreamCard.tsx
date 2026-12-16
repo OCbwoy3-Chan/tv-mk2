@@ -3,6 +3,13 @@ import {View} from 'react-native'
 import {Image} from 'expo-image'
 import {Trans, useLingui} from '@lingui/react/macro'
 
+import {getShapeStyle} from '#/lib/shapes'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
+import {
+  maybeModifyImageCdnHost,
+  useImageCdnHost,
+} from '#/state/preferences/image-cdn-host'
+import {isLive} from '#/screens/Atmosphere/activity/isLive'
 import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
 import {useLogContentPress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
@@ -15,7 +22,8 @@ import {useInteractionState} from '#/components/hooks/useInteractionState'
 import {Play_Filled_Corner2_Rounded as PlayIcon} from '#/components/icons/Play'
 import {Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
-import {type app, place} from '#/lexicons'
+import {contrastForeground} from '#/features/themes/accentForeground'
+import {place} from '#/lexicons'
 import {CardStats} from './CardStats'
 
 const OVERLAY_COLOR = 'rgba(0, 0, 0, 0.6)'
@@ -28,6 +36,8 @@ export function LivestreamCard({
 }) {
   const {t: l} = useLingui()
   const t = useTheme()
+  const shape = useEnableSquareButtons()
+  const imageCdnHost = useImageCdnHost()
   const {state: interacted, onIn, onOut} = useInteractionState()
   const logPress = useLogContentPress()
   const sendFeedback = useAtmosphereFeedback()
@@ -38,6 +48,7 @@ export function LivestreamCard({
       <Link
         testID="activityLivestreamCard"
         to={view.uri}
+        dataSet={{keyboardNavigationItem: 'true'}}
         label={l`Open livestream: ${view.title}`}
         onPress={() => {
           logPress()
@@ -53,7 +64,7 @@ export function LivestreamCard({
           a.w_full,
           a.gap_sm,
           a.p_md,
-          a.rounded_lg,
+          getShapeStyle(shape, a.rounded_lg, a.rounded_lg),
           a.border,
           t.atoms.bg,
           interacted
@@ -78,13 +89,13 @@ export function LivestreamCard({
           style={[
             a.w_full,
             a.overflow_hidden,
-            a.rounded_md,
+            getShapeStyle(shape, a.rounded_md, a.rounded_md),
             t.atoms.bg_contrast_25,
             {aspectRatio: 16 / 9},
           ]}>
           {!!view.image && (
             <Image
-              source={{uri: view.image}}
+              source={{uri: maybeModifyImageCdnHost(view.image, imageCdnHost)}}
               contentFit="cover"
               accessible={false}
               style={[a.absolute, a.inset_0]}
@@ -95,7 +106,7 @@ export function LivestreamCard({
             style={[a.absolute, a.inset_0, a.align_center, a.justify_center]}>
             <View
               style={[
-                a.rounded_full,
+                getShapeStyle(shape, a.rounded_xs, a.rounded_full),
                 a.p_lg,
                 {backgroundColor: OVERLAY_COLOR},
               ]}>
@@ -124,18 +135,14 @@ export function LivestreamCard({
   )
 }
 
-/**
- * Whether a stream is live. The appview sets `active` when Streamplace's
- * `lastSeenAt` heartbeat is within 2 minutes of serving the view, but an
- * `endedAt` always means the stream is over.
- */
-export function isLive(view: app.bsky.embed.external.ViewLivestream) {
-  return view.active && !view.endedAt
-}
+export {isLive}
 
 /** "• LIVE" while the stream is live, otherwise a grayed-out "• ENDED". */
 function LiveBadge({live}: {live: boolean}) {
   const t = useTheme()
+  const shape = useEnableSquareButtons()
+  const background = live ? t.palette.negative_500 : t.palette.contrast_500
+  const foreground = contrastForeground(background)
   return (
     <View
       pointerEvents="none"
@@ -146,22 +153,16 @@ function LiveBadge({live}: {live: boolean}) {
         a.gap_xs,
         a.px_sm,
         a.py_2xs,
-        a.rounded_sm,
-        {
-          top: 8,
-          left: 8,
-          backgroundColor: live
-            ? t.palette.negative_500
-            : t.palette.contrast_500,
-        },
+        getShapeStyle(shape, a.rounded_sm, a.rounded_sm),
+        {top: 8, left: 8, backgroundColor: background},
       ]}>
       <View
         style={[
-          a.rounded_full,
-          {width: 6, height: 6, backgroundColor: 'white'},
+          getShapeStyle(shape, a.rounded_xs, a.rounded_full),
+          {width: 6, height: 6, backgroundColor: foreground},
         ]}
       />
-      <Text style={[a.text_xs, a.font_bold, {color: 'white'}]}>
+      <Text style={[a.text_xs, a.font_bold, {color: foreground}]}>
         {live ? (
           <Trans comment="Badge on a livestream thumbnail while it is streaming. Keep it very short.">
             LIVE

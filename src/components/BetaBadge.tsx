@@ -25,6 +25,15 @@ export function useIsBetaBadgeVisible(
   return isSelf && isBetaUser
 }
 
+function BetaBadgeIcon({width, padding}: {width: number; padding: number}) {
+  const t = useTheme()
+  return (
+    <View style={[a.absolute, {top: padding, left: padding}]}>
+      <BeakerIcon width={width} height={width} fill={t.palette.primary_500} />
+    </View>
+  )
+}
+
 export function BetaBadge({
   profile,
   width,
@@ -39,13 +48,14 @@ export function BetaBadge({
 
   if (!isVisible) return null
 
+  const size = width + padding * 2
   return (
     <View
       style={[
         a.rounded_full,
-        {backgroundColor: t.palette.primary_50, padding},
+        {backgroundColor: t.palette.primary_50, width: size, height: size},
       ]}>
-      <BeakerIcon width={width} height={width} fill={t.palette.primary_500} />
+      <BetaBadgeIcon width={width} padding={padding} />
     </View>
   )
 }
@@ -69,6 +79,7 @@ export function BetaBadgeButton({
 
   if (!isVisible) return null
 
+  const size = width + padding * 2
   return (
     <Tooltip.Outer
       color="primary"
@@ -85,7 +96,8 @@ export function BetaBadgeButton({
             a.transition_transform,
             {
               backgroundColor: t.palette.primary_50,
-              padding,
+              width: size,
+              height: size,
               transform: [
                 {
                   scale: hovered ? 1.1 : 1,
@@ -94,11 +106,7 @@ export function BetaBadgeButton({
             },
           ]}
           onPress={() => setTooltipVisible(v => !v)}>
-          <BeakerIcon
-            width={width}
-            height={width}
-            fill={t.palette.primary_500}
-          />
+          <BetaBadgeIcon width={width} padding={padding} />
         </Pressable>
       </Tooltip.Target>
       <Tooltip.BubbleText label={l`Beta features enabled`}>

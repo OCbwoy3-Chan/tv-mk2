@@ -35,7 +35,8 @@ export function PostViewCount({post}: {post: app.bsky.feed.defs.PostView}) {
     useSetHidePostViewCountsMutation()
   const formatCount = useFormatPostStatCount()
   const count = post.viewCount
-  const showViewCounts = preferences?.bskyAppState.hidePostViewCounts !== true
+  // Hidden unless the account has explicitly opted in
+  const showViewCounts = preferences?.bskyAppState.hidePostViewCounts === false
 
   function onShowViewCountsChange(show: boolean) {
     ax.metric(show ? 'postViewCounts:show' : 'postViewCounts:hide', {

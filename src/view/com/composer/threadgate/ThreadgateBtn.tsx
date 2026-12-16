@@ -33,6 +33,7 @@ export function ThreadgateBtn({
   onChangePostgate,
   threadgateAllowUISettings,
   onChangeThreadgateAllowUISettings,
+  hasPoll = false,
 }: {
   isReply?: boolean
   postgate: app.bsky.feed.postgate.Main
@@ -40,6 +41,9 @@ export function ThreadgateBtn({
 
   threadgateAllowUISettings: ThreadgateAllowUISetting[]
   onChangeThreadgateAllowUISettings: (v: ThreadgateAllowUISetting[]) => void
+
+  /** Whether the thread's first post has a poll, whose votes follow the reply settings. */
+  hasPoll?: boolean
 
   style?: StyleProp<AnimatedStyle<ViewStyle>>
 }) {
@@ -185,6 +189,7 @@ export function ThreadgateBtn({
         onChangePostgate={onChangePostgate}
         threadgateAllowUISettings={threadgateAllowUISettings}
         onChangeThreadgateAllowUISettings={onChangeThreadgateAllowUISettings}
+        hasPoll={hasPoll}
         isDirty={isDirty}
         persist={isReply ? undefined : persist}
         onChangePersist={isReply ? undefined : setPersist}

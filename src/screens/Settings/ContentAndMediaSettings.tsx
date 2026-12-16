@@ -135,7 +135,7 @@ export function ContentAndMediaSettingsScreen({}: Props) {
                 name="show_post_view_counts"
                 testID="showPostViewCountsToggle"
                 label={l`See view counts on your posts`}
-                value={preferences?.bskyAppState.hidePostViewCounts !== true}
+                value={preferences?.bskyAppState.hidePostViewCounts === false}
                 disabled={!preferences || isSavingViewCounts}
                 onChange={onHidePostViewCountsChange}>
                 <SettingsList.Item>

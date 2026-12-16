@@ -2,6 +2,12 @@ import {useState} from 'react'
 import {View} from 'react-native'
 import {Image} from 'expo-image'
 
+import {getShapeStyle} from '#/lib/shapes'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
+import {
+  maybeModifyImageCdnHost,
+  useImageCdnHost,
+} from '#/state/preferences/image-cdn-host'
 import {atoms as a, useTheme} from '#/alf'
 import {AtmosphereGlowBackground} from '#/components/atmosphere/AtmosphereBackground'
 
@@ -12,6 +18,8 @@ export function AppBanner({source}: {source?: string}) {
 
 function BannerImage({source}: {source?: string}) {
   const t = useTheme()
+  const shape = useEnableSquareButtons()
+  const imageCdnHost = useImageCdnHost()
   const [loaded, setLoaded] = useState(false)
 
   return (
@@ -20,7 +28,7 @@ function BannerImage({source}: {source?: string}) {
         a.relative,
         a.w_full,
         a.overflow_hidden,
-        a.rounded_lg,
+        getShapeStyle(shape, a.rounded_lg, a.rounded_lg),
         t.atoms.bg_contrast_25,
         {aspectRatio: 2.15},
       ]}
@@ -29,7 +37,7 @@ function BannerImage({source}: {source?: string}) {
       {!loaded && <AtmosphereGlowBackground fadeDots={false} />}
       {source ? (
         <Image
-          source={source}
+          source={maybeModifyImageCdnHost(source, imageCdnHost)}
           contentFit="cover"
           style={[a.absolute, a.inset_0, {opacity: loaded ? 1 : 0}]}
           onLoad={() => setLoaded(true)}

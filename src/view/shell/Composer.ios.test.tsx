@@ -142,5 +142,6 @@ it('keeps the edit composer mounted while the sheet closes', () => {
 
   mockComposerState = {}
   result.rerender(<Composer />)
+  expect(modalRenders(result, EditPostComposer)).toBe(false)
   expect(mockMount).toHaveBeenCalledTimes(1)
 })

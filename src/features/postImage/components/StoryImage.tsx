@@ -1,11 +1,10 @@
 import {useEffect, useRef, useState} from 'react'
-import {Image, StyleSheet, View} from 'react-native'
-import Svg, {Defs, Ellipse, RadialGradient, Stop} from 'react-native-svg'
+import {StyleSheet, View} from 'react-native'
 import {Image as ExpoImage} from 'expo-image'
-import {LinearGradient} from 'expo-linear-gradient'
 import {moderatePost, type ModerationDecision} from '@bsky/sdk/moderation'
 import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {Trans, useLingui} from '@lingui/react/macro'
+import {useQueryClient} from '@tanstack/react-query'
 
 import {convertCdnPreset} from '#/lib/media/util'
 import {createSanitizedDisplayName} from '#/lib/moderation/create-sanitized-display-name'
@@ -17,11 +16,13 @@ import {
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {isRTLText} from '#/lib/strings/text-direction'
 import {toNiceDomain, toShortUrl} from '#/lib/strings/url-helpers'
+import {useHideDisplayNames} from '#/state/preferences'
+import {useBluemojiInstance} from '#/state/preferences/bluemoji-instance'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
+import {useSlingshotInstance} from '#/state/preferences/slingshot-instance'
 import {formatCount} from '#/view/com/util/numeric/format'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {Logomark} from '#/view/icons/Logomark'
-import {LogomarkWithType} from '#/view/icons/LogomarkWithType'
 import {
   POST_NUMBER_INLINE_OFFSET,
   ThreadItemPostNumber,
@@ -36,7 +37,6 @@ import {
   useTheme,
   utils,
 } from '#/alf'
-import {isOnlyEmoji} from '#/alf/typography'
 import {Fill} from '#/components/Fill'
 import {Bubble_Stroke2_Corner2_Rounded as ReplyIcon} from '#/components/icons/Bubble'
 import {CircleInfo_Stroke2_Corner0_Rounded as InfoIcon} from '#/components/icons/CircleInfo'
@@ -46,9 +46,23 @@ import {Play_Filled_Corner0_Rounded as PlayIcon} from '#/components/icons/Play'
 import {Repost_Stroke2_Corner2_Rounded as RepostIcon} from '#/components/icons/Repost'
 import {ConstrainedImage} from '#/components/images/AutoSizedImage'
 import {Embed, PostEmbedViewContext} from '#/components/Post/Embed'
+import {ProfileBadges} from '#/components/ProfileBadges'
 import {Text} from '#/components/Typography'
-import {useSimpleVerificationState} from '#/components/verification'
-import {VerificationCheck} from '#/components/verification/VerificationCheck'
+import {
+  useAvatarDecoration,
+  useAvatarShape,
+  useNameGradient,
+  useNameStyle,
+} from '#/deltas/feat/avatarDecorations'
+import {activeDecorationsQueryOptions} from '#/deltas/feat/avatarDecorations/useDecorations'
+import {InlineBluemoji} from '#/features/bluemoji/InlineBluemoji'
+import {fetchBluemojiItemQuery} from '#/features/bluemoji/queries'
+import {isOnlyEmojiRichText} from '#/features/bluemoji/richText'
+import {
+  getBluemojiFacet,
+  getBluemojiImage,
+  getBluemojiModeration,
+} from '#/features/bluemoji/util'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {STORY_HEIGHT, STORY_WIDTH, type StorySky} from '../const'
@@ -67,8 +81,8 @@ const DAY_CARD = {
   muted: '#8492A6',
   hairline: '#EBEEF2',
   /** Links, mentions and hashtags in the post's text. */
-  link: '#0560FF',
-  /** Edge around the card. The white card needs none on the blue sky. */
+  link: '#762CB1',
+  /** Edge around the card. The white card needs none on the day background. */
   outline: 'transparent',
 }
 
@@ -92,7 +106,6 @@ function useCardColors(sky: StorySky): CardColors {
     outline: 'rgba(255,255,255,0.16)',
   }
 }
-const BLUE = '#0560FF'
 
 /*
  * Areas Instagram's story UI covers, kept clear of the card and logo: the
@@ -113,9 +126,7 @@ const CARD_WIDTH = Math.min(STORY_WIDTH * 0.84, STORY_WIDTH - SAFE_SIDE * 2)
  * side margins. Tall posts shrink from there until they fit.
  */
 const FILL_WIDTH_SCALE = (STORY_WIDTH - SAFE_SIDE * 2) / CARD_WIDTH
-const LOGO_WIDTH = STORY_WIDTH * 0.3
-const LOGO_HEIGHT = LOGO_WIDTH * (17 / 64)
-const LOGO_GAP = Math.max(LOGO_HEIGHT * 1.1, 56 / 3)
+const LOGO_GAP = 28
 /**
  * How narrow a post's photos or link card can get to make room. Past this,
  * the whole card shrinks instead.
@@ -128,31 +139,8 @@ const MAX_QUOTE_LINES = 4
 /** How much bigger a post of only emoji draws them, as the app's RichText. */
 const EMOJI_ONLY_SCALE = 1.85
 
-const SKIES: Record<
-  StorySky,
-  {
-    gradient: [string, string]
-    /** Opacity of the far haze, main sky and low cloud bank. */
-    clouds: [number, number, number]
-    /** The color and strength of the soft glow behind the logo. */
-    glow: {color: string; opacity: number}
-  }
-> = {
-  day: {
-    gradient: ['#0560FF', '#75AFFF'],
-    clouds: [0.7, 1, 1],
-    glow: {color: '#0560FF', opacity: 0.3},
-  },
-  night: {
-    gradient: ['#020A26', '#0E3378'],
-    clouds: [0.18, 0.32, 0.42],
-    // Barely there: a dark glow reads as a smudge on the night sky
-    glow: {color: '#020A26', opacity: 0.1},
-  },
-}
+const STORY_BACKGROUND = require('../../../../assets/images/story-euro-banknotes.jpg')
 
-const CLOUDS = require('../../../../assets/images/story_clouds.webp')
-const CLOUD_LAYER_COUNT = 3
 /**
  * How long to wait for the post's photos and avatars before showing the story
  * anyway, so a slow or broken image can't hold the screen up for good.
@@ -160,8 +148,7 @@ const CLOUD_LAYER_COUNT = 3
 const IMAGE_WAIT_MS = 8000
 
 /**
- * A post as a story: the post on a card over a Bluesky sky, with the Bluesky
- * logo under it, as a 9:16 image. Laid out at
+ * A 9:16 post card with TennaParty branding. Laid out at
  * `STORY_WIDTH` x `STORY_HEIGHT`; capture it at `STORY_PIXEL_RATIO` with
  * `ref`. With `cardOnly`, just the card at its natural height, with a
  * transparent margin so its corners and shadow aren't cut off at the edge.
@@ -180,18 +167,15 @@ export function StoryImage({
   postNumbering?: ThreadItemPostNumbering
   sky: StorySky
   cardOnly?: boolean
-  /**
-   * Called once the clouds and the post's images have loaded. Until then the
-   * sky is a bare gradient and photos are blank, so hold off showing or
-   * capturing the image.
-   */
+  /** Called when the background and card assets are ready for capture. */
   onReady?: () => void
 }) {
-  const [isSkyReady, setIsSkyReady] = useState(cardOnly)
+  const [isBackgroundReady, setIsBackgroundReady] = useState(false)
   const isImagesReady = usePrefetchedImages(post)
   const hasCalledReady = useRef(false)
   useEffect(() => {
-    if (!isSkyReady || !isImagesReady || hasCalledReady.current) return
+    if (!isImagesReady || (!cardOnly && !isBackgroundReady)) return
+    if (hasCalledReady.current) return
     hasCalledReady.current = true
     onReady?.()
   })
@@ -259,7 +243,7 @@ export function StoryImage({
       ref={ref}
       collapsable={false}
       style={[a.overflow_hidden, {width: STORY_WIDTH, height: STORY_HEIGHT}]}>
-      <Sky sky={sky} onReady={() => setIsSkyReady(true)} />
+      <StoryBackground sky={sky} onReady={() => setIsBackgroundReady(true)} />
 
       <View
         style={[
@@ -288,146 +272,34 @@ export function StoryImage({
               onMediaLayout={onMediaLayout}
             />
           </ThemeProvider>
-          <Logo sky={sky} />
+          <StoryBrand />
         </View>
       </View>
     </View>
   )
 }
 
-function Sky({sky, onReady}: {sky: StorySky; onReady?: () => void}) {
-  const {gradient, clouds} = SKIES[sky]
-  const loadedLayers = useRef(0)
-  /*
-   * A layer that fails to load counts too: a sky without one is better than
-   * a screen that never finishes loading.
-   */
-  const onLayerLoad = () => {
-    loadedLayers.current += 1
-    if (loadedLayers.current === CLOUD_LAYER_COUNT) onReady?.()
-  }
+function StoryBackground({sky, onReady}: {sky: StorySky; onReady: () => void}) {
   return (
-    <>
-      <LinearGradient
-        colors={gradient}
-        start={{x: 0, y: 0}}
-        end={{x: 0, y: 1}}
+    <View style={[StyleSheet.absoluteFill, {backgroundColor: '#302735'}]}>
+      <ExpoImage
+        source={STORY_BACKGROUND}
         style={StyleSheet.absoluteFill}
+        contentFit="cover"
+        accessibilityIgnoresInvertColors
+        onDisplay={onReady}
+        onError={onReady}
       />
-      {sky === 'night' && <Stars />}
-      {/*
-       * Three layers of the same clouds: a soft, distant haze, the main sky,
-       * then a bank rising from the bottom. They're pushed down so the top
-       * stays open sky.
-       */}
       <View
         style={[
           StyleSheet.absoluteFill,
-          {transform: [{translateY: STORY_HEIGHT * 0.24}]},
-        ]}>
-        {/* Bigger than the frame, so no layer's edge shows */}
-        <CloudLayer
-          size={720}
-          left={-180}
-          top={-170}
-          opacity={clouds[0]}
-          blur={2}
-          onLoad={onLayerLoad}
-        />
-        <CloudLayer
-          size={660}
-          left={-150}
-          top={-110}
-          opacity={clouds[1]}
-          onLoad={onLayerLoad}
-        />
-        <CloudLayer
-          size={620}
-          left={-130}
-          top={STORY_HEIGHT - 620 * 0.62}
-          opacity={clouds[2]}
-          flip
-          onLoad={onLayerLoad}
-        />
-      </View>
-    </>
-  )
-}
-
-function CloudLayer({
-  size,
-  left,
-  top,
-  opacity,
-  blur,
-  flip,
-  onLoad,
-}: {
-  size: number
-  left: number
-  top: number
-  opacity: number
-  blur?: number
-  flip?: boolean
-  onLoad?: () => void
-}) {
-  return (
-    <Image
-      source={CLOUDS}
-      accessibilityIgnoresInvertColors
-      blurRadius={blur}
-      onLoad={onLoad}
-      onError={onLoad}
-      style={[
-        a.absolute,
-        {
-          width: size,
-          height: size,
-          left,
-          top,
-          opacity,
-          transform: flip ? [{scaleX: -1}] : undefined,
-        },
-      ]}
-    />
-  )
-}
-
-/** Fixed, so the night sky looks the same every time. */
-const STARS = Array.from({length: 46}, (_, i) => {
-  const r = (n: number) => {
-    const x = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453
-    return x - Math.floor(x)
-  }
-  return {
-    left: r(1) * STORY_WIDTH,
-    top: r(2) * STORY_HEIGHT * 0.55,
-    size: r(3) < 0.15 ? 2 : r(3) < 0.5 ? 1.4 : 1,
-    opacity: 0.35 + r(4) * 0.6,
-  }
-})
-
-function Stars() {
-  return (
-    <>
-      {STARS.map((star, i) => (
-        <View
-          key={i}
-          style={[
-            a.absolute,
-            {
-              left: star.left,
-              top: star.top,
-              width: star.size,
-              height: star.size,
-              borderRadius: star.size / 2,
-              opacity: star.opacity,
-              backgroundColor: '#FFFFFF',
-            },
-          ]}
-        />
-      ))}
-    </>
+          {
+            backgroundColor:
+              sky === 'night' ? 'rgba(23,16,32,0.65)' : 'rgba(23,16,32,0.34)',
+          },
+        ]}
+      />
+    </View>
   )
 }
 
@@ -452,16 +324,11 @@ function StoryCard({
 }) {
   const c = useCardColors(sky)
   const {i18n} = useLingui()
+  const hideDisplayNames = useHideDisplayNames()
   const moderationOpts = useModerationOpts()
   const moderation = moderationOpts
     ? moderatePost(post, moderationOpts)
     : undefined
-  const displayName = createSanitizedDisplayName(
-    post.author,
-    false,
-    moderation?.ui('displayName'),
-  )
-  const verification = useSimpleVerificationState({profile: post.author})
   const richText = new RichTextAPI({text, facets: record?.facets})
   const {media, quoted, unavailable} = getStoryEmbed(post)
   // Short posts get bigger type
@@ -494,7 +361,9 @@ function StoryCard({
          */
         boxShadow: '0 4px 16px rgba(0, 40, 120, 0.1)',
       }}>
-      <Butterfly />
+      <View style={[a.absolute, {top: 18, right: 18, zIndex: 2}]}>
+        <Logomark width={64 / 3} />
+      </View>
       <View
         style={[
           a.flex_row,
@@ -503,36 +372,22 @@ function StoryCard({
           a.mb_sm,
           {paddingRight: 88 / 3},
         ]}>
-        <UserAvatar
-          avatar={post.author.avatar}
+        <StoryAvatar
+          author={post.author}
+          moderation={moderation}
           size={92 / 3}
-          type={post.author.associated?.labeler ? 'labeler' : 'user'}
-          moderation={moderation?.ui('avatar')}
         />
         <View style={[a.flex_1]}>
-          <View style={[a.flex_row, a.align_center]}>
-            <Text
-              emoji
-              numberOfLines={1}
-              style={[a.flex_shrink, a.text_sm, a.font_bold, {color: c.text}]}>
-              {displayName}
+          <StoryAuthorName
+            author={post.author}
+            moderation={moderation}
+            color={c.text}
+          />
+          {!hideDisplayNames && (
+            <Text numberOfLines={1} style={[a.text_xs, {color: c.muted}]}>
+              {sanitizeHandle(post.author.handle, '@')}
             </Text>
-            {/*
-             * Just the checkmark: other badges (like beta) only mean something
-             * inside the app.
-             */}
-            {verification.showBadge && (
-              <View style={[a.pl_2xs]}>
-                <VerificationCheck
-                  verifier={verification.role === 'verifier'}
-                  width={10}
-                />
-              </View>
-            )}
-          </View>
-          <Text numberOfLines={1} style={[a.text_xs, {color: c.muted}]}>
-            {sanitizeHandle(post.author.handle, '@')}
-          </Text>
+          )}
         </View>
       </View>
 
@@ -606,7 +461,7 @@ function StoryCard({
             // The date's size, the counts' color
             {marginLeft: 'auto', color: c.text},
           ]}>
-          bsky.app
+          tenna.party
         </Text>
       </View>
     </View>
@@ -636,7 +491,7 @@ function StoryRichText({
    * As the app's RichText: right-to-left text aligns right, and a post of
    * only emoji draws them bigger.
    */
-  const isEmojiOnly = !value.facets?.length && isOnlyEmoji(text)
+  const isEmojiOnly = isOnlyEmojiRichText(value)
   const fontSize = flatten(style)?.fontSize ?? a.text_sm.fontSize
   const baseStyle = [
     style,
@@ -665,7 +520,20 @@ function StoryRichText({
         </Text>,
       )
     } else {
-      segments.push(segment.text)
+      const emoji = segment.facet?.features.map(getBluemojiFacet).find(Boolean)
+      segments.push(
+        emoji ? (
+          <InlineBluemoji
+            key={key}
+            claim={emoji}
+            fallbackText={segment.text}
+            size={fontSize * (isEmojiOnly ? EMOJI_ONLY_SCALE : 1)}
+            interactive={false}
+          />
+        ) : (
+          segment.text
+        ),
+      )
     }
     key++
   }
@@ -1041,27 +909,48 @@ function StoryLinkCard({
   )
 }
 
-/**
- * Downloads the post's photos and avatars ahead of time, and says when
- * they're in (or `IMAGE_WAIT_MS` has passed), so they're drawn into the image
- * rather than left blank.
- */
+/** Wait for capture assets, with a fallback for slow or failed requests. */
 function usePrefetchedImages(post: app.bsky.feed.defs.PostView) {
-  const [isDone, setIsDone] = useState(() => getImageUrls(post).length === 0)
+  const queryClient = useQueryClient()
+  const instance = useBluemojiInstance()
+  const slingshot = useSlingshotInstance()
+  const moderationOpts = useModerationOpts()
+  const [isDone, setIsDone] = useState(false)
   useEffect(() => {
-    const urls = getImageUrls(post)
-    if (!urls.length) return
     let cancelled = false
     const done = () => {
       if (!cancelled) setIsDone(true)
     }
     const timer = setTimeout(done, IMAGE_WAIT_MS)
-    ExpoImage.prefetch(urls, 'memory-disk').then(done, done)
+    const {quoted} = getStoryEmbed(post)
+    const record = bsky.isType(app.bsky.feed.post, post.record)
+      ? post.record
+      : undefined
+    const emoji = [record?.facets, quoted?.richText.facets]
+      .flatMap(facets => facets?.flatMap(facet => facet.features) ?? [])
+      .map(getBluemojiFacet)
+      .filter(claim => claim !== undefined)
+    const authors = new Set([post.author.did, quoted?.author.did])
+    void Promise.allSettled([
+      ...[...authors]
+        .filter(did => did !== undefined)
+        .map(did =>
+          queryClient.fetchQuery(activeDecorationsQueryOptions(did, slingshot)),
+        ),
+      ...emoji.map(async claim => {
+        const item = await fetchBluemojiItemQuery(queryClient, claim)
+        if (!item || getBluemojiModeration(item, moderationOpts) !== 'ignore')
+          return
+        const url = getBluemojiImage(item, instance)
+        if (url) await ExpoImage.prefetch(url, 'memory-disk')
+      }),
+      ...getImageUrls(post).map(url => ExpoImage.prefetch(url, 'memory-disk')),
+    ]).then(done)
     return () => {
       cancelled = true
       clearTimeout(timer)
     }
-  }, [post])
+  }, [post, queryClient, instance, slingshot, moderationOpts])
   return isDone
 }
 
@@ -1207,15 +1096,11 @@ function StoryQuote({
   colors: CardColors
 }) {
   const moderationOpts = useModerationOpts()
+  const hideDisplayNames = useHideDisplayNames()
   // Its own moderation: the quoting post's would only downgrade these labels
   const moderation = moderationOpts
     ? moderatePost(quoted.view, moderationOpts)
     : undefined
-  const name = createSanitizedDisplayName(
-    quoted.author,
-    false,
-    moderation?.ui('displayName'),
-  )
   const showPostNumber = useHasThreadItemPostNumber(quoted.numbering)
   return (
     <View
@@ -1231,23 +1116,24 @@ function StoryQuote({
         },
       ]}>
       <View style={[a.flex_row, a.align_center, a.gap_xs, a.mb_xs]}>
-        <UserAvatar
-          avatar={quoted.author.avatar}
+        <StoryAvatar
+          author={quoted.author}
+          moderation={moderation}
           size={40 / 3}
-          moderation={moderation?.ui('avatar')}
-          type={quoted.author.associated?.labeler ? 'labeler' : 'user'}
         />
-        <Text
-          emoji
-          numberOfLines={1}
-          style={[a.flex_shrink, a.text_2xs, a.font_bold, {color: c.text}]}>
-          {name}
-        </Text>
-        <Text
-          numberOfLines={1}
-          style={[a.flex_shrink, a.text_2xs, {color: c.muted}]}>
-          {sanitizeHandle(quoted.author.handle, '@')}
-        </Text>
+        <StoryAuthorName
+          author={quoted.author}
+          moderation={moderation}
+          color={c.text}
+          compact
+        />
+        {!hideDisplayNames && (
+          <Text
+            numberOfLines={1}
+            style={[a.flex_shrink, a.text_2xs, {color: c.muted}]}>
+            {sanitizeHandle(quoted.author.handle, '@')}
+          </Text>
+        )}
       </View>
       {quoted.richText.text.trim() ? (
         <StoryRichText
@@ -1267,59 +1153,78 @@ function StoryQuote({
   )
 }
 
-/** The blue butterfly in the card's top right. */
-function Butterfly() {
+function StoryAvatar({
+  author,
+  moderation,
+  size,
+}: {
+  author: app.bsky.actor.defs.ProfileViewBasic
+  moderation?: ModerationDecision
+  size: number
+}) {
+  const decoration = useAvatarDecoration(author.did)
+  const profileShape = useAvatarShape(author.did)
   return (
-    <View style={[a.absolute, {top: 18, right: 18, zIndex: 2}]}>
-      <Logomark width={64 / 3} fill={BLUE} />
+    <UserAvatar
+      avatar={author.avatar}
+      did={author.did}
+      type={author.associated?.labeler ? 'labeler' : 'user'}
+      moderation={moderation?.ui('avatar')}
+      size={size}
+      decoration={decoration}
+      profileShape={profileShape}
+    />
+  )
+}
+
+function StoryAuthorName({
+  author,
+  moderation,
+  color,
+  compact = false,
+}: {
+  author: app.bsky.actor.defs.ProfileViewBasic
+  moderation?: ModerationDecision
+  color: string
+  compact?: boolean
+}) {
+  const hideDisplayNames = useHideDisplayNames()
+  const displayNameModeration = moderation?.ui('displayName')
+  const decorated = !hideDisplayNames && !displayNameModeration?.blur
+  const gradient = useNameGradient(decorated ? author.did : undefined)
+  const nameStyle = useNameStyle(decorated ? author.did : undefined)
+  return (
+    <View style={[a.flex_row, a.flex_shrink, a.align_center, a.gap_2xs]}>
+      <Text
+        emoji
+        numberOfLines={1}
+        gradient={gradient}
+        style={[
+          a.flex_shrink,
+          compact ? a.text_2xs : a.text_sm,
+          a.font_bold,
+          {color},
+          decorated && nameStyle,
+        ]}>
+        {createSanitizedDisplayName(
+          author,
+          false,
+          displayNameModeration,
+          hideDisplayNames,
+        )}
+      </Text>
+      <ProfileBadges profile={author} size="xs" pdsInteractive={false} />
     </View>
   )
 }
 
-function Logo({sky}: {sky: StorySky}) {
-  const glowWidth = LOGO_WIDTH * 2.2
-  const glowHeight = LOGO_HEIGHT * 5
+function StoryBrand() {
   return (
-    <View
-      style={[
-        a.align_center,
-        a.justify_center,
-        {marginTop: LOGO_GAP, width: LOGO_WIDTH, height: LOGO_HEIGHT},
-      ]}>
-      {/* A soft glow keeps the white logo readable over clouds */}
-      <Svg
-        width={glowWidth}
-        height={glowHeight}
-        style={[
-          a.absolute,
-          {
-            left: (LOGO_WIDTH - glowWidth) / 2,
-            top: (LOGO_HEIGHT - glowHeight) / 2,
-          },
-        ]}>
-        <Defs>
-          <RadialGradient id="story-logo-glow" cx="50%" cy="50%" r="50%">
-            <Stop
-              offset="0"
-              stopColor={SKIES[sky].glow.color}
-              stopOpacity={SKIES[sky].glow.opacity}
-            />
-            <Stop
-              offset="1"
-              stopColor={SKIES[sky].glow.color}
-              stopOpacity={0}
-            />
-          </RadialGradient>
-        </Defs>
-        <Ellipse
-          cx={glowWidth / 2}
-          cy={glowHeight / 2}
-          rx={glowWidth / 2}
-          ry={glowHeight / 2}
-          fill="url(#story-logo-glow)"
-        />
-      </Svg>
-      <LogomarkWithType width={LOGO_WIDTH} fill="#FFFFFF" />
+    <View style={[a.flex_row, a.align_center, a.gap_xs, {marginTop: LOGO_GAP}]}>
+      <Logomark width={29} />
+      <Text style={[a.text_lg, a.font_bold, {color: '#FFFFFF'}]}>
+        tenna.party
+      </Text>
     </View>
   )
 }

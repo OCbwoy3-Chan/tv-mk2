@@ -193,6 +193,7 @@ export type Account = {
     >
     fetchedAt: number
   }
+
   /**
    * Whether the share sheet last found any recent chats to show. Read when the
    * sheet opens, so an account without chats doesn't get a grid of

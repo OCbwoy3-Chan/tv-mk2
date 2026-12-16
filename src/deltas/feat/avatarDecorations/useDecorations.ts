@@ -9,8 +9,8 @@ import {useSlingshotInstance} from '#/state/preferences/slingshot-instance'
 import {STALE} from '#/state/queries'
 import {createQueryKey} from '#/state/queries/util'
 import {usePdsClient, useSession} from '#/state/session'
-import {useDeltasPreferences} from '#/deltas/preferences'
 import {useGta6FontQuery} from '#/deltas/lib/useGta6Font'
+import {useDeltasPreferences} from '#/deltas/preferences'
 import {com} from '#/lexicons'
 import {type DecorationFrame, getFrame} from './catalog'
 import {getNameGradient, type NameGradient} from './nameGradients'
@@ -26,15 +26,24 @@ import {
 
 const activeDecorationsQueryRoot = 'activeDecorations'
 
+export function activeDecorationsQueryOptions(
+  did: string | undefined,
+  slingshot: string,
+) {
+  return {
+    queryKey: createQueryKey(activeDecorationsQueryRoot, {did, slingshot}),
+    staleTime: STALE.MINUTES.THIRTY,
+    queryFn: () => getDecorationSettings(did!, slingshot),
+  }
+}
+
 /** Shared, deferred decoration lookup for every account. */
 function useActiveDecorations(did: string | undefined) {
   const slingshot = useSlingshotInstance()
   const enabled = useDeferredEnable(!!did)
   const {data} = useQuery({
-    queryKey: createQueryKey(activeDecorationsQueryRoot, {did, slingshot}),
+    ...activeDecorationsQueryOptions(did, slingshot),
     enabled,
-    staleTime: STALE.MINUTES.THIRTY,
-    queryFn: () => getDecorationSettings(did!, slingshot),
   })
   return data
 }

@@ -47,8 +47,8 @@ import {InlineLinkText} from '#/components/Link'
 import {Loader} from '#/components/Loader'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
-import {accentForeground} from '#/features/themes/accentForeground'
 import {IS_IOS} from '#/env'
+import {accentForeground} from '#/features/themes/accentForeground'
 import {type app} from '#/lexicons'
 
 type Props = NativeStackScreenProps<CommonNavigatorParams, 'SavedFeeds'>

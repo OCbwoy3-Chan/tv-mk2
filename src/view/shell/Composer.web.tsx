@@ -27,18 +27,20 @@ export function Composer() {
 function Session({state}: {state: ComposerOpts & {isMinimized?: boolean}}) {
   const ref = useComposerCancelRef()
   const renderPresentation = (children: React.ReactNode) =>
-    state.isMinimized ? null : (
+    state.isMinimized && !state.editPost ? null : (
       <>
         <RemoveScrollBar />
         <Inner onDismiss={() => ref.current?.onPressCancel()}>{children}</Inner>
       </>
     )
 
-  return state.editPost ? (
-    renderPresentation(
+  if (state.editPost) {
+    return renderPresentation(
       <EditPostComposer cancelRef={ref} post={state.editPost} />,
     )
-  ) : (
+  }
+
+  return (
     <ComposePost
       {...state}
       cancelRef={ref}

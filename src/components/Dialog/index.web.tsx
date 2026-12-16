@@ -160,6 +160,7 @@ export function Outer({
             <Pressable
               accessibilityHint={undefined}
               accessibilityLabel={_(msg`Close active dialog`)}
+              // The Pressable creates the stacking context for the overlay.
               style={a.z_20}
               onPointerDown={e => {
                 pressStartTarget.current = e.target

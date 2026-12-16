@@ -5,8 +5,10 @@ import {Trans, useLingui} from '@lingui/react/macro'
 
 import {useHaptics} from '#/lib/haptics'
 import {makeProfileLink} from '#/lib/routes/links'
+import {getShapeStyle} from '#/lib/shapes'
 import {shareUrl} from '#/lib/sharing'
 import {sanitizeHandle} from '#/lib/strings/handles'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useSession} from '#/state/session'
 import {formatCount} from '#/view/com/util/numeric/format'
@@ -65,6 +67,7 @@ export function PublicationCard({
   const t = useTheme()
   const {t: l} = useLingui()
   const haptics = useHaptics()
+  const shape = useEnableSquareButtons()
   const headerTheme = getLegiblePublicationTheme(view)
   const author = getPublicationAuthor(view)
   const label = view.title ? l`View ${view.title}` : l`View publication`
@@ -92,10 +95,11 @@ export function PublicationCard({
   return (
     <View
       testID="publicationCard"
+      {...{dataSet: {keyboardNavigationItem: 'true'}}}
       style={[
         a.w_full,
         a.overflow_hidden,
-        a.rounded_lg,
+        getShapeStyle(shape, a.rounded_lg, a.rounded_lg),
         a.border,
         t.atoms.bg,
         t.atoms.border_contrast_low,

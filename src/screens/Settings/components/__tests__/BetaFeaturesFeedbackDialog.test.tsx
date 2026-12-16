@@ -31,6 +31,7 @@ jest.mock('#/alf', () => {
     applyFonts: () => {},
     platform: () => undefined,
     web: () => undefined,
+    utils: {alpha: (color: string) => color},
   }
 })
 jest.mock('#/components/Typography', () => ({

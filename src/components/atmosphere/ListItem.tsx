@@ -24,7 +24,10 @@ export function ListItemLayout({
   action?: React.ReactNode
 }) {
   return (
-    <View testID={testID} style={[a.flex_row, a.align_center, a.gap_md]}>
+    <View
+      testID={testID}
+      {...{dataSet: {keyboardNavigationItem: 'true'}}}
+      style={[a.flex_row, a.align_center, a.gap_md]}>
       <View style={a.flex_shrink_0}>{thumbnail}</View>
       <View style={[a.flex_1, a.gap_2xs]}>
         {title}
