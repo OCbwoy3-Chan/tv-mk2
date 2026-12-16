@@ -9,6 +9,25 @@ import {
 import {toShortUrl} from './url-helpers'
 
 describe('richTextToRedraftString', () => {
+  it('preserves a masked tag', () => {
+    const original = new RichText({
+      text: 'cute cats',
+      facets: [
+        {
+          index: {byteStart: 0, byteEnd: 9},
+          features: [{$type: 'app.bsky.richtext.facet#tag', tag: 'meow'}],
+        },
+      ],
+    })
+    const redraft = richTextToRedraftString(original)
+
+    expect(redraft).toBe('[cute cats](#meow)')
+    expect(parseMarkdownLinks(redraft)).toEqual({
+      text: original.text,
+      facets: original.facets,
+    })
+  })
+
   it.each([
     'https://breezewiki.com/starwars/wiki/67_(disambiguation)',
     'https://example.com/a(b(c)d',

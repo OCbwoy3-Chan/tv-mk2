@@ -36,6 +36,22 @@ function facetTexts(rt: RichText) {
 }
 
 describe('facet syntax', () => {
+  it('turns a masked hashtag destination into a tag', () => {
+    expect(parseMarkdownLinks('so [cute cats](#meow)!')).toEqual({
+      text: 'so cute cats!',
+      facets: [
+        {
+          index: {byteStart: 3, byteEnd: 12},
+          features: [{$type: 'app.bsky.richtext.facet#tag', tag: 'meow'}],
+        },
+      ],
+    })
+    // Not a tag: still a link, as before
+    expect(parseMarkdownLinks('[x](#two words)').facets[0].features[0]).toEqual(
+      {$type: 'app.bsky.richtext.facet#link', uri: 'https://#two words'},
+    )
+  })
+
   it.each(['example.com', 'example.com:8080/path', 'localhost:3000/path'])(
     'continues to add HTTPS to a bare web destination: %s',
     destination => {

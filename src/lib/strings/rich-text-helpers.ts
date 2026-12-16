@@ -87,9 +87,12 @@ export function richTextToRedraftString(rt: RichText): string {
       continue
     }
 
+    const tag = facet.features.find(AppBskyRichtextFacet.isTag)
     result += link
       ? `[${segment.text}](${formatMarkdownLinkDestination(link.uri)})`
-      : segment.text
+      : tag
+        ? `[${segment.text}](#${tag.tag})`
+        : segment.text
   }
 
   return result
