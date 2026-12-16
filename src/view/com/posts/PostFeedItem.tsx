@@ -26,9 +26,8 @@ import {Link} from '#/view/com/util/Link'
 import {PostMeta} from '#/view/com/util/PostMeta'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {
-  POST_NUMBER_INLINE_OFFSET,
-  ThreadItemPostNumber,
-  useHasThreadItemPostNumber,
+  ThreadItemPostNumberText,
+  ThreadItemPostNumberUnderAvatar,
 } from '#/screens/PostThread/components/ThreadItemPostNumber'
 import {atoms as a, select, useTheme} from '#/alf'
 import {
@@ -432,6 +431,10 @@ let FeedItemInner = ({
                 live={live}
               />
             </AviFollowButton>
+            <ThreadItemPostNumberUnderAvatar
+              value={postNumbering}
+              avatarSize={compactPosts ? 34 : 42}
+            />
             {isThreadParent && (
               <View
                 style={[
@@ -459,22 +462,50 @@ let FeedItemInner = ({
               additionalCauses: additionalPostAlerts,
             }),
           ]}>
-          <PostMeta
-            author={post.author}
-            moderation={moderation}
-            timestamp={post.indexedAt}
-            editedAt={post.editedAt}
-            postHref={href}
-            postUri={post.uri}
-            onOpenAuthor={onOpenAuthor}
-            showAvatar={isCarouselItem}
-            avatarSize={16}
-            narrowLayout={isCarouselItem}
-            constrainWidth={isCarouselItem && IS_NATIVE}
-            style={
-              isCarouselItem && IS_NATIVE ? styles.postMetaCarousel : undefined
-            }
-          />
+          {isCarouselItem ? (
+            // No avatar column here, so the thread position ends the header
+            <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+              <PostMeta
+                author={post.author}
+                moderation={moderation}
+                timestamp={post.indexedAt}
+                editedAt={post.editedAt}
+                postHref={href}
+                postUri={post.uri}
+                onOpenAuthor={onOpenAuthor}
+                showAvatar={isCarouselItem}
+                avatarSize={16}
+                narrowLayout={isCarouselItem}
+                constrainWidth={isCarouselItem && IS_NATIVE}
+                style={
+                  isCarouselItem && IS_NATIVE
+                    ? styles.postMetaCarousel
+                    : undefined
+                }
+              />
+              {/* Matches PostMeta's bottom padding, to centre on the same line */}
+              <ThreadItemPostNumberText value={postNumbering} style={a.pb_xs} />
+            </View>
+          ) : (
+            <PostMeta
+              author={post.author}
+              moderation={moderation}
+              timestamp={post.indexedAt}
+              editedAt={post.editedAt}
+              postHref={href}
+              postUri={post.uri}
+              onOpenAuthor={onOpenAuthor}
+              showAvatar={isCarouselItem}
+              avatarSize={16}
+              narrowLayout={isCarouselItem}
+              constrainWidth={isCarouselItem && IS_NATIVE}
+              style={
+                isCarouselItem && IS_NATIVE
+                  ? styles.postMetaCarousel
+                  : undefined
+              }
+            />
+          )}
           {showReplyTo &&
             (parentAuthor || isParentBlocked || isParentNotFound) && (
               <PostRepliedTo
@@ -489,7 +520,6 @@ let FeedItemInner = ({
             isCarouselItem={isCarouselItem}
             moderation={moderation}
             richText={richText}
-            postNumbering={postNumbering}
             postEmbed={post.embed}
             postAuthor={post.author}
             onOpenEmbed={onOpenEmbed}
@@ -532,7 +562,6 @@ let PostContent = ({
   compactPosts,
   isCarouselItem,
   post,
-  postNumbering,
   moderation,
   richText,
   postEmbed,
@@ -549,7 +578,6 @@ let PostContent = ({
   postAuthor: app.bsky.feed.defs.PostView['author']
   onOpenEmbed: () => void
   post: app.bsky.feed.defs.PostView
-  postNumbering: FeedPostNumbering | undefined
   additionalPostAlerts?: AppModerationCause[]
   feedDescriptor?: string
 }): React.ReactNode => {
@@ -558,7 +586,6 @@ let PostContent = ({
     richText.text,
     htmlSegments,
   )
-  const showPostNumber = useHasThreadItemPostNumber(postNumbering)
 
   const record = useMemo<app.bsky.feed.post.Main | undefined>(
     () =>
@@ -597,26 +624,12 @@ let PostContent = ({
             style={[isCarouselItem ? a.text_md : [a.flex_1, a.text_md]]}
             authorHandle={postAuthor.handle}
             shouldProxyLinks={true}
-            suffixOffset={POST_NUMBER_INLINE_OFFSET}
-            suffix={
-              !limitLines && showPostNumber ? (
-                <ThreadItemPostNumber value={postNumbering} />
-              ) : undefined
-            }
           />
           {limitLines && (
-            <View style={[a.flex_row, a.align_center, a.gap_xs]}>
-              <ShowMoreTextButton
-                style={[a.text_md]}
-                onPress={onPressShowMore}
-              />
-              <ThreadItemPostNumber inline={false} value={postNumbering} />
-            </View>
+            <ShowMoreTextButton style={[a.text_md]} onPress={onPressShowMore} />
           )}
         </View>
-      ) : (
-        <ThreadItemPostNumber inline={false} value={postNumbering} />
-      )}
+      ) : null}
       <PostPoll post={post} />
       {record && <TranslatedPost hideTranslateLink post={post} />}
       {postEmbed ? (

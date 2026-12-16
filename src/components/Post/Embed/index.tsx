@@ -25,11 +25,7 @@ import {unstableCacheProfileView} from '#/state/queries/profile'
 import {useSession} from '#/state/session'
 import {Link} from '#/view/com/util/Link'
 import {PostMeta} from '#/view/com/util/PostMeta'
-import {
-  POST_NUMBER_INLINE_OFFSET,
-  ThreadItemPostNumber,
-  useHasThreadItemPostNumber,
-} from '#/screens/PostThread/components/ThreadItemPostNumber'
+import {ThreadItemPostNumberText} from '#/screens/PostThread/components/ThreadItemPostNumber'
 import {atoms as a, useTheme} from '#/alf'
 import {useInteractionState} from '#/components/hooks/useInteractionState'
 import {GalleryBleed} from '#/components/images/Gallery'
@@ -600,7 +596,6 @@ export function QuoteEmbed({
   const quotedCid = getQuotedCid(post?.record)
   const isEditedSinceQuoted =
     !!editedAt && !!quotedCid && quotedCid !== embed.view.cid
-  const showPostNumber = useHasThreadItemPostNumber(embed.view)
 
   const richText = useMemo(() => {
     if (!bsky.isType(app.bsky.feed.post, quote.record)) return undefined
@@ -628,19 +623,24 @@ export function QuoteEmbed({
 
   const contents = (
     <ReportDialogMetadataContext.Provider key={quote.uri}>
-      <PostMeta
-        author={quote.author}
-        moderation={moderation}
-        showAvatar
-        showPronouns={showPronouns}
-        postHref={itemHref}
-        postUri={quote.uri}
-        timestamp={quote.indexedAt}
-        editedAt={editedAt}
-        linkDisabled
-        narrowLayout={isAndroidCarousel}
-        style={isAndroidCarousel ? {flex: 0} : undefined}
-      />
+      {/* Quotes have no avatar column, so the thread position ends the header */}
+      <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+        <PostMeta
+          author={quote.author}
+          moderation={moderation}
+          showAvatar
+          showPronouns={showPronouns}
+          postHref={itemHref}
+          postUri={quote.uri}
+          timestamp={quote.indexedAt}
+          editedAt={editedAt}
+          linkDisabled
+          narrowLayout={isAndroidCarousel}
+          style={isAndroidCarousel ? {flex: 0} : a.flex_1}
+        />
+        {/* Matches PostMeta's bottom padding, to centre on the same line */}
+        <ThreadItemPostNumberText value={postNumbering} style={a.pb_xs} />
+      </View>
       {moderation ? (
         <PostAlerts
           post={quote}
@@ -654,16 +654,8 @@ export function QuoteEmbed({
           style={a.text_md}
           numberOfLines={20}
           disableLinks
-          suffixOffset={POST_NUMBER_INLINE_OFFSET}
-          suffix={
-            showPostNumber ? (
-              <ThreadItemPostNumber value={postNumbering} />
-            ) : undefined
-          }
         />
-      ) : (
-        <ThreadItemPostNumber inline={false} value={postNumbering} />
-      )}
+      ) : null}
       {quote.embed && (
         <Embed
           embed={quote.embed}

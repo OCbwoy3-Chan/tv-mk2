@@ -21,11 +21,7 @@ import {useSession} from '#/state/session'
 import {type OnPostSuccessData} from '#/state/shell/composer'
 import {useMergedThreadgateHiddenReplies} from '#/state/threadgate-hidden-replies'
 import {PostMeta} from '#/view/com/util/PostMeta'
-import {
-  POST_NUMBER_INLINE_OFFSET,
-  ThreadItemPostNumber,
-  useHasThreadItemPostNumber,
-} from '#/screens/PostThread/components/ThreadItemPostNumber'
+import {ThreadItemPostNumberText} from '#/screens/PostThread/components/ThreadItemPostNumber'
 import {
   OUTER_SPACE,
   REPLY_LINE_WIDTH,
@@ -284,7 +280,6 @@ const ThreadItemTreePostInner = memo(function ThreadItemTreePostInner({
   const post = item.value.post
   const record = getShadowedPostRecord(postShadow, item.value.post.record)
   const postNumbering = item.value
-  const showPostNumber = useHasThreadItemPostNumber(postNumbering)
   const moderation = item.moderation
   const richText = useMemo(
     () =>
@@ -357,17 +352,21 @@ const ThreadItemTreePostInner = memo(function ThreadItemTreePostInner({
           interpretFilterAsBlur>
           <ThreadItemTreePostInnerWrapper item={item}>
             <View style={[userStyle('wsky-post__content')]}>
-              <PostMeta
-                author={post.author}
-                moderation={moderation}
-                timestamp={post.indexedAt}
-                editedAt={postShadow.editedAt}
-                postHref={postHref}
-                postUri={post.uri}
-                avatarSize={TREE_AVI_WIDTH}
-                style={[a.pb_0]}
-                showAvatar
-              />
+              {/* The avatar is in the header, so the thread position ends it */}
+              <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+                <PostMeta
+                  author={post.author}
+                  moderation={moderation}
+                  timestamp={post.indexedAt}
+                  editedAt={postShadow.editedAt}
+                  postHref={postHref}
+                  postUri={post.uri}
+                  avatarSize={TREE_AVI_WIDTH}
+                  style={[a.flex_1, a.pb_0]}
+                  showAvatar
+                />
+                <ThreadItemPostNumberText value={postNumbering} />
+              </View>
               <View style={[a.flex_row]}>
                 <ThreadItemTreeReplyChildReplyLine item={item} />
                 <View style={[a.flex_1, a.pl_2xs]}>
@@ -388,32 +387,15 @@ const ThreadItemTreePostInner = memo(function ThreadItemTreePostInner({
                         numberOfLines={limitLines ? MAX_POST_LINES : undefined}
                         authorHandle={post.author.handle}
                         shouldProxyLinks={true}
-                        suffixOffset={POST_NUMBER_INLINE_OFFSET}
-                        suffix={
-                          !limitLines && showPostNumber ? (
-                            <ThreadItemPostNumber value={postNumbering} />
-                          ) : undefined
-                        }
                       />
                       {limitLines && (
-                        <View style={[a.flex_row, a.align_center, a.gap_xs]}>
-                          <ShowMoreTextButton
-                            style={[a.text_md]}
-                            onPress={onPressShowMore}
-                          />
-                          <ThreadItemPostNumber
-                            inline={false}
-                            value={postNumbering}
-                          />
-                        </View>
+                        <ShowMoreTextButton
+                          style={[a.text_md]}
+                          onPress={onPressShowMore}
+                        />
                       )}
                     </View>
-                  ) : (
-                    <ThreadItemPostNumber
-                      inline={false}
-                      value={postNumbering}
-                    />
-                  )}
+                  ) : null}
                   <PostPoll post={post} />
                   <TranslatedPost hideTranslateLink post={post} />
                   {post.embed && (

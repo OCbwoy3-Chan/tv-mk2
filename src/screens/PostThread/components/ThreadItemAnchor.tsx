@@ -46,11 +46,6 @@ import {ReaderSeam} from '#/screens/PostThread/components/ReaderSeam'
 import {ReaderBracket} from '#/screens/PostThread/components/ReaderSeamControls'
 import {ThreadItemAnchorFollowButton} from '#/screens/PostThread/components/ThreadItemAnchorFollowButton'
 import {
-  POST_NUMBER_INLINE_OFFSET,
-  ThreadItemPostNumber,
-  useHasThreadItemPostNumber,
-} from '#/screens/PostThread/components/ThreadItemPostNumber'
-import {
   LINEAR_AVI_WIDTH,
   OUTER_SPACE,
   READER_LINE_INDENT,
@@ -254,7 +249,6 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
   const post = postShadow
   const record = getShadowedPostRecord(postShadow, item.value.post.record)
   const postNumbering = item.value
-  const showPostNumber = useHasThreadItemPostNumber(postNumbering)
   const moderation = item.moderation
   const authorShadow = useProfileShadow(post.author)
   const {isActive: live} = useActorStatus(post.author)
@@ -528,16 +522,8 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
                     style={[a.flex_1, isCompactPosts ? a.text_md : a.text_lg]}
                     authorHandle={post.author.handle}
                     shouldProxyLinks={true}
-                    suffixOffset={POST_NUMBER_INLINE_OFFSET}
-                    suffix={
-                      showPostNumber ? (
-                        <ThreadItemPostNumber value={postNumbering} />
-                      ) : undefined
-                    }
                   />
-                ) : (
-                  <ThreadItemPostNumber inline={false} value={postNumbering} />
-                )}
+                ) : null}
                 <PostPoll post={post} />
                 <TranslatedPost
                   post={post}
