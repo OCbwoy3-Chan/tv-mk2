@@ -3,11 +3,13 @@ import {RichText} from '@bsky/sdk/richtext'
 import {act, render, waitFor} from '@testing-library/react-native'
 
 import {
+  type ComposerHandle,
   type ComposerOpts,
   Provider,
   useComposerControls,
   useComposerState,
   useOpenComposer,
+  useRegisterComposerHandle,
 } from '#/state/shell/composer'
 import {type ComposerState} from '#/view/com/composer/state/composer'
 import {type VideoState} from '#/view/com/composer/state/video'
@@ -21,14 +23,16 @@ const mockMediaStorage = new Map<string, Record<string, Blob>>()
 let mockReadRecovery: typeof readRecovery | undefined
 const mockSwitchOpen = jest.fn()
 let mockSwitchPrompt: {
-  title: string
-  onConfirm: () => void
+  onMove: () => void
+  onSaveAndStartNew: () => void
   onClose: () => void
 }
 
 jest.mock('#/components/Prompt', () => ({
   usePromptControl: () => ({open: mockSwitchOpen}),
-  Basic: (props: typeof mockSwitchPrompt) => {
+}))
+jest.mock('#/components/MinimizedComposerPrompt', () => ({
+  MinimizedComposerPrompt: (props: typeof mockSwitchPrompt) => {
     mockSwitchPrompt = props
     return null
   },
@@ -558,7 +562,7 @@ it('restores the tab composer through a signed-out transition into another accou
   expect(composer).toBeUndefined()
 })
 
-function observeComposer() {
+function observeComposer(handle?: ComposerHandle) {
   const session: {
     state?: ReturnType<typeof useComposerState>
     controls?: ReturnType<typeof useComposerControls>
@@ -569,6 +573,9 @@ function observeComposer() {
     session.state = useComposerState()
     session.controls = useComposerControls()
     session.open = useOpenComposer().openComposer
+    // Stands in for the mounted composer
+    const register = useRegisterComposerHandle()
+    if (handle) register(handle)
     return null
   }
 
@@ -601,7 +608,7 @@ it('keeps minimized content and callbacks through navigation and restores it', (
   expect(mockRemoveQueries).toHaveBeenCalledTimes(2)
 })
 
-it('reopens a minimized session instead of replacing it with a new composition', () => {
+it('asks before replacing a minimized session, and can keep it as it was', () => {
   const session = observeComposer()
   act(() =>
     session.open!({
@@ -613,10 +620,76 @@ it('reopens a minimized session instead of replacing it with a new composition',
   act(() => session.controls!.minimizeComposer())
   act(() => session.open!({text: 'replacement'}))
 
+  expect(mockSwitchOpen).toHaveBeenCalledTimes(1)
+  expect(session.state?.isMinimized).toBe(true)
+  act(() => mockSwitchPrompt.onClose())
+  expect(session.state?.isMinimized).toBe(true)
+  act(() => session.controls!.restoreComposer())
   expect(session.state?.isMinimized).toBe(false)
   expect(session.state?.text).toBe('keep me')
   expect(session.state?.openGallery).toBe(false)
   expect(session.state?.openAccountSwitcher).toBe(false)
+})
+
+it('reopens a minimized session when opened without anything new', () => {
+  const session = observeComposer()
+  act(() => session.open!({text: 'keep me'}))
+  act(() => session.controls!.minimizeComposer())
+  act(() => session.open!({logContext: 'Fab'}))
+
+  expect(mockSwitchOpen).not.toHaveBeenCalled()
+  expect(session.state?.isMinimized).toBe(false)
+  expect(session.state?.text).toBe('keep me')
+})
+
+function summary(
+  overrides: Partial<ReturnType<ComposerHandle['getSummary']>> = {},
+) {
+  return {isEmpty: false, preview: 'my post', canSaveDraft: true, ...overrides}
+}
+
+it('replaces an empty minimized session without asking', () => {
+  const session = observeComposer({
+    getSummary: () => summary({isEmpty: true}),
+    saveDraft: jest.fn(),
+  })
+  act(() => session.open!({}))
+  const minimized = session.state
+  act(() => session.controls!.minimizeComposer())
+  act(() => session.open!({quote: targetPost()}))
+
+  expect(mockSwitchOpen).not.toHaveBeenCalled()
+  expect(session.state?.isMinimized).toBeFalsy()
+  expect(session.state?.quote?.uri).toBe(targetPost().uri)
+  expect(session.state?.sessionKey).not.toBe(minimized?.sessionKey)
+})
+
+it('reopens a minimized reply to the same post without asking', () => {
+  const post = targetPost()
+  const session = observeComposer({
+    getSummary: () => summary({replyToUri: post.uri}),
+    saveDraft: jest.fn(),
+  })
+  act(() => session.open!({replyTo: {...post, text: 'target post'}}))
+  act(() => session.controls!.minimizeComposer())
+  act(() => session.open!({replyTo: {...post, text: 'target post'}}))
+
+  expect(mockSwitchOpen).not.toHaveBeenCalled()
+  expect(session.state?.isMinimized).toBe(false)
+})
+
+it('saves the minimized session as a draft before starting another', async () => {
+  const saveDraft = jest.fn(() => Promise.resolve(true))
+  const session = observeComposer({getSummary: () => summary(), saveDraft})
+  act(() => session.open!({text: 'first post'}))
+  act(() => session.controls!.minimizeComposer())
+  act(() => session.open!({quote: targetPost()}))
+  act(() => mockSwitchPrompt.onSaveAndStartNew())
+
+  await waitFor(() => expect(session.state?.quote).toBeDefined())
+  expect(saveDraft).toHaveBeenCalledTimes(1)
+  expect(session.state?.text).toBeUndefined()
+  expect(session.state?.isMinimized).toBeFalsy()
 })
 
 it('does not create a session when minimizing or restoring a closed composer', () => {
@@ -670,7 +743,7 @@ it.each(['replyTo', 'quote'] as const)(
     expect(session.state?.target).toBeUndefined()
     expect(session.state?.onPost).toBe(oldOnPost)
 
-    const confirm = mockSwitchPrompt.onConfirm
+    const confirm = mockSwitchPrompt.onMove
     act(() => mockSwitchPrompt.onClose())
     act(() => confirm())
 
@@ -705,7 +778,7 @@ it('does not apply a pending target to a different composition', () => {
   act(() => session.open!({text: 'first post'}))
   act(() => session.controls!.minimizeComposer())
   act(() => session.open!({quote: targetPost()}))
-  const confirm = mockSwitchPrompt.onConfirm
+  const confirm = mockSwitchPrompt.onMove
   act(() => {
     session.controls!.closeComposer({includeMinimized: true})
   })

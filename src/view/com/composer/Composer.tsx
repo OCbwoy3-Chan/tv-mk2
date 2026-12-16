@@ -133,7 +133,11 @@ import {
   buildPdsClient,
 } from '#/state/session/clients'
 import {isEphemeralAuthError} from '#/state/session/ephemeral-auth'
-import {useComposerControls, useComposerState} from '#/state/shell/composer'
+import {
+  useComposerControls,
+  useComposerState,
+  useRegisterComposerHandle,
+} from '#/state/shell/composer'
 import {type ComposerOpts, type OnPostSuccessData} from '#/state/shell/composer'
 import {saveRecovery} from '#/state/shell/composer/recovery'
 import {CharProgress} from '#/view/com/composer/char-progress/CharProgress'
@@ -535,7 +539,10 @@ export const ComposePost = ({
     if (!target) return
     setReplyTo(target.replyTo)
     setReplyToLanguages(target.replyTo?.langs ?? [])
-    composerDispatch({type: 'retarget', quoteUri: target.quote?.uri})
+    composerDispatch({
+      type: 'retarget',
+      quoteUri: target.quote?.uri ?? target.quoteUri,
+    })
   }, [target, composerDispatch])
 
   /*
@@ -1206,6 +1213,36 @@ export const ComposePost = ({
     return !postHasContent(thread.posts[0])
   }, [thread.posts])
 
+  /*
+   * Lets the shell ask about this composition while it's minimized, e.g. when
+   * the user replies to another post meanwhile.
+   */
+  const registerComposerHandle = useRegisterComposerHandle()
+  const getComposerSummary = useNonReactiveCallback(() => {
+    const firstText = thread.posts
+      .map(post => post.richtext.text.trim())
+      .find(Boolean)
+    return {
+      isEmpty: isComposerEmpty,
+      preview: firstText ? firstText.replace(/\s+/g, ' ').slice(0, 140) : '',
+      replyTo,
+      replyToUri: replyTo?.uri,
+      quoteUri: thread.posts[0].embed.quote?.uri,
+      canSaveDraft: allPostsWithinLimit,
+    }
+  })
+  const saveDraftForShell = useNonReactiveCallback(async () => {
+    const {success} = await saveCurrentDraft()
+    return success
+  })
+  useEffect(() => {
+    registerComposerHandle({
+      getSummary: getComposerSummary,
+      saveDraft: saveDraftForShell,
+    })
+    return () => registerComposerHandle(null)
+  }, [registerComposerHandle, getComposerSummary, saveDraftForShell])
+
   // Clear the composer (discard current content)
   const handleClearComposer = useCallback(() => {
     setReplyTo(undefined)
@@ -1720,7 +1757,11 @@ export const ComposePost = ({
       })
     }
     setLangPrefs.savePostLanguageToHistory(fromPostLanguages(currentLanguages))
-    if (initQuote) {
+    // The quote can be removed while composing, so check it's still there
+    if (
+      initQuote &&
+      filteredThread.posts[0]?.embed.quote?.uri === initQuote.uri
+    ) {
       // We want to wait for the quote count to update before we call `onPost`, which will refetch data
       void whenAppViewReady(client, initQuote.uri, res => {
         const anchor = res?.thread.at(0)
@@ -2009,7 +2050,15 @@ export const ComposePost = ({
           keyboardShouldPersistTaps="always"
           onContentSizeChange={onScrollViewContentSizeChange}
           onLayout={onScrollViewLayout}>
-          {replyTo ? <ComposerReplyTo replyTo={replyTo} /> : undefined}
+          {replyTo ? (
+            <ComposerReplyTo
+              replyTo={replyTo}
+              onRemove={() => {
+                setReplyTo(undefined)
+                setReplyToLanguages([])
+              }}
+            />
+          ) : undefined}
           {thread.posts.map((post, index) => (
             <Fragment key={post.id + (composerState.draftId ?? '')}>
               <ComposerPost
@@ -2028,7 +2077,6 @@ export const ComposePost = ({
                 canMovePostUp={index > 0}
                 canMovePostDown={index < thread.posts.length - 1}
                 canAddPost={post.id === activePost.id && canAddPost}
-                canRemoveQuote={index > 0 || !initQuote}
                 onSelectVideo={selectVideo}
                 onClearVideo={clearVideo}
                 onError={setError}
@@ -2118,7 +2166,6 @@ let ComposerPost = memo(function ComposerPost({
   canMovePostUp,
   canMovePostDown,
   canAddPost,
-  canRemoveQuote,
   onClearVideo,
   onSelectVideo,
   onError,
@@ -2140,7 +2187,6 @@ let ComposerPost = memo(function ComposerPost({
   canMovePostUp: boolean
   canMovePostDown: boolean
   canAddPost: boolean
-  canRemoveQuote: boolean
   onClearVideo: (postId: string) => void
   onSelectVideo: (
     postId: string,
@@ -2425,7 +2471,6 @@ let ComposerPost = memo(function ComposerPost({
       )}
 
       <ComposerEmbeds
-        canRemoveQuote={canRemoveQuote}
         embed={post.embed}
         dispatch={dispatchPost}
         clearVideo={() => onClearVideo(post.id)}
@@ -2733,13 +2778,11 @@ function ComposerEmbeds({
   embed,
   dispatch,
   clearVideo,
-  canRemoveQuote,
   isActivePost,
 }: {
   embed: EmbedDraft
   dispatch: (action: PostAction) => void
   clearVideo: () => void
-  canRemoveQuote: boolean
   isActivePost: boolean
 }) {
   const video = embed.media?.type === 'video' ? embed.media.video : null
@@ -2847,12 +2890,10 @@ function ComposerEmbeds({
           style={[a.pb_sm, video ? [a.pt_md] : [a.pt_xl], IS_WEB && [a.pb_md]]}>
           <View style={[a.relative]}>
             <LazyQuoteEmbed uri={embed.quote.uri} linkDisabled />
-            {canRemoveQuote && (
-              <ExternalEmbedRemoveBtn
-                onRemove={() => dispatch({type: 'embed_remove_quote'})}
-                style={{top: 16}}
-              />
-            )}
+            <ExternalEmbedRemoveBtn
+              onRemove={() => dispatch({type: 'embed_remove_quote'})}
+              style={{top: 16}}
+            />
           </View>
         </View>
       ) : null}

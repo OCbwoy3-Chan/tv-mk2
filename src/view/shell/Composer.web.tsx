@@ -24,7 +24,11 @@ export function Composer() {
   return <Session state={state} />
 }
 
-function Session({state}: {state: ComposerOpts & {isMinimized?: boolean}}) {
+function Session({
+  state,
+}: {
+  state: ComposerOpts & {isMinimized?: boolean; sessionKey?: string}
+}) {
   const ref = useComposerCancelRef()
   if (state.editPost) {
     return (
@@ -38,6 +42,7 @@ function Session({state}: {state: ComposerOpts & {isMinimized?: boolean}}) {
   }
   return (
     <ComposePost
+      key={state.sessionKey}
       {...state}
       cancelRef={ref}
       renderPresentation={children =>

@@ -5,11 +5,14 @@ import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 import {Trans} from '@lingui/react/macro'
 
+import {HITSLOP_10} from '#/lib/constants'
 import {getAuthorPrimaryName} from '#/lib/strings/display-names'
 import {useHideDisplayNames} from '#/state/preferences/hide-display-names'
 import {type ComposerOptsPostRef} from '#/state/shell/composer'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, useTheme, utils, web} from '#/alf'
+import {Button, ButtonIcon} from '#/components/Button'
+import {TimesLarge_Stroke2_Corner0_Rounded as XIcon} from '#/components/icons/Times'
 import {QuoteEmbed} from '#/components/Post/Embed'
 import {ProfileBadges} from '#/components/ProfileBadges'
 import {PronounPill} from '#/components/PronounPill'
@@ -18,7 +21,14 @@ import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {parseEmbed} from '#/types/bsky/post'
 
-export function ComposerReplyTo({replyTo}: {replyTo: ComposerOptsPostRef}) {
+export function ComposerReplyTo({
+  replyTo,
+  onRemove,
+}: {
+  replyTo: ComposerOptsPostRef
+  /** Makes the post its own post rather than a reply. */
+  onRemove?: () => void
+}) {
   const t = useTheme()
   const {_} = useLingui()
   const hideDisplayNames = useHideDisplayNames()
@@ -120,6 +130,23 @@ export function ComposerReplyTo({replyTo}: {replyTo: ComposerOptsPostRef}) {
           </Text>
           <ProfileBadges profile={replyTo.author} size="sm" style={[a.pl_xs]} />
           <PronounPill pronouns={pronouns} style={a.ml_xs} />
+          {onRemove && (
+            <Button
+              testID="composerRemoveReplyBtn"
+              label={_(msg`Don’t reply`)}
+              accessibilityHint={_(
+                msg`Posts this on its own instead of as a reply`,
+              )}
+              size="tiny"
+              variant="ghost"
+              color="secondary"
+              shape="round"
+              hitSlop={HITSLOP_10}
+              onPress={onRemove}
+              style={[a.ml_auto]}>
+              <ButtonIcon icon={XIcon} size="sm" />
+            </Button>
+          )}
         </View>
         <View style={[a.flex_row, a.gap_md]}>
           <View style={[a.flex_1, a.flex_grow]}>

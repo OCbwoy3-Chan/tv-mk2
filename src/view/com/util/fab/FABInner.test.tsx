@@ -1,6 +1,6 @@
 import {setupI18n} from '@lingui/core'
 import {I18nProvider} from '@lingui/react'
-import {render} from '@testing-library/react-native'
+import {fireEvent, render} from '@testing-library/react-native'
 
 import {FABInner} from '#/view/com/util/fab/FABInner'
 
@@ -11,14 +11,18 @@ function Wrapper({children}: React.PropsWithChildren) {
   return <I18nProvider i18n={i18n}>{children}</I18nProvider>
 }
 
+const mockRestoreComposer = jest.fn()
 jest.mock('#/state/shell/composer', () => ({
   useComposerState: () => mockComposer,
+  useComposerControls: () => ({restoreComposer: mockRestoreComposer}),
 }))
 jest.mock('#/lib/custom-animations/PressableScale', () => ({
   PressableScale:
     jest.requireActual<typeof import('react-native')>('react-native').Pressable,
 }))
-jest.mock('#/lib/haptics', () => ({useHaptics: () => ({})}))
+jest.mock('#/lib/haptics', () => ({
+  useHaptics: () => ({tap: jest.fn(), longPress: jest.fn()}),
+}))
 jest.mock('#/lib/hooks/useMinimalShellTransform', () => ({
   useMinimalShellFabTransform: () => ({}),
 }))
@@ -29,7 +33,7 @@ jest.mock('#/alf', () => ({
   atoms: {},
   ios: () => undefined,
   useBreakpoints: () => ({gtMobile: false}),
-  useTheme: () => ({palette: {primary_500: '#000'}}),
+  useTheme: () => ({palette: {primary_500: '#000', white: '#fff'}}),
 }))
 
 beforeEach(() => {
@@ -68,4 +72,22 @@ it('does not relabel unrelated floating buttons', () => {
     {wrapper: Wrapper},
   )
   expect(screen.getByLabelText('Load new posts')).toBeTruthy()
+})
+
+it('resumes a minimized post instead of composing a new one', () => {
+  const onPress = jest.fn()
+  mockComposer = {isMinimized: true}
+  const screen = render(
+    <FABInner
+      icon={<></>}
+      userStyleVariant="compose"
+      accessibilityLabel="New post"
+      accessibilityHint=""
+      onPress={onPress}
+    />,
+    {wrapper: Wrapper},
+  )
+  fireEvent.press(screen.getByLabelText('Open post'))
+  expect(mockRestoreComposer).toHaveBeenCalledTimes(1)
+  expect(onPress).not.toHaveBeenCalled()
 })

@@ -1,4 +1,4 @@
-import {type ComponentProps, type JSX, useRef} from 'react'
+import {type ComponentProps, isValidElement, type JSX, useRef} from 'react'
 import {
   type GestureResponderEvent,
   type Pressable,
@@ -17,8 +17,10 @@ import {clamp} from '#/lib/numbers'
 import {getShapeStyle} from '#/lib/shapes'
 import {userStyle} from '#/lib/userstyles'
 import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
-import {useComposerState} from '#/state/shell/composer'
+import {useComposerControls, useComposerState} from '#/state/shell/composer'
 import {atoms as a, ios, useBreakpoints, useTheme} from '#/alf'
+import {type Props as SVGIconProps} from '#/components/icons/common'
+import {EditBigFilledPen_Stroke2_Corner2_Rounded as StartedPostIcon} from '#/components/icons/EditBigFilledPen'
 import {IS_WEB} from '#/env'
 
 /**
@@ -49,6 +51,7 @@ export function FABInner({
   const t = useTheme()
   const {t: l} = useLingui()
   const composer = useComposerState()
+  const {restoreComposer} = useComposerControls()
   const haptics = useHaptics()
   const pressInHapticAt = useRef(0)
   const fabMinimalShellTransform = useMinimalShellFabTransform()
@@ -90,7 +93,12 @@ export function FABInner({
           haptics.tap()
         })}
         onPress={evt => {
-          onPress?.(evt)
+          if (userStyleVariant === 'compose' && composer?.isMinimized) {
+            // The compose button always resumes a minimized post as it was
+            restoreComposer()
+          } else {
+            onPress?.(evt)
+          }
           const elapsed = Date.now() - pressInHapticAt.current
           if (elapsed < MIN_HAPTIC_GAP_MS) {
             setTimeout(haptics.tap, MIN_HAPTIC_GAP_MS - elapsed)
@@ -99,7 +107,11 @@ export function FABInner({
           }
         }}
         onLongPress={ios((evt: GestureResponderEvent) => {
-          onPress?.(evt)
+          if (userStyleVariant === 'compose' && composer?.isMinimized) {
+            restoreComposer()
+          } else {
+            onPress?.(evt)
+          }
           haptics.longPress()
         })}
         targetScale={0.9}
@@ -118,7 +130,14 @@ export function FABInner({
             ? l`Open post`
             : accessibilityLabel
         }>
-        {icon}
+        {userStyleVariant === 'compose' &&
+        composer?.isMinimized &&
+        isValidElement<SVGIconProps>(icon) ? (
+          // The pencil filled in says it's a post already started
+          <StartedPostIcon {...icon.props} />
+        ) : (
+          icon
+        )}
       </PressableScale>
     </Animated.View>
   )

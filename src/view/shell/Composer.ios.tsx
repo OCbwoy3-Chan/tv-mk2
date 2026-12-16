@@ -74,6 +74,7 @@ export function Composer() {
           )
         ) : state ? (
           <ComposePost
+            key={state.sessionKey}
             {...state}
             cancelRef={ref}
             renderPresentation={renderPresentation}
