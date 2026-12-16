@@ -1,10 +1,11 @@
 import {space} from '#/alf/tokens'
 
 /**
- * The size of the avatars in an `AvatarRow`. Smaller than `Item.Avatar` by
- * enough that the two don't read as the same kind of thing.
+ * The size of the avatars in an `AvatarRow`. Big enough to recognise people
+ * by, but smaller than `Item.Avatar`, so the two don't read as the same kind
+ * of thing.
  */
-export const PREVIEW_AVATAR_SIZE = 28
+export const PREVIEW_AVATAR_SIZE = 36
 
 /**
  * Space between the avatars in an `AvatarRow`, and before its toggle.

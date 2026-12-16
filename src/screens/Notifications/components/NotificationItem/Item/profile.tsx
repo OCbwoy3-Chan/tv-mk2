@@ -46,6 +46,7 @@ import {type Metrics} from '#/analytics'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {AVATAR_SIZE} from './Avatar'
+import {PREVIEW_AVATAR_SIZE} from './avatarRow'
 import {SuppressHoverContext, useRowHover, useSuppressHover} from './hover'
 import {Card} from './media'
 import {ROW_GAP, ROW_GUTTER} from './Root'
@@ -494,9 +495,9 @@ const ROW_STAGGER = 25
 const MAX_STAGGERED_ROWS = 8
 
 /**
- * The size of each avatar in an `ActorList`.
+ * The size of each avatar in an `ActorList`, the same as an `AvatarRow`'s.
  */
-const ACTOR_AVATAR_SIZE = 32
+const ACTOR_AVATAR_SIZE = PREVIEW_AVATAR_SIZE
 
 /**
  * How far an `ActorList` insets its people, so that their names line up with
