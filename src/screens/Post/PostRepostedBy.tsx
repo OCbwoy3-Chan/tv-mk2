@@ -9,6 +9,7 @@ import {makeRecordUri} from '#/lib/strings/url-helpers'
 import {usePostQuery} from '#/state/queries/post'
 import {PostRepostedBy as PostRepostedByComponent} from '#/view/com/post-thread/PostRepostedBy'
 import * as Layout from '#/components/Layout'
+import {ProfileGridToggle} from '#/components/ProfileGrid'
 
 type Props = NativeStackScreenProps<CommonNavigatorParams, 'PostRepostedBy'>
 export const PostRepostedByScreen = ({route}: Props) => {
@@ -42,7 +43,9 @@ export const PostRepostedByScreen = ({route}: Props) => {
             </>
           )}
         </Layout.Header.Content>
-        <Layout.Header.Slot />
+        <Layout.Header.Slot>
+          <ProfileGridToggle />
+        </Layout.Header.Slot>
       </Layout.Header.Outer>
       <PostRepostedByComponent uri={uri} />
     </Layout.Screen>

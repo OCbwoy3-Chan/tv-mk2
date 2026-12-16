@@ -10,6 +10,7 @@ import {useResolveUriQuery} from '#/state/queries/resolve-uri'
 import {ProfileCardWithFollowBtn} from '#/view/com/profile/ProfileCard'
 import {List} from '#/view/com/util/List'
 import {ListFooter, ListMaybePlaceholder} from '#/components/Lists'
+import {useProfileGridList} from '#/components/ProfileGrid'
 import {type app} from '#/lexicons'
 
 function renderItem({
@@ -81,6 +82,13 @@ export function LikedByList({uri}: {uri: string}) {
     }
   }, [isFetchingNextPage, hasNextPage, isError, fetchNextPage])
 
+  const {listKey, listProps, footerStyle} = useProfileGridList({
+    items: likes,
+    getProfile: like => like.actor,
+    renderItem: renderItem,
+    keyExtractor,
+  })
+
   if (likes.length < 1) {
     return (
       <ListMaybePlaceholder
@@ -101,14 +109,14 @@ export function LikedByList({uri}: {uri: string}) {
 
   return (
     <List
-      data={likes}
-      renderItem={renderItem}
-      keyExtractor={keyExtractor}
+      key={listKey}
+      {...listProps}
       refreshing={isPTRing}
       onRefresh={onRefresh}
       onEndReached={onEndReached}
       ListFooterComponent={
         <ListFooter
+          style={footerStyle}
           isFetchingNextPage={isFetchingNextPage}
           error={cleanError(error)}
           onRetry={fetchNextPage}

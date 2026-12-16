@@ -19,6 +19,7 @@ import {List} from '#/view/com/util/List'
 import {ViewHeader} from '#/view/com/util/ViewHeader'
 import * as Layout from '#/components/Layout'
 import {ListFooter, ListMaybePlaceholder} from '#/components/Lists'
+import {ProfileGridToggle, useProfileGridList} from '#/components/ProfileGrid'
 import {type app} from '#/lexicons'
 
 function renderItem({
@@ -102,10 +103,20 @@ export const ProfileKnownFollowersScreen = ({route}: Props) => {
 
   const isError = Boolean(resolveError || error)
 
+  const {listKey, listProps, footerStyle} = useProfileGridList({
+    items: followers,
+    getProfile: profile => profile,
+    renderItem: renderItem,
+    keyExtractor,
+  })
+
   if (followers.length < 1) {
     return (
       <Layout.Screen>
-        <ViewHeader title={_(msg`Followers you know`)} />
+        <ViewHeader
+          title={_(msg`Followers you know`)}
+          renderButton={() => <ProfileGridToggle />}
+        />
         <ListMaybePlaceholder
           isLoading={isDidLoading || isFollowersLoading}
           isError={isError}
@@ -122,17 +133,20 @@ export const ProfileKnownFollowersScreen = ({route}: Props) => {
 
   return (
     <Layout.Screen>
-      <ViewHeader title={_(msg`Followers you know`)} />
+      <ViewHeader
+        title={_(msg`Followers you know`)}
+        renderButton={() => <ProfileGridToggle />}
+      />
       <List
-        data={followers}
-        renderItem={renderItem}
-        keyExtractor={keyExtractor}
+        key={listKey}
+        {...listProps}
         refreshing={isPTRing}
         onRefresh={onRefresh}
         onEndReached={onEndReached}
         onEndReachedThreshold={4}
         ListFooterComponent={
           <ListFooter
+            style={footerStyle}
             isFetchingNextPage={isFetchingNextPage}
             error={cleanError(error)}
             onRetry={fetchNextPage}

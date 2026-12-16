@@ -13,6 +13,7 @@ import {useProfileQuery} from '#/state/queries/profile'
 import {useResolveDidQuery} from '#/state/queries/resolve-uri'
 import {ProfileFollows as ProfileFollowsComponent} from '#/view/com/profile/ProfileFollows'
 import * as Layout from '#/components/Layout'
+import {ProfileGridToggle} from '#/components/ProfileGrid'
 
 type Props = NativeStackScreenProps<CommonNavigatorParams, 'ProfileFollows'>
 export const ProfileFollowsScreen = ({route}: Props) => {
@@ -49,7 +50,9 @@ export const ProfileFollowsScreen = ({route}: Props) => {
             </>
           )}
         </Layout.Header.Content>
-        <Layout.Header.Slot />
+        <Layout.Header.Slot>
+          <ProfileGridToggle />
+        </Layout.Header.Slot>
       </Layout.Header.Outer>
       <ProfileFollowsComponent name={name} />
     </Layout.Screen>

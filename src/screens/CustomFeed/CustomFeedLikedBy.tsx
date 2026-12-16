@@ -7,6 +7,7 @@ import {
 import {makeRecordUri} from '#/lib/strings/url-helpers'
 import {PostLikedBy as PostLikedByComponent} from '#/view/com/post-thread/PostLikedBy'
 import * as Layout from '#/components/Layout'
+import {ProfileGridToggle} from '#/components/ProfileGrid'
 
 type Props = NativeStackScreenProps<CommonNavigatorParams, 'CustomFeedLikedBy'>
 export const CustomFeedLikedByScreen = ({route}: Props) => {
@@ -22,7 +23,9 @@ export const CustomFeedLikedByScreen = ({route}: Props) => {
             <Trans>Liked By</Trans>
           </Layout.Header.TitleText>
         </Layout.Header.Content>
-        <Layout.Header.Slot />
+        <Layout.Header.Slot>
+          <ProfileGridToggle />
+        </Layout.Header.Slot>
       </Layout.Header.Outer>
       <PostLikedByComponent uri={uri} />
     </Layout.Screen>

@@ -60,6 +60,11 @@ export type Device = {
 
   featureGateOverrides?: Record<string, boolean>
 
+  /**
+   * Whether lists of accounts (likes, reposts) show as a grid of avatars.
+   */
+  profileListGrid?: boolean
+
   trendingBetaEnabled: boolean
   keyboardShortcutsEnabled?: boolean
   /** Copy share links instead of opening the native share sheet. */

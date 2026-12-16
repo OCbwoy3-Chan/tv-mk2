@@ -9,6 +9,7 @@ import {makeRecordUri} from '#/lib/strings/url-helpers'
 import {ViewHeader} from '#/view/com/util/ViewHeader'
 import * as Layout from '#/components/Layout'
 import {LikedByList} from '#/components/LikedByList'
+import {ProfileGridToggle} from '#/components/ProfileGrid'
 
 export function ProfileLabelerLikedByScreen({
   route,
@@ -19,7 +20,10 @@ export function ProfileLabelerLikedByScreen({
 
   return (
     <Layout.Screen>
-      <ViewHeader title={_(msg`Liked By`)} />
+      <ViewHeader
+        title={_(msg`Liked By`)}
+        renderButton={() => <ProfileGridToggle />}
+      />
       <LikedByList uri={uri} />
     </Layout.Screen>
   )
