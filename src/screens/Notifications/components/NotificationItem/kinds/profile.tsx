@@ -65,7 +65,12 @@ function SingleFollowNotification({
       accessible={false}
       onBeforePress={cacheProfile}
       testID={`notification-follow-${notification.id}`}>
-      <Item.Avatar profile={actor} icon={PersonPlusIcon} tone="follow" />
+      <Item.Avatar
+        profile={actor}
+        icon={PersonPlusIcon}
+        tone="follow"
+        date={notification.indexedAt}
+      />
       <Item.Content>
         <View style={[a.gap_xs]}>
           <Item.HeadlineWithButton
@@ -87,7 +92,6 @@ function SingleFollowNotification({
             <Item.SocialProof profile={actor} variant="long" />
           )}
         </View>
-        <Item.Timestamp date={notification.indexedAt} />
       </Item.Content>
     </Item.Root>
   )
@@ -144,7 +148,7 @@ function GroupedFollowNotification({
         }
       }}
       testID={`notification-follow-${notification.id}`}>
-      <Item.Icon glyph="follow" />
+      <Item.Icon glyph="follow" date={notification.indexedAt} />
       <Item.Content>
         <Item.AvatarRow />
         <Item.PrimaryText>
@@ -163,7 +167,6 @@ function GroupedFollowNotification({
             </Trans>
           )}
         </Item.PrimaryText>
-        <Item.Timestamp date={notification.indexedAt} />
       </Item.Content>
     </Item.GroupRoot>
   )
@@ -196,17 +199,20 @@ export function FollowBackNotification({
           : l`${name} followed you back`
       }
       onBeforePress={cacheProfile}
-      style={a.align_center}
       testID={`notification-followBack-${notification.id}`}>
-      <Item.Avatar profile={actor} icon={PersonPlusIcon} tone="follow" />
-      <Item.Content style={a.gap_2xs}>
+      <Item.Avatar
+        profile={actor}
+        icon={PersonPlusIcon}
+        tone="follow"
+        date={notification.indexedAt}
+      />
+      <Item.Content style={[a.gap_2xs, Item.CENTERED_ON_AVATAR]}>
         <Item.PrimaryText>
           <Trans>
             <Item.Name profile={actor} /> followed you back! 🎉
           </Trans>
         </Item.PrimaryText>
         {starterPack && <Item.ViaStarterPack starterPack={starterPack} />}
-        <Item.Timestamp date={notification.indexedAt} />
       </Item.Content>
     </Item.Root>
   )
@@ -232,16 +238,19 @@ export function VerifiedNotification({
       isRead={notification.isRead}
       label={l`${name} verified you`}
       onBeforePress={cacheProfile}
-      style={a.align_center}
       testID={`notification-verified-${notification.id}`}>
-      <Item.Avatar profile={actor} icon={CheckIcon} tone="follow" />
-      <Item.Content>
+      <Item.Avatar
+        profile={actor}
+        icon={CheckIcon}
+        tone="follow"
+        date={notification.indexedAt}
+      />
+      <Item.Content style={Item.CENTERED_ON_AVATAR}>
         <Item.PrimaryText>
           <Trans>
             <Item.Name profile={actor} /> verified you
           </Trans>
         </Item.PrimaryText>
-        <Item.Timestamp date={notification.indexedAt} />
       </Item.Content>
     </Item.Root>
   )
@@ -267,17 +276,20 @@ export function UnverifiedNotification({
       isRead={notification.isRead}
       label={l`${name} removed their verification from your account`}
       onBeforePress={cacheProfile}
-      style={a.align_center}
       testID={`notification-unverified-${notification.id}`}>
-      <Item.Avatar profile={actor} icon={CheckIcon} tone="neutral" />
-      <Item.Content>
+      <Item.Avatar
+        profile={actor}
+        icon={CheckIcon}
+        tone="neutral"
+        date={notification.indexedAt}
+      />
+      <Item.Content style={Item.CENTERED_ON_AVATAR}>
         <Item.PrimaryText>
           <Trans>
             <Item.Name profile={actor} /> removed their verification from your
             account
           </Trans>
         </Item.PrimaryText>
-        <Item.Timestamp date={notification.indexedAt} />
       </Item.Content>
     </Item.Root>
   )
@@ -303,7 +315,12 @@ export function StarterPackJoinedNotification({
       accessible={false}
       onBeforePress={cacheProfile}
       testID={`notification-starterPackJoined-${notification.id}`}>
-      <Item.Avatar profile={actor} icon={StarterPackIcon} tone="follow" />
+      <Item.Avatar
+        profile={actor}
+        icon={StarterPackIcon}
+        tone="follow"
+        date={notification.indexedAt}
+      />
       <Item.Content style={a.gap_sm}>
         <View style={[a.flex_row, a.align_start, a.gap_2xl]}>
           <Item.PrimaryText style={a.flex_1}>
@@ -314,7 +331,6 @@ export function StarterPackJoinedNotification({
           <Item.SayHelloButton profile={actor} />
         </View>
         <Item.StarterPackCard starterPack={starterPack} />
-        <Item.Timestamp date={notification.indexedAt} />
       </Item.Content>
     </Item.Root>
   )
@@ -339,11 +355,15 @@ export function ContactMatchNotification({
       // Lets screen readers reach the follow button
       accessible={false}
       onBeforePress={cacheProfile}
-      style={a.align_center}
       testID={`notification-contactMatch-${notification.id}`}>
       {/* There's no small contacts icon yet, so this is the full-size one */}
-      <Item.Avatar profile={actor} icon={ContactsIcon} tone="follow" />
-      <Item.Content>
+      <Item.Avatar
+        profile={actor}
+        icon={ContactsIcon}
+        tone="follow"
+        date={notification.indexedAt}
+      />
+      <Item.Content style={Item.CENTERED_ON_AVATAR}>
         <Item.HeadlineWithButton
           button={
             <Item.FollowButton
@@ -357,7 +377,6 @@ export function ContactMatchNotification({
             </Trans>
           </Item.PrimaryText>
         </Item.HeadlineWithButton>
-        <Item.Timestamp date={notification.indexedAt} />
       </Item.Content>
     </Item.Root>
   )

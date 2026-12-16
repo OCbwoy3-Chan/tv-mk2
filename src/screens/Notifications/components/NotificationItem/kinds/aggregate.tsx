@@ -45,12 +45,11 @@ function PostReactionRow({
       href={makePostLink(post)}
       label={label}
       testID={`notification-${notification.type}-${notification.id}`}>
-      <Item.Icon glyph={glyph} />
+      <Item.Icon glyph={glyph} date={notification.indexedAt} />
       <Item.Content>
         <Item.AvatarRow />
         {children}
         <Item.PostPreview post={post} />
-        <Item.Timestamp date={notification.indexedAt} />
       </Item.Content>
       {hasThumbnails && (
         <Item.Trailing>
@@ -312,12 +311,11 @@ function MultiPostRow({
       isRead={notification.isRead}
       label={label}
       testID={`notification-${notification.type}-${notification.id}`}>
-      <Item.Icon glyph={glyph} />
+      <Item.Icon glyph={glyph} date={notification.indexedAt} />
       <Item.Content>
         <Item.AvatarRow actor={actor} />
         {children}
         <Item.PostPreview post={post} />
-        <Item.Timestamp date={notification.indexedAt} />
         <Item.ViewAllLink href={href} label={viewAllLabel} />
       </Item.Content>
       {hasThumbnails && (
@@ -490,7 +488,7 @@ export function GeneratorLikeNotification({
             : l`${name} liked your custom feed`
       }
       testID={`notification-${notification.type}-${notification.id}`}>
-      <Item.Icon glyph="like" />
+      <Item.Icon glyph="like" date={notification.indexedAt} />
       <Item.Content style={a.gap_sm}>
         <View style={[a.gap_xs]}>
           <Item.AvatarRow />
@@ -516,7 +514,6 @@ export function GeneratorLikeNotification({
           </Item.PrimaryText>
         </View>
         <Item.FeedCard generator={generator} />
-        <Item.Timestamp date={notification.indexedAt} />
       </Item.Content>
     </Item.GroupRoot>
   )
@@ -566,9 +563,14 @@ export function SubscribedPostNotification({
       }
       testID={`notification-${notification.type}-${notification.id}`}>
       {isOneAuthor ? (
-        <Item.Avatar profile={actor} icon={ActivityIcon} tone="activity" />
+        <Item.Avatar
+          profile={actor}
+          icon={ActivityIcon}
+          tone="activity"
+          date={notification.indexedAt}
+        />
       ) : (
-        <Item.Icon glyph="activity" />
+        <Item.Icon glyph="activity" date={notification.indexedAt} />
       )}
       <Item.Content>
         {!isOneAuthor && <Item.AvatarRow />}
@@ -598,7 +600,6 @@ export function SubscribedPostNotification({
         </Item.PrimaryText>
         {replyParent && <Item.ReplyContext parent={replyParent} />}
         <Item.PostPreview post={post} />
-        <Item.Timestamp date={notification.indexedAt} />
         {!isOnePost && (
           <Item.ViewAllLink
             href={href}

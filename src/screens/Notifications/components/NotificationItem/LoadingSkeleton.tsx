@@ -159,7 +159,7 @@ function GroupSkeleton({index}: {index: number}) {
 
   return (
     <Row>
-      <Item.IconSkeleton />
+      <Item.IconSkeleton withTimestamp />
       <Item.Content>
         <AvatarRowSkeleton count={even ? 4 : 2} overflow={even} />
         <Lines style={a.text_md} widths={even ? ['100%', '30%'] : ['85%']} />
@@ -168,7 +168,6 @@ function GroupSkeleton({index}: {index: number}) {
           style={a.text_sm}
           widths={even ? ['90%'] : ['100%', '55%']}
         />
-        <TimestampSkeleton />
       </Item.Content>
     </Row>
   )
@@ -183,7 +182,11 @@ function ReactionSkeleton({index, isAlert}: {index: number; isAlert: boolean}) {
 
   return (
     <Row>
-      {isAlert ? <Item.AvatarSkeleton /> : <Item.IconSkeleton />}
+      {isAlert ? (
+        <Item.AvatarSkeleton withTimestamp />
+      ) : (
+        <Item.IconSkeleton withTimestamp />
+      )}
       <Item.Content>
         {!isAlert && <AvatarRowSkeleton count={1} overflow={false} />}
         <Lines style={a.text_md} widths={[even ? '75%' : '65%']} />
@@ -192,7 +195,6 @@ function ReactionSkeleton({index, isAlert}: {index: number; isAlert: boolean}) {
           style={a.text_sm}
           widths={even ? ['100%', '40%'] : ['80%']}
         />
-        <TimestampSkeleton />
       </Item.Content>
       {even && (
         <Item.Trailing>
@@ -212,13 +214,12 @@ function FollowSkeleton({index}: {index: number}) {
 
   return (
     <Row>
-      <Item.AvatarSkeleton />
+      <Item.AvatarSkeleton withTimestamp />
       <Item.Content>
         <Item.HeadlineWithButton button={<FollowButtonSkeleton />}>
           <Lines style={a.text_md} widths={[even ? '60%' : '50%']} />
         </Item.HeadlineWithButton>
         <Lines blend style={a.text_sm} widths={[even ? '45%' : '55%']} />
-        <TimestampSkeleton />
       </Item.Content>
     </Row>
   )
@@ -233,7 +234,7 @@ function PostSkeleton({index, isReply}: {index: number; isReply: boolean}) {
 
   return (
     <Row>
-      <Item.AvatarSkeleton />
+      <Item.AvatarSkeleton withTimestamp />
       <Item.Content style={[a.gap_sm]}>
         <View style={[a.gap_xs]}>
           <Skele.Row style={[a.gap_xs]}>
@@ -251,7 +252,6 @@ function PostSkeleton({index, isReply}: {index: number; isReply: boolean}) {
             style={a.text_md}
             widths={even ? ['100%', '60%'] : ['80%']}
           />
-          <TimestampSkeleton />
         </View>
         {/* Pulled up as `Item.PostActions` is, by the skeleton's padding */}
         <PostControlsSkeleton style={{marginTop: -4}} />
@@ -350,13 +350,6 @@ function Lines({
       ))}
     </View>
   )
-}
-
-/**
- * Stands in for `Item.Timestamp`, e.g. "7m ago".
- */
-function TimestampSkeleton() {
-  return <Lines blend style={a.text_sm} widths={[48]} />
 }
 
 /**

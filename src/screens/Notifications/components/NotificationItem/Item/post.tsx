@@ -309,7 +309,15 @@ export function PostBody({post}: {post: PostView}) {
       style={[a.gap_sm]}
       childContainerStyle={[a.gap_sm]}>
       {moderation && (
-        <PostAlerts post={post} modui={moderation.ui('contentView')} />
+        <PostAlerts
+          post={post}
+          modui={moderation.ui('contentView')}
+          /*
+           * The pills have their own padding, so the hider's gap would leave
+           * more space under them than above, where the row's gap is 4px
+           */
+          style={{marginBottom: -tokens.space.xs}}
+        />
       )}
       {richText && (
         // Keeps "Show more" right under the text, without the hider's gap
