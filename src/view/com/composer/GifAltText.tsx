@@ -16,6 +16,7 @@ import {enforceLen} from '#/lib/strings/helpers'
 import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {useResolveGifQuery} from '#/state/queries/resolve-link'
 import {AltTextCounterWrapper} from '#/view/com/composer/AltTextCounterWrapper'
+import {useRegisterAltTextEditor} from '#/view/com/composer/altTextResolver'
 import {atoms as a, useTheme} from '#/alf'
 import {Admonition} from '#/components/Admonition'
 import {Button, ButtonText} from '#/components/Button'
@@ -34,10 +35,13 @@ export function GifAltTextDialog({
   gif,
   altText,
   onSubmit,
+  editorKey,
 }: {
   gif: Gif
   altText: string
   onSubmit: (alt: string) => void
+  /** Registers the editor so the composer can open it. */
+  editorKey?: string
 }) {
   const {data} = useResolveGifQuery(gif)
   const vendorAltText = parseAltFromGIFDescription(data?.description ?? '').alt
@@ -52,6 +56,7 @@ export function GifAltTextDialog({
       thumb={data.thumb?.source.path}
       params={params}
       onSubmit={onSubmit}
+      editorKey={editorKey}
     />
   )
 }
@@ -62,7 +67,9 @@ export function GifAltTextDialogLoaded({
   onSubmit,
   params,
   thumb,
+  editorKey,
 }: {
+  editorKey?: string
   vendorAltText: string
   altText: string
   onSubmit: (alt: string) => void
@@ -73,6 +80,7 @@ export function GifAltTextDialogLoaded({
   const {_} = useLingui()
   const t = useTheme()
   const cornerShape = useEnableSquareButtons()
+  useRegisterAltTextEditor(editorKey, control.open)
   /*
    * The text being edited lives in AltTextInner, not here. The sheet's portal
    * forwards its children from an effect, so state held above it reaches the
