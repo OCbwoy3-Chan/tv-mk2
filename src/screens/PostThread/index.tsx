@@ -894,12 +894,11 @@ export function PostThread({
           </Layout.Header.TitleText>
         </Layout.Header.Content>
         {(hasOpThreadChain || thread.state.view === 'reader') && (
-          <Layout.Header.Slot>
-            <HeaderReaderToggle
-              active={thread.state.view === 'reader'}
-              onPress={onPressReaderToggle}
-            />
-          </Layout.Header.Slot>
+          // Not in a `Layout.Header.Slot`, which is only an icon wide
+          <HeaderReaderToggle
+            active={thread.state.view === 'reader'}
+            onPress={onPressReaderToggle}
+          />
         )}
         <Layout.Header.Slot>
           <HeaderDropdown

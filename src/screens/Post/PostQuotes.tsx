@@ -18,7 +18,7 @@ import {TabBar} from '#/view/com/pager/TabBar'
 import {PostQuotes as PostQuotesComponent} from '#/view/com/post-thread/PostQuotes'
 import {hasQuoteChain} from '#/screens/Post/QuoteChain/util'
 import {atoms as a, web} from '#/alf'
-import {Button, ButtonIcon} from '#/components/Button'
+import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import {ChainLink_Stroke2_Corner0_Rounded as ChainLink} from '#/components/icons/ChainLink'
 import {
   ChevronBottomTop_Stroke2_Corner0_Rounded as ChevronIn,
@@ -70,18 +70,25 @@ export const PostQuotesScreen = ({route, navigation}: Props) => {
         )}
       </Layout.Header.Content>
       {hasQuoteChain(post?.embed) && (
-        <Layout.Header.Slot>
-          <Button
-            testID="quoteChainButton"
-            label={l`View quote chain`}
-            size="small"
-            color="secondary"
-            variant="ghost"
-            shape="round"
-            onPress={() => navigation.push('PostQuoteChain', {name, rkey})}>
-            <ButtonIcon icon={ChainLink} size="md" />
-          </Button>
-        </Layout.Header.Slot>
+        // Not in a `Layout.Header.Slot`, which is only an icon wide
+        <Button
+          testID="quoteChainButton"
+          // Matches the visible text, so voice control can find it by name
+          label={l`Quote chain`}
+          accessibilityHint={l`Shows the chain of posts this one quotes`}
+          size="small"
+          color="secondary"
+          variant="ghost"
+          hitSlop={HITSLOP_10}
+          style={[a.z_50]}
+          onPress={() => navigation.push('PostQuoteChain', {name, rkey})}>
+          <ButtonIcon icon={ChainLink} size="md" />
+          <ButtonText>
+            <Trans comment="Header button that opens the chain of posts quoting each other">
+              Quote chain
+            </Trans>
+          </ButtonText>
+        </Button>
       )}
       <Layout.Header.Slot>
         {post && (
