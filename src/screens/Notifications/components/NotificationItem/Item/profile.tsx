@@ -662,10 +662,13 @@ export function ActorListItem({
           a.flex_row,
           a.align_center,
           a.gap_sm,
-          a.py_sm,
-          {paddingLeft: ACTOR_LIST_INSET, paddingRight: ROW_GUTTER},
+          {paddingRight: ROW_GUTTER},
         ]}>
         <SubtleHover hover={hover} />
+        {/*
+         * The row's padding is the link's, so its keyboard selection outline
+         * reaches the row's edge and leaves room around the person
+         */}
         <Pressable
           accessibilityRole="link"
           {...{dataSet: {keyboardNavigationItem: 'true'}}}
@@ -675,7 +678,15 @@ export function ActorListItem({
             unstableCacheProfileView(queryClient, profile)
             onPress(event)
           }}
-          style={[a.flex_1, a.flex_row, a.align_center, a.gap_sm]}>
+          style={[
+            a.flex_1,
+            a.flex_row,
+            a.align_center,
+            a.gap_sm,
+            a.py_sm,
+            a.pr_xs,
+            {paddingLeft: ACTOR_LIST_INSET},
+          ]}>
           <PreviewableUserAvatar
             size={ACTOR_AVATAR_SIZE}
             profile={profile}

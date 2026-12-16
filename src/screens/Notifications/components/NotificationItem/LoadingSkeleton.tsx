@@ -138,9 +138,9 @@ function RowSkeleton({kind, index}: {kind: SkeletonKind; index: number}) {
     case 'group':
       return <GroupSkeleton index={index} />
     case 'reaction':
-      return <ReactionSkeleton index={index} isAlert={false} />
+      return <ReactionSkeleton index={index} />
     case 'alert':
-      return <ReactionSkeleton index={index} isAlert />
+      return <ReactionSkeleton index={index} />
     case 'follow':
       return <FollowSkeleton index={index} />
     case 'reply':
@@ -174,21 +174,17 @@ function GroupSkeleton({index}: {index: number}) {
 }
 
 /**
- * Stands in for a like or repost from one person, or with `isAlert`, a new
- * post on the Post alerts tab, sometimes of a post with images.
+ * Stands in for a like or repost from one person, or a new post on the Post
+ * alerts tab, sometimes of a post with images.
  */
-function ReactionSkeleton({index, isAlert}: {index: number; isAlert: boolean}) {
+function ReactionSkeleton({index}: {index: number}) {
   const even = index % 2 === 0
 
   return (
     <Row>
-      {isAlert ? (
-        <Item.AvatarSkeleton withTimestamp />
-      ) : (
-        <Item.IconSkeleton withTimestamp />
-      )}
+      <Item.IconSkeleton withTimestamp />
       <Item.Content>
-        {!isAlert && <AvatarRowSkeleton count={1} overflow={false} />}
+        <AvatarRowSkeleton count={1} overflow={false} />
         <Lines style={a.text_md} widths={[even ? '75%' : '65%']} />
         <Lines
           blend
@@ -214,8 +210,9 @@ function FollowSkeleton({index}: {index: number}) {
 
   return (
     <Row>
-      <Item.AvatarSkeleton withTimestamp />
+      <Item.IconSkeleton withTimestamp />
       <Item.Content>
+        <AvatarRowSkeleton count={1} overflow={false} />
         <Item.HeadlineWithButton button={<FollowButtonSkeleton />}>
           <Lines style={a.text_md} widths={[even ? '60%' : '50%']} />
         </Item.HeadlineWithButton>
@@ -226,8 +223,8 @@ function FollowSkeleton({index}: {index: number}) {
 }
 
 /**
- * Stands in for a reply, mention or quote: the author, the post, the time,
- * and the post's actions. Replies also say what they replied to.
+ * Stands in for a reply, mention or quote: what it is, the author, the post,
+ * the time, and the post's actions.
  */
 function PostSkeleton({index, isReply}: {index: number; isReply: boolean}) {
   const even = index % 2 === 0
@@ -237,6 +234,7 @@ function PostSkeleton({index, isReply}: {index: number; isReply: boolean}) {
       <Item.AvatarSkeleton withTimestamp />
       <Item.Content style={[a.gap_sm]}>
         <View style={[a.gap_xs]}>
+          <Lines blend style={a.text_sm} widths={[isReply ? '70%' : '30%']} />
           <Skele.Row style={[a.gap_xs]}>
             <Skele.Text style={[a.text_md, {width: even ? '25%' : '35%'}]} />
             <Skele.Text
@@ -244,9 +242,6 @@ function PostSkeleton({index, isReply}: {index: number; isReply: boolean}) {
               style={[a.text_md, {width: even ? '35%' : '30%'}]}
             />
           </Skele.Row>
-          {isReply && (
-            <Lines blend style={a.text_md} widths={[even ? '65%' : '75%']} />
-          )}
           <Lines
             blend
             style={a.text_md}

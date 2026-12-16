@@ -21,7 +21,10 @@ import {type ParentPost} from '#/state/queries/notifications/grouped/types'
 import {useSession} from '#/state/session'
 import {atoms as a, tokens, useTheme, web} from '#/alf'
 import {ArrowCornerDownRight_Stroke2_Corner2_Rounded as ArrowCornerDownRight} from '#/components/icons/Arrow'
+import {At_Stroke2_Corner2_Rounded as AtIcon} from '#/components/icons/At'
+import {Bubble_Stroke2_Corner2_Rounded as BubbleIcon} from '#/components/icons/Bubble'
 import {type Props as SVGIconProps} from '#/components/icons/common'
+import {CloseQuote_Stroke2_Corner1_Rounded as QuoteIcon} from '#/components/icons/Quote'
 import {WebOnlyInlineLinkText} from '#/components/Link'
 import {ContentHider} from '#/components/moderation/ContentHider'
 import {PostAlerts} from '#/components/moderation/PostAlerts'
@@ -115,6 +118,100 @@ export function Author({profile}: {profile: bsky.profile.AnyProfileView}) {
 }
 
 /**
+ * What a row's post is, on a line above its author with a leading icon, e.g.
+ * "Quoted your post". Its text goes in an `ActionText`.
+ */
+export function ActionLine({
+  icon: Icon,
+  children,
+}: {
+  icon: React.ComponentType<SVGIconProps>
+  children: React.ReactNode
+}) {
+  const t = useTheme()
+
+  return (
+    <View style={[a.flex_row, a.align_center, a.gap_xs]}>
+      <Icon
+        size="sm"
+        fill={t.atoms.text_contrast_medium.color}
+        style={[a.flex_shrink_0]}
+      />
+      {children}
+    </View>
+  )
+}
+
+/**
+ * The muted text of an `ActionLine`, truncated with an ellipsis.
+ */
+export function ActionText({children}: {children: React.ReactNode}) {
+  const t = useTheme()
+
+  return (
+    <Text
+      emoji
+      numberOfLines={1}
+      style={[
+        a.flex_1,
+        a.text_sm,
+        a.leading_snug,
+        t.atoms.text_contrast_medium,
+      ]}>
+      {children}
+    </Text>
+  )
+}
+
+/**
+ * The `ActionLine` of a reply, with a preview of what it replied to, e.g.
+ * "Replied to you: <your post>".
+ */
+export function ReplyAction({parent}: {parent?: ParentPost}) {
+  return (
+    <ActionLine icon={BubbleIcon}>
+      <ActionText>
+        {!parent ? (
+          <Trans>Replied to a post</Trans>
+        ) : parent.type === 'post' ? (
+          <ReplyContextPost post={parent.post} variant="action" />
+        ) : parent.type === 'blocked' ? (
+          <Trans>Replied to a blocked post</Trans>
+        ) : (
+          <Trans>Replied to a deleted post</Trans>
+        )}
+      </ActionText>
+    </ActionLine>
+  )
+}
+
+/**
+ * The `ActionLine` of a quote of the viewer's post.
+ */
+export function QuoteAction() {
+  return (
+    <ActionLine icon={QuoteIcon}>
+      <ActionText>
+        <Trans>Quoted your post</Trans>
+      </ActionText>
+    </ActionLine>
+  )
+}
+
+/**
+ * The `ActionLine` of a post that mentions the viewer.
+ */
+export function MentionAction() {
+  return (
+    <ActionLine icon={AtIcon}>
+      <ActionText>
+        <Trans>Mentioned you</Trans>
+      </ActionText>
+    </ActionLine>
+  )
+}
+
+/**
  * A single line of context under the author, with a small leading icon, e.g.
  * "replied to you: ...". Children are text spans, truncated with an
  * ellipsis.
@@ -185,7 +282,8 @@ function ReplyContextPost({
   variant,
 }: {
   post: PostView
-  variant: 'reply' | 'inReply'
+  /** `action` capitalises the sentence, as the start of `ReplyAction`. */
+  variant: 'reply' | 'inReply' | 'action'
 }) {
   const t = useTheme()
   const {t: l} = useLingui()
@@ -205,14 +303,19 @@ function ReplyContextPost({
   const record = bsky.isType(app.bsky.feed.post, post.record)
     ? post.record
     : undefined
-  let preview = record ? toOneLine(record.text) : ''
+  const hasText = !!record && toOneLine(record.text).trim() !== ''
+  let preview = hasText ? toOneLine(record.text).trim() : ''
   if (isHidden) {
     preview = l({
       message: 'Hidden post',
       comment:
         'Shown in place of the text of a post that is hidden by the viewer’s moderation settings',
     })
-  } else if (!preview && post.embed) {
+  } else if (!preview && (post.embed || record?.embed)) {
+    /*
+     * The record's embed counts too, as parent posts aren't always hydrated
+     * with their embed view
+     */
     preview = l({
       message: 'Post with media',
       comment:
@@ -222,7 +325,7 @@ function ReplyContextPost({
   // Nested text keeps its own size, so each part matches `ContextLine`'s
   const previewStyle = [a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]
   const previewNode =
-    record && preview && !isHidden ? (
+    record && hasText && !isHidden ? (
       <RichText
         value={
           new RichTextAPI({
@@ -244,8 +347,55 @@ function ReplyContextPost({
 
   /*
    * The viewer gets sentences of their own, rather than "you" filled in for
-   * `subject`, since some languages word the rest differently for "you"
+   * `subject`, since some languages word the rest differently for "you".
+   * Posts with nothing at all to preview get no colon either.
    */
+  if (!preview) {
+    if (variant === 'action') {
+      return isViewer ? (
+        <Trans comment="Above the author of a reply notification, saying they replied to the viewer’s own post, which has no text">
+          Replied to you
+        </Trans>
+      ) : (
+        <Trans comment="Above the author of a reply notification, saying they replied to another person’s post, which has no text. {subject} is that person’s name">
+          Replied to <Strong style={a.text_sm}>{subject}</Strong>
+        </Trans>
+      )
+    }
+    if (variant === 'reply') {
+      return isViewer ? (
+        <Trans comment="In a notification, someone replied to the viewer’s own post, which has no text">
+          replied to you
+        </Trans>
+      ) : (
+        <Trans comment="In a notification, someone replied to another person’s post, which has no text. {subject} is that person’s name">
+          replied to <Strong style={a.text_sm}>{subject}</Strong>
+        </Trans>
+      )
+    }
+    return isViewer ? (
+      <Trans comment="In a notification about a mention or quote, the post is a reply to the viewer’s own post, which has no text">
+        in reply to you
+      </Trans>
+    ) : (
+      <Trans comment="In a notification about a mention or quote, the post is a reply to another person’s post, which has no text. {subject} is that person’s name">
+        in reply to <Strong style={a.text_sm}>{subject}</Strong>
+      </Trans>
+    )
+  }
+
+  if (variant === 'action') {
+    return isViewer ? (
+      <Trans comment="Above the author of a reply notification, saying they replied to the viewer’s own post. Followed by a preview of that post">
+        Replied to you: {previewNode}
+      </Trans>
+    ) : (
+      <Trans comment="Above the author of a reply notification, saying they replied to another person’s post. {subject} is that person’s name, followed by a preview of their post">
+        Replied to <Strong style={a.text_sm}>{subject}</Strong>: {previewNode}
+      </Trans>
+    )
+  }
+
   if (variant === 'reply') {
     return isViewer ? (
       <Trans comment="In a notification, someone replied to the viewer’s own post. Followed by a preview of that post">

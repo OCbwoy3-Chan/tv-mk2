@@ -9,12 +9,6 @@ import {type NavigationProp} from '#/lib/routes/types'
 import {unstableCacheProfileView} from '#/state/queries/unstable-profile-cache'
 import {useSession} from '#/state/session'
 import {atoms as a} from '#/alf'
-import {Contacts_Filled_Corner2_Rounded as ContactsIcon} from '#/components/icons/Contacts'
-import {
-  NotificationFollowSmall_Filled_Corner0_Rounded as PersonPlusIcon,
-  NotificationStarterPackSmall_Filled_Corner0_Rounded as StarterPackIcon,
-  NotificationVerifiedSmall_Filled_Corner0_Rounded as CheckIcon,
-} from '#/components/icons/Notification'
 import type * as bsky from '#/types/bsky'
 import * as Item from '../Item'
 import {type NotificationOf} from '../types'
@@ -65,13 +59,9 @@ function SingleFollowNotification({
       accessible={false}
       onBeforePress={cacheProfile}
       testID={`notification-follow-${notification.id}`}>
-      <Item.Avatar
-        profile={actor}
-        icon={PersonPlusIcon}
-        tone="follow"
-        date={notification.indexedAt}
-      />
+      <Item.Icon glyph="follow" date={notification.indexedAt} />
       <Item.Content>
+        <Item.AvatarRow actor={actor} />
         <View style={[a.gap_xs]}>
           <Item.HeadlineWithButton
             button={
@@ -200,13 +190,9 @@ export function FollowBackNotification({
       }
       onBeforePress={cacheProfile}
       testID={`notification-followBack-${notification.id}`}>
-      <Item.Avatar
-        profile={actor}
-        icon={PersonPlusIcon}
-        tone="follow"
-        date={notification.indexedAt}
-      />
-      <Item.Content style={[a.gap_2xs, Item.CENTERED_ON_AVATAR]}>
+      <Item.Icon glyph="follow" date={notification.indexedAt} />
+      <Item.Content>
+        <Item.AvatarRow actor={actor} />
         <Item.PrimaryText>
           <Trans>
             <Item.Name profile={actor} /> followed you back! 🎉
@@ -239,13 +225,9 @@ export function VerifiedNotification({
       label={l`${name} verified you`}
       onBeforePress={cacheProfile}
       testID={`notification-verified-${notification.id}`}>
-      <Item.Avatar
-        profile={actor}
-        icon={CheckIcon}
-        tone="follow"
-        date={notification.indexedAt}
-      />
-      <Item.Content style={Item.CENTERED_ON_AVATAR}>
+      <Item.Icon glyph="verified" date={notification.indexedAt} />
+      <Item.Content>
+        <Item.AvatarRow actor={actor} />
         <Item.PrimaryText>
           <Trans>
             <Item.Name profile={actor} /> verified you
@@ -277,13 +259,9 @@ export function UnverifiedNotification({
       label={l`${name} removed their verification from your account`}
       onBeforePress={cacheProfile}
       testID={`notification-unverified-${notification.id}`}>
-      <Item.Avatar
-        profile={actor}
-        icon={CheckIcon}
-        tone="neutral"
-        date={notification.indexedAt}
-      />
-      <Item.Content style={Item.CENTERED_ON_AVATAR}>
+      <Item.Icon glyph="unverified" date={notification.indexedAt} />
+      <Item.Content>
+        <Item.AvatarRow actor={actor} />
         <Item.PrimaryText>
           <Trans>
             <Item.Name profile={actor} /> removed their verification from your
@@ -315,13 +293,9 @@ export function StarterPackJoinedNotification({
       accessible={false}
       onBeforePress={cacheProfile}
       testID={`notification-starterPackJoined-${notification.id}`}>
-      <Item.Avatar
-        profile={actor}
-        icon={StarterPackIcon}
-        tone="follow"
-        date={notification.indexedAt}
-      />
+      <Item.Icon glyph="starterPack" date={notification.indexedAt} />
       <Item.Content style={a.gap_sm}>
+        <Item.AvatarRow actor={actor} />
         <View style={[a.flex_row, a.align_start, a.gap_2xl]}>
           <Item.PrimaryText style={a.flex_1}>
             <Trans>
@@ -356,14 +330,9 @@ export function ContactMatchNotification({
       accessible={false}
       onBeforePress={cacheProfile}
       testID={`notification-contactMatch-${notification.id}`}>
-      {/* There's no small contacts icon yet, so this is the full-size one */}
-      <Item.Avatar
-        profile={actor}
-        icon={ContactsIcon}
-        tone="follow"
-        date={notification.indexedAt}
-      />
-      <Item.Content style={Item.CENTERED_ON_AVATAR}>
+      <Item.Icon glyph="contact" date={notification.indexedAt} />
+      <Item.Content>
+        <Item.AvatarRow actor={actor} />
         <Item.HeadlineWithButton
           button={
             <Item.FollowButton
