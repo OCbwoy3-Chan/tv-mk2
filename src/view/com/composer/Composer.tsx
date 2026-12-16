@@ -178,6 +178,7 @@ import {
   ArrowBottom_Stroke2_Corner0_Rounded as ArrowDownIcon,
   ArrowTop_Stroke2_Corner0_Rounded as ArrowUpIcon,
 } from '#/components/icons/Arrow'
+import {ArrowsDiagonalIn_Stroke2_Corner0_Rounded as MinimizeIcon} from '#/components/icons/ArrowsDiagonal'
 import {CircleCheck_Stroke2_Corner0_Rounded as CircleCheckIcon} from '#/components/icons/CircleCheck'
 import {CircleInfo_Stroke2_Corner0_Rounded as CircleInfoIcon} from '#/components/icons/CircleInfo'
 import {EmojiArc_Stroke2_Corner0_Rounded as EmojiSmileIcon} from '#/components/icons/Emoji'
@@ -1958,6 +1959,7 @@ export const ComposePost = ({
           publishingStage={publishingStage}
           topBarAnimatedStyle={topBarAnimatedStyle}
           onCancel={() => onPressCancel()}
+          onMinimize={onPressMinimize}
           onPublish={() => void onPressPublish()}
           draftAccountDid={activeAccountDid}
           onSelectDraft={draft => void handleSelectDraft(draft)}
@@ -2457,6 +2459,7 @@ function ComposerTopBar({
   isThread,
   publishingStage,
   onCancel,
+  onMinimize,
   onPublish,
   onSelectDraft,
   onSaveDraft,
@@ -2479,6 +2482,7 @@ function ComposerTopBar({
   isPublishQueued: boolean
   isThread: boolean
   onCancel: () => void
+  onMinimize: () => void
   onPublish: () => void
   onSelectDraft: (draft: DraftSummary) => void
   onSaveDraft: () => Promise<{success: boolean}>
@@ -2494,6 +2498,7 @@ function ComposerTopBar({
 }) {
   const t = useTheme()
   const {t: l} = useLingui()
+  const enableSquareButtons = useEnableSquareButtons()
 
   return (
     <Animated.View
@@ -2506,19 +2511,28 @@ function ComposerTopBar({
           IS_LIQUID_GLASS ? [a.px_lg, a.pt_lg, a.pb_md] : [a.p_sm],
         ]}>
         <Button
+          testID="composerCancelBtn"
           label={l`Cancel`}
           variant="ghost"
-          color="primary"
-          shape="default"
+          color="secondary"
+          shape={enableSquareButtons ? 'square' : 'round'}
           size="small"
-          style={[{paddingLeft: 7, paddingRight: 7}]}
-          hoverStyle={[a.bg_transparent, {opacity: 0.5}]}
           onPress={onCancel}
           disabled={isSavingDraft}
           accessibilityHint={l`Closes post composer and discards post draft`}>
-          <ButtonText style={[a.text_md]} maxFontSizeMultiplier={2}>
-            <Trans>Cancel</Trans>
-          </ButtonText>
+          <ButtonIcon icon={XIcon} size="md" />
+        </Button>
+        <Button
+          testID="composerMinimizeBtn"
+          label={l`Minimize`}
+          variant="ghost"
+          color="secondary"
+          shape={enableSquareButtons ? 'square' : 'round'}
+          size="small"
+          onPress={onMinimize}
+          disabled={isSavingDraft}
+          accessibilityHint={l`Hides the post composer to finish later`}>
+          <ButtonIcon icon={MinimizeIcon} size="md" />
         </Button>
         <TextSyntaxHelp />
         <View style={a.flex_1} />

@@ -2,18 +2,8 @@ import {View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {atoms as a} from '#/alf'
-import {
-  Button,
-  type ButtonColor,
-  ButtonIcon,
-  ButtonText,
-} from '#/components/Button'
-import {useDialogContext} from '#/components/Dialog'
+import {Button, ButtonIcon} from '#/components/Button'
 import {ArrowsDiagonalIn_Stroke2_Corner0_Rounded as MinimizeIcon} from '#/components/icons/ArrowsDiagonal'
-import {type Props as IconProps} from '#/components/icons/common'
-import {EditBig_Stroke2_Corner0_Rounded as EditIcon} from '#/components/icons/EditBig'
-import {FloppyDisk_Stroke2_Corner0_Rounded as SaveIcon} from '#/components/icons/FloppyDisk'
-import {Trash_Stroke2_Corner0_Rounded as TrashIcon} from '#/components/icons/Trash'
 import * as Prompt from '#/components/Prompt'
 
 export function ComposerExitDialog({
@@ -31,6 +21,10 @@ export function ComposerExitDialog({
   /** Bluesky polls are dropped from saved drafts, so the user is warned. */
   hasPoll?: boolean
   onSave: () => void
+  /**
+   * Minimizes the composer. Runs when escape or the back gesture closes the
+   * prompt, i.e. pressed twice from the composer.
+   */
   onEditLater: () => void
   onDiscard: () => void
 }) {
@@ -41,17 +35,34 @@ export function ComposerExitDialog({
       testID="composerExitDialog"
       onBack={() => control.close(onEditLater)}>
       <Prompt.Content>
-        <Prompt.TitleText>
-          {canSaveDraft ? (
-            isEditingDraft ? (
-              <Trans>Save changes?</Trans>
-            ) : (
-              <Trans>Save draft?</Trans>
-            )
-          ) : (
-            <Trans>Discard post?</Trans>
-          )}
-        </Prompt.TitleText>
+        <View style={[a.flex_row, a.align_start, a.gap_sm]}>
+          <View style={[a.flex_1]}>
+            <Prompt.TitleText>
+              {canSaveDraft ? (
+                isEditingDraft ? (
+                  <Trans>Save changes?</Trans>
+                ) : (
+                  <Trans>Save draft?</Trans>
+                )
+              ) : (
+                <Trans>Discard post?</Trans>
+              )}
+            </Prompt.TitleText>
+          </View>
+          {/* Same as pressing escape or back again */}
+          <Button
+            testID="composerExitMinimizeBtn"
+            label={l`Minimize`}
+            accessibilityHint={l`Hides the post composer to finish later`}
+            size="small"
+            variant="ghost"
+            color="secondary"
+            shape="round"
+            onPress={() => control.close(onEditLater)}
+            style={[{marginTop: -6, marginRight: -6}]}>
+            <ButtonIcon icon={MinimizeIcon} size="md" />
+          </Button>
+        </View>
         <Prompt.DescriptionText>
           {canSaveDraft ? (
             isEditingDraft ? (
@@ -76,74 +87,22 @@ export function ComposerExitDialog({
         </Prompt.DescriptionText>
       </Prompt.Content>
       <Prompt.Actions>
-        <View style={[a.flex_row, a.gap_sm]}>
-          <ExitAction
-            label={l`Save draft`}
-            icon={SaveIcon}
-            color="primary"
-            disabled={!canSaveDraft}
+        {canSaveDraft && (
+          <Prompt.Action
+            cta={isEditingDraft ? l`Save changes` : l`Save draft`}
             onPress={onSave}
+            color="primary"
             testID="composerSaveDraftBtn"
           />
-          <ExitAction
-            label={l`Keep editing`}
-            text={l`Continue`}
-            icon={EditIcon}
-            testID="composerKeepEditingBtn"
-          />
-        </View>
-        <View style={[a.flex_row, a.gap_sm]}>
-          <ExitAction
-            label={l`Minimize`}
-            icon={MinimizeIcon}
-            onPress={onEditLater}
-            testID="composerEditLaterBtn"
-          />
-          <ExitAction
-            label={l`Discard`}
-            icon={TrashIcon}
-            color="negative_subtle"
-            onPress={onDiscard}
-            testID="composerDiscardBtn"
-          />
-        </View>
+        )}
+        <Prompt.Cancel cta={l`Keep editing`} />
+        <Prompt.Action
+          cta={l`Discard`}
+          onPress={onDiscard}
+          color="negative_subtle"
+          testID="composerDiscardBtn"
+        />
       </Prompt.Actions>
     </Prompt.Outer>
-  )
-}
-
-function ExitAction({
-  label,
-  text = label,
-  icon,
-  color = 'secondary',
-  disabled = false,
-  onPress,
-  testID,
-}: {
-  label: string
-  text?: string
-  icon: React.ComponentType<IconProps>
-  color?: ButtonColor
-  disabled?: boolean
-  onPress?: () => void
-  testID: string
-}) {
-  const {close} = useDialogContext()
-
-  return (
-    <Button
-      label={label}
-      color={color}
-      size="large"
-      disabled={disabled}
-      style={[a.flex_1, a.flex_col, a.gap_sm, {minHeight: 88}]}
-      onPress={() => {
-        close(onPress)
-      }}
-      testID={testID}>
-      <ButtonIcon icon={icon} />
-      <ButtonText style={a.text_center}>{text}</ButtonText>
-    </Button>
   )
 }
