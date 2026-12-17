@@ -2971,7 +2971,12 @@ function ComposerEmbeds({
           <View style={[a.relative]}>
             <LazyQuoteEmbed uri={embed.quote.uri} linkDisabled />
             <ExternalEmbedRemoveBtn
-              onRemove={removeQuotePromptControl.open}
+              onRemove={
+                // A quote from a link in the text can come back from it
+                embed.quote.fromText
+                  ? () => dispatch({type: 'embed_remove_quote'})
+                  : removeQuotePromptControl.open
+              }
               style={{top: 16}}
             />
             <Prompt.Basic
