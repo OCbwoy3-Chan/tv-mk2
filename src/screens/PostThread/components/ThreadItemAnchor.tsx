@@ -56,7 +56,6 @@ import {Trash_Stroke2_Corner0_Rounded as TrashIcon} from '#/components/icons/Tra
 import {GalleryBleed} from '#/components/images/Gallery'
 import {Link} from '#/components/Link'
 import {ContentHider} from '#/components/moderation/ContentHider'
-import {LabelsOnMyPost} from '#/components/moderation/LabelsOnMe'
 import {PostAlerts} from '#/components/moderation/PostAlerts'
 import * as ReportDialogMetadataContext from '#/components/moderation/ReportDialog/ReportDialogMetadataContext'
 import {type AppModerationCause} from '#/components/Pills'
@@ -476,10 +475,6 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
           </View>
           {!readerHeader && (
             <View style={[isCompactPosts ? a.pb_2xs : a.pb_sm]}>
-              <LabelsOnMyPost
-                post={post}
-                style={[isCompactPosts ? a.pb_2xs : a.pb_sm]}
-              />
               <ContentHider
                 modui={moderation.ui('contentView')}
                 ignoreMute
