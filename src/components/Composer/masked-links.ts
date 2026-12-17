@@ -2,6 +2,7 @@ import {type TapperFacet} from '@bsky.app/tapper'
 import {CASHTAG_REGEX} from '@bsky/sdk/richtext'
 
 import {
+  getMarkdownMentionDestination,
   getMarkdownTagDestination,
   MARKDOWN_LINK_PATTERN,
   normalizeMarkdownLinkDestination,
@@ -96,6 +97,8 @@ export function normalizeComposerLink(facet: TapperFacet): TapperFacet {
   if (facet.type !== 'maskedLink') return facet
   const tag = getMarkdownTagDestination(facet.value)
   if (tag) return {...facet, type: 'tag', value: tag}
+  const mention = getMarkdownMentionDestination(facet.value)
+  if (mention) return {...facet, type: 'mention', value: mention}
   return {
     ...facet,
     type: 'url',

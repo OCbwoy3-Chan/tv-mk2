@@ -53,21 +53,39 @@ export function getMarkdownTagDestination(
 }
 
 /**
- * The facet feature for a masked link: a tag for `[text](#tag)`, or else a
- * link to its destination.
+ * The account a masked link's destination names, if it's a mention rather
+ * than a URL: a DID for `[text](did:plc:...)`, or a handle for
+ * `[text](@alice.bsky.social)`, which is resolved when posting.
+ */
+export function getMarkdownMentionDestination(
+  destination: string,
+): string | undefined {
+  if (destination.startsWith('<')) return undefined
+  const value = destination.replace(MARKDOWN_ESCAPE_PATTERN, '$1')
+  if (/^did:[a-z]+:[a-zA-Z0-9._:%-]+$/.test(value)) return value
+  const handle = /^@([a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+)$/.exec(value)?.[1]
+  return handle?.toLowerCase()
+}
+
+/**
+ * The facet feature for a masked link: a tag for `[text](#tag)`, a mention
+ * for `[text](did:...)` or `[text](@handle)`, or else a link to its
+ * destination.
  */
 export function getMarkdownLinkFeature(
   destination: string,
 ):
   | {$type: 'app.bsky.richtext.facet#tag'; tag: string}
+  | {$type: 'app.bsky.richtext.facet#mention'; did: string}
   | {$type: 'app.bsky.richtext.facet#link'; uri: string} {
   const tag = getMarkdownTagDestination(destination)
-  return tag
-    ? {$type: 'app.bsky.richtext.facet#tag', tag}
-    : {
-        $type: 'app.bsky.richtext.facet#link',
-        uri: normalizeMarkdownLinkDestination(destination),
-      }
+  if (tag) return {$type: 'app.bsky.richtext.facet#tag', tag}
+  const mention = getMarkdownMentionDestination(destination)
+  if (mention) return {$type: 'app.bsky.richtext.facet#mention', did: mention}
+  return {
+    $type: 'app.bsky.richtext.facet#link',
+    uri: normalizeMarkdownLinkDestination(destination),
+  }
 }
 
 /** Keep parentheses in a URL from closing a generated masked link. */

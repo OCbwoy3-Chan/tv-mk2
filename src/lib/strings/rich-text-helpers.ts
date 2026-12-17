@@ -59,7 +59,7 @@ export function richTextToRedraftString(rt: RichText): string {
     const link = facet.features.find(AppBskyRichtextFacet.isLink)
     if (
       link &&
-      segment.text === toShortUrl(link.uri) &&
+      isShortenedUrl(segment.text, link.uri) &&
       /(^|\s|\()$/.test(rt.unicodeText.slice(0, facet.index.byteStart))
     ) {
       result += link.uri
@@ -88,14 +88,31 @@ export function richTextToRedraftString(rt: RichText): string {
     }
 
     const tag = facet.features.find(AppBskyRichtextFacet.isTag)
+    const mention = facet.features.find(AppBskyRichtextFacet.isMention)
     result += link
       ? `[${segment.text}](${formatMarkdownLinkDestination(link.uri)})`
       : tag
         ? `[${segment.text}](#${tag.tag})`
-        : segment.text
+        : mention
+          ? `[${segment.text}](${mention.did})`
+          : segment.text
   }
 
   return result
+}
+
+/**
+ * Whether a link's text is its URL as clients display it: without the
+ * protocol, and maybe cut short with an ellipsis. Clients shorten differently,
+ * so this accepts any prefix rather than only our `toShortUrl`.
+ */
+function isShortenedUrl(text: string, uri: string): boolean {
+  if (text === toShortUrl(uri)) return true
+  const bare = uri.replace(/^https?:\/\//i, '')
+  if (bare === uri || !text) return false
+  const prefix = text.replace(/(?:\.\.\.|…)$/, '')
+  if (prefix === text) return bare === text || bare === `${text}/`
+  return prefix.length > 0 && bare.startsWith(prefix)
 }
 
 function sharesFeature(
