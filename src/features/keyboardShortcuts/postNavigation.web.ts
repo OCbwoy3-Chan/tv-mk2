@@ -96,8 +96,52 @@ export function getCurrentPost() {
   return current && isPostVisible(current) ? current : null
 }
 
+/**
+ * How far down the viewport is covered by a sticky or fixed header, so posts
+ * underneath it don't count as visible.
+ */
+function getObscuredTop() {
+  let bottom = 0
+  for (const x of [window.innerWidth / 2, window.innerWidth / 4]) {
+    let element = document.elementFromPoint?.(x, 1) ?? null
+    while (element && element !== document.body) {
+      const {position} = window.getComputedStyle(element)
+      if (position === 'sticky' || position === 'fixed') {
+        const rect = element.getBoundingClientRect()
+        if (rect.top <= 1 && rect.bottom < window.innerHeight / 2) {
+          bottom = Math.max(bottom, rect.bottom)
+        }
+      }
+      element = element.parentElement
+    }
+  }
+  return bottom
+}
+
+/** Share of a post that needs to be in view for it to be selected first. */
+const INITIAL_VISIBLE_SHARE = 0.6
+
+/**
+ * The post to select when nothing is: the first one that's mostly in view
+ * below any header, rather than one that's almost scrolled away.
+ */
 export function getInitialVisiblePost(posts: HTMLElement[]) {
-  return posts.find(isPostVisible)
+  const top = getObscuredTop()
+  const bottom = window.innerHeight
+  const mostlyVisible = posts.find(post => {
+    if (!isPostVisible(post)) return false
+    const rect = post.getBoundingClientRect()
+    const visible = Math.min(rect.bottom, bottom) - Math.max(rect.top, top)
+    const fits = Math.min(rect.height, bottom - top)
+    return visible > 0 && visible >= fits * INITIAL_VISIBLE_SHARE
+  })
+  return mostlyVisible ?? posts.find(isPostVisible)
+}
+
+/** Whether all of a post is in view below any header. */
+export function isPostFullyVisible(element: HTMLElement) {
+  const rect = element.getBoundingClientRect()
+  return rect.top >= getObscuredTop() && rect.bottom <= window.innerHeight
 }
 
 export function setPostSelected(element: HTMLElement, selected: boolean) {
