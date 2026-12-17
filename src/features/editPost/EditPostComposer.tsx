@@ -17,6 +17,7 @@ import {Trans, useLingui} from '@lingui/react/macro'
 
 import {MAX_GRAPHEME_LENGTH} from '#/lib/constants'
 import {SHARP_CORNERS} from '#/lib/shapes'
+import {getBridgedHtml} from '#/lib/strings/bridged-html'
 import {
   applyFacetSyntax,
   applyMarkdownLinkFacets,
@@ -42,6 +43,7 @@ import {type TextInputRef} from '#/view/com/composer/text-input/TextInput.types'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, tokens, useTheme} from '#/alf'
 import {Button, ButtonText} from '#/components/Button'
+import {SpoofFediverseBtn} from '#/components/Composer/SpoofFediverseBtn'
 import * as Dialog from '#/components/Dialog'
 import {Check_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Check'
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
@@ -52,6 +54,12 @@ import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {IS_ANDROID, IS_IOS, IS_IPAD, IS_LIQUID_GLASS, IS_NATIVE} from '#/env'
+import {BluemojiPickerButton} from '#/features/bluemoji/Picker'
+import {
+  type BluemojiItem,
+  type BluemojiRef,
+  getBluemojiInsertionName,
+} from '#/features/bluemoji/util'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {EditInteractionSettingsBtn} from './EditInteractionSettingsBtn'
@@ -110,7 +118,29 @@ function Inner({
   const {mutate: editPost, isPending} = useEditPostMutation()
   const [openedAt] = useState(() => Date.now())
 
-  const [initialText] = useState(() => getEditableText(record))
+  const [{initialText, initialBluemoji}] = useState(() => {
+    const initialBluemoji: Record<string, BluemojiRef> = {}
+    return {
+      initialText: getEditableText(record, initialBluemoji),
+      initialBluemoji,
+    }
+  })
+  const [bluemoji, setBluemoji] = useState(initialBluemoji)
+  const [initialBridgedText] = useState(() => getBridgedHtml(record))
+  const [bridgedText, setBridgedText] = useState(initialBridgedText)
+  const registerBluemoji = (item: BluemojiItem) => {
+    const name = getBluemojiInsertionName(item, bluemoji)
+    if (bluemoji[name]) return name
+    setBluemoji(prev => ({
+      ...prev,
+      [name]: {
+        did: item.did,
+        name: item.record.name,
+        record: {uri: item.uri, cid: item.cid},
+      },
+    }))
+    return name
+  }
   const [initialLangs] = useState(() => record.langs ?? [])
   const [initialImages] = useState(() => getEditableImages(post, record))
   const [richtext, setRichText] = useState(() => {
@@ -130,11 +160,17 @@ function Inner({
   const isTimeUp = timeRemaining === 0
   const isTimeRunningOut = timeRemaining <= 30e3
 
-  const textChanged = richtext.text !== initialText
+  const textChanged =
+    richtext.text !== initialText ||
+    Object.keys(bluemoji).some(
+      name => !initialBluemoji[name] && richtext.text.includes(name),
+    )
+  const bridgedTextChanged = bridgedText !== initialBridgedText
   const langsChanged = langs.join(',') !== initialLangs.join(',')
   const altsChanged = alts.some((alt, i) => alt !== initialImages[i]?.alt)
   const labelsChanged = labels.some(label => !initialLabels.includes(label))
-  const isChanged = textChanged || langsChanged || altsChanged || labelsChanged
+  const isChanged =
+    textChanged || langsChanged || altsChanged || labelsChanged || bridgedTextChanged
   const graphemeLength = getShortenedLength(richtext)
   const hasContent = richtext.text.trim().length > 0 || !!record.embed
   const getSessionMetric = () => ({
@@ -221,6 +257,8 @@ function Inner({
       {
         post,
         richtext: textChanged ? richtext : undefined,
+        bluemoji,
+        bridgedText: bridgedTextChanged ? bridgedText ?? null : undefined,
         langs,
         alts,
         labels,
@@ -372,6 +410,9 @@ function Inner({
                   ref={textInputRef}
                   style={[a.pt_xs]}
                   richtext={richtext}
+                  bluemoji={bluemoji}
+                  bluemojiRepo={currentAccount?.did}
+                  onSelectBluemoji={registerBluemoji}
                   placeholder={l`What's up?`}
                   autoFocus
                   webForceMinHeight={false}
@@ -416,8 +457,18 @@ function Inner({
             </View>
           </ScrollView>
 
-          <View style={[a.flex_row, a.gap_sm, a.p_sm, t.atoms.bg]}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="always"
+            style={[a.flex_grow_0, t.atoms.bg]}
+            contentContainerStyle={[a.flex_row, a.gap_sm, a.p_sm]}>
             <EditInteractionSettingsBtn post={post} record={record} />
+            <SpoofFediverseBtn
+              value={bridgedText}
+              onChange={setBridgedText}
+              editing={!!initialBridgedText}
+            />
             {canAddSelfLabels(record) && (
               <LabelsBtn
                 labels={labels}
@@ -425,7 +476,7 @@ function Inner({
                 onChange={setLabels}
               />
             )}
-          </View>
+          </ScrollView>
 
           <View
             style={[
@@ -447,6 +498,12 @@ function Inner({
               />
               <OpenCameraBtn disabled onAdd={() => {}} />
               <SelectGifBtn disabled onSelectGif={() => {}} />
+              <BluemojiPickerButton
+                onInsert={item => {
+                  const name = registerBluemoji(item)
+                  textInputRef.current?.insertText(`${name} `)
+                }}
+              />
             </View>
             <View style={[a.flex_row, a.align_center]}>
               <PostLanguageSelect

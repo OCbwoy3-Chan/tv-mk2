@@ -3,21 +3,23 @@ import { Keyboard, View } from 'react-native'
 import { Trans, useLingui } from '@lingui/react/macro'
 
 import { htmlToSegments } from '#/lib/strings/bridged-html'
+import { useSession } from '#/state/session'
 import { atoms as a, useTheme, web } from '#/alf'
 import { Button, ButtonText } from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import * as TextField from '#/components/forms/TextField'
 import { RichText } from '#/components/RichText'
 import { Text } from '#/components/Typography'
-import { useDeltasPreferences } from '#/deltas/preferences'
 import { useVipStatusQuery } from '#/deltas/lib/vipEntitlement'
-import { useSession } from '#/state/session'
+import { useDeltasPreferences } from '#/deltas/preferences'
 
 export function SpoofFediverseBtn({
   value,
   onChange,
+  editing = false,
 }: {
   value?: string
+  editing?: boolean
   onChange: (text?: string) => void
 }) {
   const { t: l } = useLingui()
@@ -29,8 +31,7 @@ export function SpoofFediverseBtn({
   const currentUser = useSession();
   const isVip = useVipStatusQuery(currentUser.currentAccount?.did);
 
-  if (!isVip) return null
-  if (!spoofFediversePost) return null
+  if (!editing && (!isVip || !spoofFediversePost)) return null
   
   return (
     <>

@@ -57,7 +57,7 @@ export function richTextToRedraftString(
   if (
     rt.facets?.some(facet => facet.features.some(feature => kindOf(feature)))
   ) {
-    return redraftFormatting(rt)
+    return redraftFormatting(rt, bluemoji)
   }
   if (!rt.facets?.length) return escapeUnfacetedText(rt.text)
 
@@ -145,7 +145,10 @@ function tagDestination(tag: string) {
 }
 
 /** Rebuild source syntax from overlapping facets, including markerless foreign facets. */
-function redraftFormatting(rt: RichText): string {
+function redraftFormatting(
+  rt: RichText,
+  bluemoji: Record<string, BluemojiRef>,
+): string {
   const pieces = piecesOf(rt.text, rt.facets)
   let plain = ''
   const offsets = new Map<number, number>()
@@ -211,7 +214,27 @@ function redraftFormatting(rt: RichText): string {
           })
         }
       } else if (AppBskyRichtextFacet.isMention(feature)) {
-        wrappers.push({start, end, open: '<', close: '>'})
+        const enclosed = getEnclosedFacet(plain.slice(start, end))
+        if (enclosed && sharesFeature(facet, enclosed)) {
+          wrappers.push({start, end, open: '<', close: '>'})
+        } else {
+          wrappers.push({start, end, open: '[', close: `](${feature.did})`})
+        }
+      } else {
+        const emoji = getBluemojiFacet(feature)
+        const uri = emoji && getBluemojiRefUri(emoji)
+        if (emoji && uri) {
+          const name = getBluemojiInsertionName(
+            {uri, cid: emoji.record?.cid, record: {name: emoji.name}},
+            bluemoji,
+          )
+          bluemoji[name] = {
+            did: emoji.did,
+            name: emoji.name,
+            record: {uri, cid: emoji.record?.cid},
+          }
+          wrappers.push({start, end, open: '[', close: `](${name})`})
+        }
       }
     }
   }

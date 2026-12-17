@@ -2,6 +2,7 @@ import {RichText} from '@bsky/sdk/richtext'
 
 import {SELF_LABELS, type SelfLabel} from '#/lib/moderation'
 import {richTextToRedraftString} from '#/lib/strings/rich-text-helpers'
+import {type BluemojiRef} from '#/features/bluemoji/util'
 import {app, com} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 
@@ -61,9 +62,12 @@ export function getAccountEditEligibility(
  * would detect its facets again when the post is saved: shortened links
  * expanded, and masked links, tags and mentions in their markdown syntax.
  */
-export function getEditableText(record: app.bsky.feed.post.Main) {
+export function getEditableText(
+  record: app.bsky.feed.post.Main,
+  bluemoji?: Record<string, BluemojiRef>,
+) {
   const rt = new RichText({text: record.text, facets: record.facets})
-  return richTextToRedraftString(rt)
+  return richTextToRedraftString(rt, bluemoji)
 }
 
 export type EditableImage = {

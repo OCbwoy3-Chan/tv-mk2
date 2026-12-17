@@ -8,6 +8,8 @@ import {type SelfLabel} from '#/lib/moderation'
 import {matchXrpcError} from '#/lib/xrpc-error'
 import {updatePostShadow} from '#/state/cache/post-shadow'
 import {useAppviewClient, usePdsClient} from '#/state/session'
+import {fetchBluemojiItemQuery} from '#/features/bluemoji/queries'
+import {type BluemojiRef} from '#/features/bluemoji/util'
 import {app, com} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {markEditUnconfirmed} from './unconfirmedEdits'
@@ -42,6 +44,8 @@ export type EditPostInput = {
    * they are.
    */
   richtext: RichText | undefined
+  bluemoji: Record<string, BluemojiRef>
+  bridgedText?: string | null
   langs: string[]
   alts: string[]
   labels: SelfLabel[]
@@ -56,6 +60,8 @@ export function useEditPostMutation() {
     mutationFn: async ({
       post,
       richtext,
+      bluemoji,
+      bridgedText,
       langs,
       alts,
       labels,
@@ -86,7 +92,12 @@ export function useEditPostMutation() {
       let text = original.text
       let facets = original.facets
       if (richtext) {
-        const rt = await resolveRT(appviewClient, richtext)
+        const rt = await resolveRT(appviewClient, richtext, name =>
+          fetchBluemojiItemQuery(
+            queryClient,
+            bluemoji[name] ?? {did: repo, name},
+          ).catch(() => null),
+        )
         text = rt.text
         facets = rt.facets?.length ? rt.facets : undefined
       }
@@ -98,6 +109,19 @@ export function useEditPostMutation() {
         langs: langs.length ? langs : undefined,
         embed: withImageAltText(original.embed, alts),
         labels: withAddedSelfLabels(original, labels),
+      }
+      if (bridgedText !== undefined) {
+        const bridgedRecord = record as app.bsky.feed.post.Main & {
+          bridgyOriginalText?: string
+          fullText?: string
+        }
+        if (bridgedText === null) {
+          delete bridgedRecord.bridgyOriginalText
+          delete bridgedRecord.fullText
+        } else {
+          bridgedRecord.bridgyOriginalText = bridgedText
+          bridgedRecord.fullText = bridgedText
+        }
       }
       if (!record.facets) delete record.facets
       if (!record.langs) delete record.langs

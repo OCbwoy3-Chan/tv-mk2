@@ -74,6 +74,7 @@ export function Autocomplete({
         outerStyle={[
           getShapeStyle(enableSquareButtons, a.rounded_md, a.rounded_md),
           a.w_full,
+          IS_WEB && a.z_20,
           t.atoms.shadow_lg,
           maxWidth,
         ]}
