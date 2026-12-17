@@ -7,6 +7,8 @@ import {Circle, G, Rect} from 'react-native-svg'
 import {scheduleOnRN} from 'react-native-worklets'
 import {useLingui} from '@lingui/react/macro'
 
+import {SHARP_CORNERS} from '#/lib/shapes'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {useSession} from '#/state/session'
 import {useShellLayout} from '#/state/shell/shell-layout'
 import {Logo} from '#/view/icons/Logo'
@@ -111,6 +113,7 @@ function Card({
   const t = useTheme()
   const ax = useAnalytics()
   const {t: l} = useLingui()
+  const shape = useEnableSquareButtons()
   const url = getAppQrUrl(context)
   const {height: windowHeight} = useWindowDimensions()
   const {footerHeight} = useShellLayout()
@@ -147,7 +150,7 @@ function Card({
 
   /*
    * The code is drawn straight onto the card, so its colors follow the theme:
-   * dark blues on a light card, near-white blues on a dark one. Fixed light
+   * dark accents on a light card, near-white accents on a dark one. Fixed light
    * palette values, since they need strong contrast for cameras.
    */
   const qrColors =
@@ -178,6 +181,7 @@ function Card({
         a.gap_md,
         a.p_lg,
         a.rounded_md,
+        shape === 'sharp' && SHARP_CORNERS,
         a.border,
         a.shadow_md,
         t.atoms.bg_contrast_25,
@@ -200,13 +204,13 @@ function Card({
           : {opacity: 0, pointerEvents: 'none'},
       ]}>
       <Text style={[a.px_md, a.text_sm, a.font_semi_bold, a.text_center]}>
-        {l`Get the Bluesky app`}
+        {l`Open on your phone`}
       </Text>
 
       <View
         accessible
         accessibilityRole="image"
-        accessibilityLabel={l`QR code linking to this page in the Bluesky app`}
+        accessibilityLabel={l`QR code linking to this page on Witchsky`}
         accessibilityHint={l`Scan with your phone camera to open this page on your phone`}
         style={{width: QR_SIZE, height: QR_SIZE}}>
         <QRCode

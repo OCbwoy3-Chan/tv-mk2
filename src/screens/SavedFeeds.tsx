@@ -770,6 +770,7 @@ function InvalidFeedCard({
 }) {
   const t = useTheme()
   const {t: l} = useLinguiMacro()
+  const avatarShape = useEnableSquareAvatars()
   const title = type === 'list' ? l`Invalid saved list` : l`Invalid saved feed`
   const description = l`Remove this entry to continue.`
   return (
@@ -782,7 +783,7 @@ function InvalidFeedCard({
         style={[
           a.align_center,
           a.justify_center,
-          a.rounded_sm,
+          {borderRadius: getShapeRadius(avatarShape, 8, 8)},
           a.mr_md,
           t.atoms.bg_contrast_25,
           {width: 36, height: 36},

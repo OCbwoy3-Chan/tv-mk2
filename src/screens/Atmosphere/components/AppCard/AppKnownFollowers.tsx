@@ -1,6 +1,11 @@
 import {View} from 'react-native'
 import {Plural} from '@lingui/react/macro'
 
+import {
+  isFollowedByMetricHidden,
+  shouldShowFollowedByText,
+} from '#/lib/metrics-display'
+import {useFollowedByMetricsDisplay} from '#/state/preferences/metrics-display-preference'
 import {atoms as a, useTheme} from '#/alf'
 import {AvatarStack} from '#/components/AvatarStack'
 import {shouldShowKnownFollowers} from '#/components/KnownFollowers'
@@ -20,9 +25,15 @@ export function AppKnownFollowers({
   profile: app.bsky.actor.defs.ProfileViewDetailed
 }) {
   const t = useTheme()
+  const display = useFollowedByMetricsDisplay()
   const knownFollowers = profile.viewer?.knownFollowers
 
-  if (!knownFollowers || !shouldShowKnownFollowers(knownFollowers)) return null
+  if (
+    isFollowedByMetricHidden(display) ||
+    !knownFollowers ||
+    !shouldShowKnownFollowers(knownFollowers)
+  )
+    return null
 
   return (
     <View
@@ -38,20 +49,22 @@ export function AppKnownFollowers({
         size={AVATAR_STACK_SIZE}
         backgroundColor={t.atoms.bg_contrast_25.backgroundColor}
       />
-      <Text
-        style={[
-          a.flex_shrink,
-          a.text_sm,
-          a.leading_snug,
-          t.atoms.text_contrast_medium,
-        ]}
-        numberOfLines={1}>
-        <Plural
-          value={knownFollowers.count}
-          one="# follower you know"
-          other="# followers you know"
-        />
-      </Text>
+      {shouldShowFollowedByText(display) && (
+        <Text
+          style={[
+            a.flex_shrink,
+            a.text_sm,
+            a.leading_snug,
+            t.atoms.text_contrast_medium,
+          ]}
+          numberOfLines={1}>
+          <Plural
+            value={knownFollowers.count}
+            one="# follower you know"
+            other="# followers you know"
+          />
+        </Text>
+      )}
     </View>
   )
 }

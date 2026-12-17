@@ -8,13 +8,27 @@ import {Trans, useLingui} from '@lingui/react/macro'
 
 import {HITSLOP_10} from '#/lib/constants'
 import {useSetPostTitle} from '#/lib/hooks/useSetPostTitle'
+import {
+  formatCountsMetricNumber,
+  shouldShowCountsMetricNumber,
+  shouldShowThreadExpandedMetric,
+} from '#/lib/metrics-display'
 import {makeProfileLink} from '#/lib/routes/links'
 import {
   type CommonNavigatorParams,
   type NativeStackScreenProps,
 } from '#/lib/routes/types'
+import {getShapeRadius} from '#/lib/shapes'
 import {makeRecordUri} from '#/lib/strings/url-helpers'
+import {userStyle} from '#/lib/userstyles'
 import {matchXrpcError} from '#/lib/xrpc-error'
+import {useCompactPosts} from '#/state/preferences/compact-posts'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
+import {
+  useLikesMetricsDisplay,
+  useReplyMetricsDisplay,
+  useRepostsMetricsDisplay,
+} from '#/state/preferences/metrics-display-preference'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {usePostVersionsQuery} from '#/state/queries/post-versions'
 import {useSession} from '#/state/session'
@@ -31,7 +45,6 @@ import {ListMaybePlaceholder} from '#/components/Lists'
 import {ContentHider} from '#/components/moderation/ContentHider'
 import {PostAlerts} from '#/components/moderation/PostAlerts'
 import {Embed, PostEmbedViewContext} from '#/components/Post/Embed'
-import {useFormatPostStatCount} from '#/components/PostControls/util'
 import {RichText} from '#/components/RichText'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
@@ -143,6 +156,7 @@ function PostVersion({
 }) {
   const t = useTheme()
   const {t: l} = useLingui()
+  const compactPosts = useCompactPosts()
   const moderationOpts = useModerationOpts()
   const moderation = moderationOpts
     ? moderatePost(post, moderationOpts)
@@ -164,22 +178,23 @@ function PostVersion({
   return (
     <View
       style={[
-        a.gap_md,
-        a.py_md,
+        compactPosts ? a.gap_sm : a.gap_md,
+        compactPosts ? a.py_sm : a.py_md,
         a.pl_md,
         a.pr_lg,
         a.border_b,
         t.atoms.border_contrast_low,
+        userStyle('wsky-post', 'wsky-post__surface'),
       ]}>
       <Text style={[a.text_md, a.font_bold]}>{labelText}</Text>
       <View style={[a.flex_row, a.align_start, a.gap_sm]}>
         <PreviewableUserAvatar
-          size={42}
+          size={compactPosts ? 34 : 42}
           profile={post.author}
           moderation={moderation?.ui('avatar')}
           type={post.author.associated?.labeler ? 'labeler' : 'user'}
         />
-        <View style={[a.flex_1]}>
+        <View style={[a.flex_1, userStyle('wsky-post__content')]}>
           <PostMeta
             author={post.author}
             moderation={moderation}
@@ -196,16 +211,18 @@ function PostVersion({
               />
             )}
             {richText?.text ? (
-              <RichText
-                enableTags
-                value={richText}
-                style={[a.flex_1, a.text_md]}
-                authorHandle={post.author.handle}
-                shouldProxyLinks
-              />
+              <View style={userStyle('wsky-post__text')}>
+                <RichText
+                  enableTags
+                  value={richText}
+                  style={[a.flex_1, a.text_md]}
+                  authorHandle={post.author.handle}
+                  shouldProxyLinks
+                />
+              </View>
             ) : null}
             {post.embed ? (
-              <View>
+              <View style={userStyle('wsky-post__embed')}>
                 <Embed
                   embed={post.embed}
                   moderation={moderation}
@@ -240,6 +257,7 @@ function PostVersion({
 
 function ChangeBadge({text, overlay}: {text: string; overlay?: boolean}) {
   const t = useTheme()
+  const shape = useEnableSquareButtons()
   return (
     <View
       style={[
@@ -247,7 +265,7 @@ function ChangeBadge({text, overlay}: {text: string; overlay?: boolean}) {
         overlay
           ? [t.atoms.bg_contrast_25, {opacity: 0.9}]
           : t.atoms.bg_contrast_50,
-        {paddingVertical: 6, borderRadius: 6},
+        {paddingVertical: 6, borderRadius: getShapeRadius(shape, 6, 6)},
       ]}>
       <Text style={[a.text_xs, a.font_medium, t.atoms.text]}>{text}</Text>
     </View>
@@ -266,8 +284,11 @@ function getLangs(record: unknown): string[] {
 
 function VersionCounts({post}: {post: app.bsky.feed.defs.PostView}) {
   const t = useTheme()
-  const formatCount = useFormatPostStatCount()
+  const {i18n} = useLingui()
 
+  const replyDisplay = useReplyMetricsDisplay()
+  const likeDisplay = useLikesMetricsDisplay()
+  const repostDisplay = useRepostsMetricsDisplay()
   const replyCount = post.replyCount ?? 0
   const repostCount = post.repostCount ?? 0
   const likeCount = post.likeCount ?? 0
@@ -275,29 +296,46 @@ function VersionCounts({post}: {post: app.bsky.feed.defs.PostView}) {
   const counts = [
     {
       key: 'reply',
+      display: replyDisplay,
       icon: ReplyIcon,
       count: replyCount,
-      label: plural(replyCount, {one: '# reply', other: '# replies'}),
+      label: shouldShowCountsMetricNumber(replyDisplay, replyCount)
+        ? plural(replyCount, {one: '# reply', other: '# replies'})
+        : plural(replyCount, {one: 'reply', other: 'replies'}),
     },
     {
       key: 'repost',
+      display: repostDisplay,
       icon: RepostIcon,
       count: repostCount,
-      label: plural(repostCount, {one: '# repost', other: '# reposts'}),
+      label: shouldShowCountsMetricNumber(repostDisplay, repostCount)
+        ? plural(repostCount, {one: '# repost', other: '# reposts'})
+        : plural(repostCount, {one: 'repost', other: 'reposts'}),
     },
     {
       key: 'like',
+      display: likeDisplay,
       icon: HeartIcon,
       count: likeCount,
-      label: plural(likeCount, {one: '# like', other: '# likes'}),
+      label: shouldShowCountsMetricNumber(likeDisplay, likeCount)
+        ? plural(likeCount, {one: '# like', other: '# likes'})
+        : plural(likeCount, {one: 'like', other: 'likes'}),
     },
-  ].filter(({count}) => count > 0)
+  ].filter(({display, count}) => shouldShowThreadExpandedMetric(display, count))
 
   if (counts.length === 0) return null
 
   return (
-    <View style={[a.flex_row, a.align_center, a.gap_xl, a.pt_sm]}>
-      {counts.map(({key, icon: Icon, count, label}) => (
+    <View
+      style={[
+        a.flex_row,
+        a.flex_wrap,
+        a.align_center,
+        a.gap_xl,
+        a.pt_sm,
+        userStyle('wsky-post__actions'),
+      ]}>
+      {counts.map(({key, icon: Icon, count, label, display}) => (
         <View
           key={key}
           accessible
@@ -307,7 +345,9 @@ function VersionCounts({post}: {post: app.bsky.feed.defs.PostView}) {
           <Icon width={18} fill={t.palette.contrast_500} />
           <Text
             style={[a.text_xs, a.font_medium, {color: t.palette.contrast_500}]}>
-            {formatCount(count)}
+            {shouldShowCountsMetricNumber(display, count)
+              ? formatCountsMetricNumber(i18n, display, count)
+              : label}
           </Text>
         </View>
       ))}

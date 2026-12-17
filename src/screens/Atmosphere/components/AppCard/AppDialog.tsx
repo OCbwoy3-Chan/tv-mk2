@@ -5,6 +5,8 @@ import {useNavigation} from '@react-navigation/native'
 import {useOpenLink} from '#/lib/hooks/useOpenLink'
 import {makeProfileLink} from '#/lib/routes/links'
 import {type NavigationProp} from '#/lib/routes/types'
+import {getShapeRadius} from '#/lib/shapes'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {type AppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {
   AtmosphereMetricsRestore,
@@ -32,13 +34,17 @@ export function AppDialog({
   metric: AppMetric
 }) {
   const {t: l} = useLingui()
+  const shape = useEnableSquareButtons()
   const metricsSnapshot = useAtmosphereMetricsSnapshot()
   return (
     <Dialog.Outer control={control} nativeOptions={{preventExpansion: true}}>
       <Dialog.Handle />
       <Dialog.ScrollableInner
         label={l`${app.title} details`}
-        style={[a.overflow_hidden, web({maxWidth: 440, borderRadius: 24})]}
+        style={[
+          a.overflow_hidden,
+          web({maxWidth: 440, borderRadius: getShapeRadius(shape, 24, 24)}),
+        ]}
         contentContainerStyle={[a.p_lg]}>
         <AtmosphereMetricsRestore
           snapshot={metricsSnapshot}
@@ -121,7 +127,7 @@ function AppDialogInner({
             <Link
               testID="appDialogProfile"
               to={makeProfileLink(profile)}
-              label={l`View Bluesky profile`}
+              label={l`View ${app.title} profile`}
               color="secondary"
               size="large"
               style={[a.flex_1, a.justify_center, {minWidth: 180}]}
@@ -131,7 +137,7 @@ function AppDialogInner({
                   navigation.navigate('Profile', {name: profile.did}),
                 )
               }}>
-              <ButtonText>{l`View Bluesky profile`}</ButtonText>
+              <ButtonText>{l`View profile`}</ButtonText>
             </Link>
           ) : undefined}
         </View>

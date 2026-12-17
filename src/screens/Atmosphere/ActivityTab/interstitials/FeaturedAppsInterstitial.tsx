@@ -98,6 +98,7 @@ function FeaturedAppsSkeleton() {
 function AppCardSkeleton() {
   const t = useTheme()
   const shape = useEnableSquareButtons()
+  const buttonShape = getShapeStyle(shape, a.rounded_sm, a.rounded_full)
 
   return (
     <View
@@ -133,8 +134,8 @@ function AppCardSkeleton() {
         </Skeleton.Row>
       </View>
       <View style={[a.flex_row, a.gap_sm, a.pt_xs]}>
-        <Skeleton.Block style={[a.flex_1, a.rounded_full, {height: 33}]} />
-        <Skeleton.Block style={[a.flex_1, a.rounded_full, {height: 33}]} />
+        <Skeleton.Block style={[a.flex_1, buttonShape, {height: 33}]} />
+        <Skeleton.Block style={[a.flex_1, buttonShape, {height: 33}]} />
       </View>
     </View>
   )

@@ -8,6 +8,11 @@ import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {convertCdnPreset} from '#/lib/media/util'
+import {
+  formatCountsMetricNumber,
+  shouldShowCountsMetricNumber,
+  shouldShowThreadExpandedMetric,
+} from '#/lib/metrics-display'
 import {createSanitizedDisplayName} from '#/lib/moderation/create-sanitized-display-name'
 import {
   getEmbedPlayerMediaType,
@@ -17,11 +22,15 @@ import {
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {isRTLText} from '#/lib/strings/text-direction'
 import {toNiceDomain, toShortUrl} from '#/lib/strings/url-helpers'
+import {useHideDisplayNames} from '#/state/preferences/hide-display-names'
+import {
+  useLikesMetricsDisplay,
+  useReplyMetricsDisplay,
+  useRepostsMetricsDisplay,
+} from '#/state/preferences/metrics-display-preference'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
-import {formatCount} from '#/view/com/util/numeric/format'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
-import {Logomark} from '#/view/icons/Logomark'
-import {LogomarkWithType} from '#/view/icons/LogomarkWithType'
+import {Logo} from '#/view/icons/Logo'
 import {
   POST_NUMBER_INLINE_OFFSET,
   ThreadItemPostNumber,
@@ -60,28 +69,11 @@ import {getQuotedPostView, getQuotedRecord} from '../useCanSharePostImage'
  * three. Text and spacing use ALF's sizes.
  */
 
-/** The card's colors on the day sky. */
-const DAY_CARD = {
-  background: '#FFFFFF',
-  text: '#232E3E',
-  muted: '#8492A6',
-  hairline: '#EBEEF2',
-  /** Links, mentions and hashtags in the post's text. */
-  link: '#0560FF',
-  /** Edge around the card. The white card needs none on the blue sky. */
-  outline: 'transparent',
-}
+type CardColors = ReturnType<typeof useCardColors>
 
-type CardColors = typeof DAY_CARD
-
-/**
- * The card's colors: fixed ones on the day sky, the app's Dim theme at
- * night.
- * Must be called inside the card's ThemeProvider.
- */
-function useCardColors(sky: StorySky): CardColors {
+/** The card's ThemeProvider selects the active light or dim palette. */
+function useCardColors(sky: StorySky) {
   const t = useTheme()
-  if (sky === 'day') return DAY_CARD
   return {
     background: t.atoms.bg.backgroundColor,
     text: t.atoms.text.color,
@@ -89,10 +81,9 @@ function useCardColors(sky: StorySky): CardColors {
     hairline: t.atoms.border_contrast_low.borderColor,
     link: t.atoms.text_link.color,
     // A light edge so the dark card separates from the night sky
-    outline: 'rgba(255,255,255,0.16)',
+    outline: sky === 'day' ? 'transparent' : 'rgba(255,255,255,0.16)',
   }
 }
-const BLUE = '#0560FF'
 
 /*
  * Areas Instagram's story UI covers, kept clear of the card and logo: the
@@ -160,7 +151,7 @@ const CLOUD_LAYER_COUNT = 3
 const IMAGE_WAIT_MS = 8000
 
 /**
- * A post as a story: the post on a card over a Bluesky sky, with the Bluesky
+ * A post as a story: the post on a card over a day or night sky, with the Witchsky
  * logo under it, as a 9:16 image. Laid out at
  * `STORY_WIDTH` x `STORY_HEIGHT`; capture it at `STORY_PIXEL_RATIO` with
  * `ref`. With `cardOnly`, just the card at its natural height, with a
@@ -288,7 +279,7 @@ export function StoryImage({
               onMediaLayout={onMediaLayout}
             />
           </ThemeProvider>
-          <Logo sky={sky} />
+          <StoryLogo sky={sky} />
         </View>
       </View>
     </View>
@@ -456,10 +447,12 @@ function StoryCard({
   const moderation = moderationOpts
     ? moderatePost(post, moderationOpts)
     : undefined
+  const hideDisplayNames = useHideDisplayNames()
   const displayName = createSanitizedDisplayName(
     post.author,
     false,
     moderation?.ui('displayName'),
+    hideDisplayNames,
   )
   const verification = useSimpleVerificationState({profile: post.author})
   const richText = new RichTextAPI({text, facets: record?.facets})
@@ -470,10 +463,25 @@ function StoryCard({
   const isTextCapped = !!(media || quoted || unavailable)
 
   const stats = [
-    {key: 'like', icon: LikeIcon, count: post.likeCount ?? 0},
-    {key: 'reply', icon: ReplyIcon, count: post.replyCount ?? 0},
-    {key: 'repost', icon: RepostIcon, count: post.repostCount ?? 0},
-  ].filter(stat => stat.count > 0)
+    {
+      key: 'like',
+      icon: LikeIcon,
+      display: useLikesMetricsDisplay(),
+      count: post.likeCount ?? 0,
+    },
+    {
+      key: 'reply',
+      icon: ReplyIcon,
+      display: useReplyMetricsDisplay(),
+      count: post.replyCount ?? 0,
+    },
+    {
+      key: 'repost',
+      icon: RepostIcon,
+      display: useRepostsMetricsDisplay(),
+      count: post.repostCount ?? 0,
+    },
+  ].filter(({display, count}) => shouldShowThreadExpandedMetric(display, count))
 
   return (
     <View
@@ -494,7 +502,9 @@ function StoryCard({
          */
         boxShadow: '0 4px 16px rgba(0, 40, 120, 0.1)',
       }}>
-      <Butterfly />
+      <View style={[a.absolute, {top: 18, right: 18, zIndex: 2}]}>
+        <Logo allowVariants={false} width={64 / 3} fill={c.link} />
+      </View>
       <View
         style={[
           a.flex_row,
@@ -530,9 +540,11 @@ function StoryCard({
               </View>
             )}
           </View>
-          <Text numberOfLines={1} style={[a.text_xs, {color: c.muted}]}>
-            {sanitizeHandle(post.author.handle, '@')}
-          </Text>
+          {!hideDisplayNames && (
+            <Text numberOfLines={1} style={[a.text_xs, {color: c.muted}]}>
+              {sanitizeHandle(post.author.handle, '@')}
+            </Text>
+          )}
         </View>
       </View>
 
@@ -584,6 +596,7 @@ function StoryCard({
           a.flex_row,
           a.align_center,
           a.gap_md,
+          a.flex_wrap,
           a.mt_xs,
           {
             paddingTop: 6,
@@ -591,12 +604,14 @@ function StoryCard({
             borderTopColor: c.hairline,
           },
         ]}>
-        {stats.map(({key, icon: Icon, count}) => (
+        {stats.map(({key, icon: Icon, count, display}) => (
           <View key={key} style={[a.flex_row, a.align_center, a.gap_xs]}>
             <Icon width={44 / 3} fill={c.text} />
-            <Text style={[a.text_2xs, a.font_semi_bold, {color: c.text}]}>
-              {formatCount(i18n, count)}
-            </Text>
+            {shouldShowCountsMetricNumber(display, count) && (
+              <Text style={[a.text_2xs, a.font_semi_bold, {color: c.text}]}>
+                {formatCountsMetricNumber(i18n, display, count)}
+              </Text>
+            )}
           </View>
         ))}
         <Text
@@ -606,7 +621,7 @@ function StoryCard({
             // The date's size, the counts' color
             {marginLeft: 'auto', color: c.text},
           ]}>
-          bsky.app
+          witchsky.app
         </Text>
       </View>
     </View>
@@ -1211,10 +1226,12 @@ function StoryQuote({
   const moderation = moderationOpts
     ? moderatePost(quoted.view, moderationOpts)
     : undefined
+  const hideDisplayNames = useHideDisplayNames()
   const name = createSanitizedDisplayName(
     quoted.author,
     false,
     moderation?.ui('displayName'),
+    hideDisplayNames,
   )
   const showPostNumber = useHasThreadItemPostNumber(quoted.numbering)
   return (
@@ -1243,11 +1260,13 @@ function StoryQuote({
           style={[a.flex_shrink, a.text_2xs, a.font_bold, {color: c.text}]}>
           {name}
         </Text>
-        <Text
-          numberOfLines={1}
-          style={[a.flex_shrink, a.text_2xs, {color: c.muted}]}>
-          {sanitizeHandle(quoted.author.handle, '@')}
-        </Text>
+        {!hideDisplayNames && (
+          <Text
+            numberOfLines={1}
+            style={[a.flex_shrink, a.text_2xs, {color: c.muted}]}>
+            {sanitizeHandle(quoted.author.handle, '@')}
+          </Text>
+        )}
       </View>
       {quoted.richText.text.trim() ? (
         <StoryRichText
@@ -1267,16 +1286,7 @@ function StoryQuote({
   )
 }
 
-/** The blue butterfly in the card's top right. */
-function Butterfly() {
-  return (
-    <View style={[a.absolute, {top: 18, right: 18, zIndex: 2}]}>
-      <Logomark width={64 / 3} fill={BLUE} />
-    </View>
-  )
-}
-
-function Logo({sky}: {sky: StorySky}) {
+function StoryLogo({sky}: {sky: StorySky}) {
   const glowWidth = LOGO_WIDTH * 2.2
   const glowHeight = LOGO_HEIGHT * 5
   return (
@@ -1319,7 +1329,14 @@ function Logo({sky}: {sky: StorySky}) {
           fill="url(#story-logo-glow)"
         />
       </Svg>
-      <LogomarkWithType width={LOGO_WIDTH} fill="#FFFFFF" />
+      <View style={[a.flex_row, a.align_center, a.gap_xs]}>
+        <Logo allowVariants={false} width={LOGO_HEIGHT} fill="#FFFFFF" />
+        <Text
+          allowFontScaling={false}
+          style={[a.font_bold, {fontSize: 17, color: '#FFFFFF'}]}>
+          <Trans>Witchsky</Trans>
+        </Text>
+      </View>
     </View>
   )
 }

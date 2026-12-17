@@ -1,7 +1,13 @@
 import {View} from 'react-native'
 import {Image} from 'expo-image'
-import {Plural} from '@lingui/react/macro'
+import {Plural, useLingui} from '@lingui/react/macro'
 
+import {
+  formatCountsMetricNumber,
+  isFollowedByMetricHidden,
+  shouldShowCountsMetricLabelOnly,
+  shouldShowProfileCountsMetric,
+} from '#/lib/metrics-display'
 import {getShapeRadius, getShapeStyle} from '#/lib/shapes'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
 import {useEnableSquareAvatars} from '#/state/preferences/enable-square-avatars'
@@ -10,6 +16,10 @@ import {
   maybeModifyImageCdnHost,
   useImageCdnHost,
 } from '#/state/preferences/image-cdn-host'
+import {
+  useFollowedByMetricsDisplay,
+  useFollowersMetricsDisplay,
+} from '#/state/preferences/metrics-display-preference'
 import {atoms as a, useTheme} from '#/alf'
 import {AvatarStack} from '#/components/AvatarStack'
 import {ChainLink_Stroke2_Corner0_Rounded as ChainLinkIcon} from '#/components/icons/ChainLink'
@@ -111,15 +121,25 @@ export function AppFollowers({
   profile?: app.bsky.actor.defs.ProfileViewDetailed
 }) {
   const t = useTheme()
-  const followers = profile?.viewer?.knownFollowers?.followers ?? []
-  if (profile?.followersCount == null && !followers.length) return null
+  const {i18n} = useLingui()
+  const display = useFollowersMetricsDisplay()
+  const followedBy = useFollowedByMetricsDisplay()
+  const followers = isFollowedByMetricHidden(followedBy)
+    ? []
+    : (profile?.viewer?.knownFollowers?.followers ?? [])
+  const count = profile?.followersCount
+  const showCount =
+    count != null && shouldShowProfileCountsMetric(display, count)
+  if (!showCount && !followers.length) return null
+  const formattedCount =
+    showCount && formatCountsMetricNumber(i18n, display, count)
 
   return (
     <View style={[a.flex_row, a.align_center, a.gap_sm]}>
       {followers.length > 0 ? (
         <AvatarStack profiles={followers.slice(0, 3)} size={18} />
       ) : undefined}
-      {profile?.followersCount != null ? (
+      {showCount ? (
         <Text
           numberOfLines={1}
           style={[
@@ -128,11 +148,19 @@ export function AppFollowers({
             a.leading_snug,
             t.atoms.text_contrast_medium,
           ]}>
-          <Plural
-            value={profile.followersCount}
-            one="# follower on Bluesky"
-            other="# followers on Bluesky"
-          />
+          {shouldShowCountsMetricLabelOnly(display, count) ? (
+            <Plural
+              value={count}
+              one="follower on Bluesky"
+              other="followers on Bluesky"
+            />
+          ) : (
+            <Plural
+              value={count}
+              one={`${formattedCount} follower on Bluesky`}
+              other={`${formattedCount} followers on Bluesky`}
+            />
+          )}
         </Text>
       ) : undefined}
     </View>

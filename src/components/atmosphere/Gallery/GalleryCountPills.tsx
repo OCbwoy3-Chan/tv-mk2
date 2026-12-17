@@ -2,6 +2,8 @@ import {View} from 'react-native'
 import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 
+import {getShapeStyle} from '#/lib/shapes'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {formatCount} from '#/view/com/util/numeric/format'
 import {atoms as a, useTheme} from '#/alf'
 import {getGalleryImages} from '#/components/atmosphere/content'
@@ -61,12 +63,13 @@ export function GalleryCountPills({
 }) {
   const {i18n} = useLingui()
   const t = useTheme()
+  const shape = useEnableSquareButtons()
 
   const pillStyle = [
     a.flex_row,
     a.align_center,
     a.gap_2xs,
-    a.rounded_full,
+    getShapeStyle(shape, a.rounded_sm, a.rounded_full),
     t.atoms.bg,
     {paddingVertical: 5, paddingHorizontal: 7},
   ]

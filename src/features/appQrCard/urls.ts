@@ -1,16 +1,3 @@
-/**
- * URL helpers for the logged-out "get the app" QR card.
- *
- * The QR payload is the canonical bsky.app URL of the page being viewed, so a
- * phone with the app installed opens it in-app via universal/app links. A
- * phone without it requests the URL from bskyweb, which sees the `ref` param
- * and redirects to the phone's app store (see `AppQrStoreRedirect` in
- * bskyweb/cmd/bskyweb/server.go). Keep the `ref` value and URL shapes in sync
- * with it.
- *
- * Kept dependency-free so its unit tests stay fast.
- */
-
 const APP_QR_REF = 'web_qr'
 
 export type AppQrContext =
@@ -36,14 +23,14 @@ export function getAppQrContext(
   return null
 }
 
-/** The URL encoded into the QR code. */
+/** A Witchsky app link, with the same page on the web as its fallback. */
 export function getAppQrUrl(context: AppQrContext): string {
   // Handles, DIDs and rkeys are already URL-safe path segments
   const path =
     context.type === 'post'
       ? `/profile/${context.name}/post/${context.rkey}`
       : `/profile/${context.name}`
-  return `https://bsky.app${path}?ref=${APP_QR_REF}`
+  return `https://witchsky.app${path}?ref=${APP_QR_REF}`
 }
 
 /**

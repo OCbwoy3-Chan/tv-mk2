@@ -2,6 +2,8 @@ import {View} from 'react-native'
 import {Image} from 'expo-image'
 import {Trans, useLingui} from '@lingui/react/macro'
 
+import {SHARP_CORNERS} from '#/lib/shapes'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {atoms as a, web} from '#/alf'
 import {themes} from '#/alf/themes'
 import {Button, ButtonText} from '#/components/Button'
@@ -30,6 +32,7 @@ export const enabled = createIsEnabledCheck(props => {
 export function EditPostsAnnouncement() {
   const {t: l} = useLingui()
   const nuxDialogs = useNuxDialogContext()
+  const shape = useEnableSquareButtons()
   const control = Dialog.useDialogControl()
 
   Dialog.useAutoOpen(control)
@@ -52,6 +55,7 @@ export function EditPostsAnnouncement() {
               borderTopLeftRadius: a.rounded_md.borderRadius,
               borderTopRightRadius: a.rounded_md.borderRadius,
             }),
+            shape === 'sharp' && SHARP_CORNERS,
           ]}>
           <Image
             accessibilityIgnoresInvertColors

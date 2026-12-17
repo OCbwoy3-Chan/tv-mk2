@@ -2,6 +2,8 @@ import {View} from 'react-native'
 import {useReducedMotion} from 'react-native-reanimated'
 import {useLingui} from '@lingui/react/macro'
 
+import {getShapeStyle} from '#/lib/shapes'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {useAtmosphereContentContext} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme, web} from '#/alf'
 import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
@@ -67,6 +69,7 @@ export function AtmosphereShareMenu({item}: {item: {uri: string}}) {
 /** Uses the like button's layout, including space for a future count. */
 function SharePill({count, hovered}: {count?: string; hovered: boolean}) {
   const t = useTheme()
+  const shape = useEnableSquareButtons()
   const reducedMotion = useReducedMotion()
   const color = hovered
     ? t.palette.primary_700
@@ -77,7 +80,7 @@ function SharePill({count, hovered}: {count?: string; hovered: boolean}) {
       <View
         style={[
           a.absolute,
-          a.rounded_full,
+          getShapeStyle(shape, a.rounded_sm, a.rounded_full),
           {
             top: -BUTTON_BG_PADDING,
             bottom: -BUTTON_BG_PADDING,
