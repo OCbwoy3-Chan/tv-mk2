@@ -56,6 +56,12 @@ export function dangerousGetPostShadow(post: app.bsky.feed.defs.PostView) {
   return shadows.get(post)
 }
 
+/** Read optimistic changes for a one-time placeholder without subscribing. */
+export function getPostShadowSnapshot(post: app.bsky.feed.defs.PostView) {
+  const shadow = shadows.get(post)
+  return shadow ? mergeShadow(post, shadow) : castAsShadow(post)
+}
+
 export function usePostShadow(
   post: app.bsky.feed.defs.PostView,
 ): Shadow<app.bsky.feed.defs.PostView> | typeof POST_TOMBSTONE {

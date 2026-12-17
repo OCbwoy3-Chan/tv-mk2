@@ -6,6 +6,8 @@ import {type QueryClient, useQueryClient} from '@tanstack/react-query'
 import {type ValidFeedPostNumbering} from '#/lib/api/feed-manip'
 import {
   dangerousGetPostShadow,
+  getPostShadowSnapshot,
+  POST_TOMBSTONE,
   updatePostShadow,
 } from '#/state/cache/post-shadow'
 import {findAllPostsInQueryData as findAllPostsInBookmarksQueryData} from '#/state/queries/bookmarks/useBookmarksQuery'
@@ -242,6 +244,19 @@ export function getThreadPlaceholder(
     }
   }
   return partial
+}
+
+/** Prefer the open thread and skip partial embeds missing the requested count. */
+export function getPostEngagementPlaceholder(
+  queryClient: QueryClient,
+  uri: string,
+  metric: 'likeCount' | 'repostCount' | 'quoteCount',
+) {
+  for (const {value} of getThreadPlaceholderCandidates(queryClient, uri)) {
+    if (value.post[metric] == null) continue
+    const snapshot = getPostShadowSnapshot(value.post)
+    if (snapshot !== POST_TOMBSTONE) return snapshot
+  }
 }
 
 export function* getThreadPlaceholderCandidates(

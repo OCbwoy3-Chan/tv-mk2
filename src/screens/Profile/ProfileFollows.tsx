@@ -1,6 +1,4 @@
-import {msg} from '@lingui/core/macro'
-import {useLingui} from '@lingui/react'
-import {Plural} from '@lingui/react/macro'
+import {Plural, Trans, useLingui} from '@lingui/react/macro'
 
 import {useSetTitle} from '#/lib/hooks/useSetTitle'
 import {
@@ -18,37 +16,39 @@ import {ProfileGridToggle} from '#/components/ProfileGrid'
 type Props = NativeStackScreenProps<CommonNavigatorParams, 'ProfileFollows'>
 export const ProfileFollowsScreen = ({route}: Props) => {
   const {name} = route.params
-  const {_} = useLingui()
+  const {t: l} = useLingui()
   const hideDisplayNames = useHideDisplayNames()
 
   const {data: resolvedDid} = useResolveDidQuery(name)
   const {data: profile} = useProfileQuery({
-    did: resolvedDid,
+    did: resolvedDid ?? (name.startsWith('did:') ? name : undefined),
   })
 
-  useSetTitle(
-    profile ? _(msg`People followed by @${profile.handle}`) : undefined,
-  )
+  useSetTitle(profile ? l`People followed by @${profile.handle}` : undefined)
 
   return (
     <Layout.Screen testID="profileFollowsScreen">
       <Layout.Header.Outer>
         <Layout.Header.BackButton />
         <Layout.Header.Content>
-          {profile && (
-            <>
-              <Layout.Header.TitleText>
-                {getAuthorPrimaryName(profile, {hideDisplayNames})}
-              </Layout.Header.TitleText>
-              <Layout.Header.SubtitleText>
-                <Plural
-                  value={profile.followsCount ?? 0}
-                  one="# following"
-                  other="# following"
-                />
-              </Layout.Header.SubtitleText>
-            </>
-          )}
+          <Layout.Header.TitleText>
+            {profile ? (
+              getAuthorPrimaryName(profile, {hideDisplayNames})
+            ) : (
+              <Trans>Following</Trans>
+            )}
+          </Layout.Header.TitleText>
+          <Layout.Header.SubtitleText>
+            {profile?.followsCount == null ? (
+              '\u00a0'
+            ) : (
+              <Plural
+                value={profile.followsCount}
+                one="# following"
+                other="# following"
+              />
+            )}
+          </Layout.Header.SubtitleText>
         </Layout.Header.Content>
         <Layout.Header.Slot>
           <ProfileGridToggle />
