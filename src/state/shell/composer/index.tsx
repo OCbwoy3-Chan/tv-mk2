@@ -120,6 +120,11 @@ export interface ComposerOpts {
    * other options are ignored.
    */
   editPost?: app.bsky.feed.defs.PostView
+  /**
+   * The post this one redrafts, which `onPost` deletes once the new one is
+   * published.
+   */
+  redraftOf?: string
 }
 
 type ComposerTarget = Pick<ComposerOpts, 'replyTo' | 'quote' | 'quoteUri'> & {
@@ -151,10 +156,20 @@ export type ComposerHandle = {
     replyToUri?: string
     quoteUri?: string
     canSaveDraft: boolean
+    /**
+     * Whether it's publishing, or waiting on an upload to publish, so it has
+     * to stay mounted.
+     */
+    isBusy: boolean
     hasPoll: boolean
   }
   /** Saves the composition as a draft, without closing. */
   saveDraft: () => Promise<boolean>
+  /** Everything needed to remount the composer as it is now. */
+  snapshot: () => Pick<
+    ComposerOpts,
+    'recoveredState' | 'replyTo' | 'activeAccountDid'
+  >
 }
 type ControlsContext = {
   openComposer: (opts: ComposerOpts) => void
@@ -188,6 +203,11 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
     summary?: ReturnType<ComposerHandle['getSummary']>
   }>()
   const composerHandle = useRef<ComposerHandle | null>(null)
+  /**
+   * A minimized composition set aside while the edit composer is open, to
+   * come back once the edit is done.
+   */
+  const setAside = useRef<NonNullable<StateContext>>(undefined)
   const registerComposerHandle = useNonReactiveCallback(
     (handle: ComposerHandle | null) => {
       composerHandle.current = handle
@@ -282,7 +302,9 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
       if (state) {
         if (!state.isMinimized) return
         const summary = composerHandle.current?.getSummary()
-        if (!bringsContent(opts) || isSameTarget(opts, summary)) {
+        if (opts.editPost && summary && !summary.isEmpty) {
+          editAside(opts, summary)
+        } else if (!bringsContent(opts) || isSameTarget(opts, summary)) {
           setState({...state, isMinimized: false})
         } else if (summary?.isEmpty) {
           // Nothing to lose, so the new composition just takes its place
@@ -314,14 +336,47 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
    * them.
    */
   const startFresh = useNonReactiveCallback((opts: ComposerOpts) => {
+    setAside.current = undefined
     if (currentAccount) clearRecovery(currentAccount.did)
     setState({...opts, sessionKey: nanoid()})
   })
 
+  /**
+   * Edits a post without asking about the minimized composition: an edit is
+   * short and can't be minimized, so the minimized post sets aside until it's
+   * done, then comes back minimized as it was. Its recovery copy and temporary
+   * files stay meanwhile.
+   */
+  const editAside = useNonReactiveCallback(
+    (opts: ComposerOpts, summary: ReturnType<ComposerHandle['getSummary']>) => {
+      if (!state || !composerHandle.current) return
+      if (summary.isBusy) {
+        // Unmounting it now would cancel its publish
+        Toast.show(l`Wait for your minimized post to finish sending`, {
+          type: 'warning',
+        })
+        return
+      }
+      setAside.current = {
+        ...state,
+        ...composerHandle.current.snapshot(),
+        target: undefined,
+        openGallery: false,
+        openAccountSwitcher: false,
+        isMinimized: true,
+      }
+      setState({...opts, sessionKey: nanoid()})
+    },
+  )
+
   const closeComposer = useNonReactiveCallback(
     (opts?: {includeMinimized?: boolean}) => {
       let wasOpen = !!state && (!state.isMinimized || !!opts?.includeMinimized)
-      if (wasOpen) {
+      if (wasOpen && state?.editPost && setAside.current) {
+        // Bring back the post that was minimized before the edit
+        setState(setAside.current)
+        setAside.current = undefined
+      } else if (wasOpen) {
         recoveryCancelled.current = true
         setState(undefined)
         if (currentAccount) clearRecovery(currentAccount.did)
@@ -379,12 +434,17 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
           <MinimizedComposerPrompt
             control={switchControl}
             kind={
-              pendingTarget?.opts.replyTo
-                ? 'reply'
-                : pendingTarget?.opts.quote || pendingTarget?.opts.quoteUri
-                  ? 'quote'
-                  : 'other'
+              pendingTarget?.opts.redraftOf
+                ? 'redraft'
+                : pendingTarget?.opts.editPost
+                  ? 'edit'
+                  : pendingTarget?.opts.replyTo
+                    ? 'reply'
+                    : pendingTarget?.opts.quote || pendingTarget?.opts.quoteUri
+                      ? 'quote'
+                      : 'other'
             }
+            isRedraft={!!pendingTarget?.session.redraftOf}
             canMove={!!pendingTarget && canMoveTo(pendingTarget.opts)}
             before={{
               replyTo: pendingTarget?.summary?.replyTo,
@@ -415,7 +475,10 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
                       ...(keepQuote
                         ? {}
                         : {quote: opts.quote, quoteUri: opts.quoteUri}),
-                      onPost: opts.onPost,
+                      // A redraft still replaces its original once posted
+                      onPost: previous.redraftOf
+                        ? chainOnPost(previous.onPost, opts.onPost)
+                        : opts.onPost,
                       onPostSuccess: opts.onPostSuccess,
                       logContext: opts.logContext,
                       target: {
@@ -450,6 +513,16 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
       </handleContext.Provider>
     </stateContext.Provider>
   )
+}
+
+function chainOnPost(
+  first: ComposerOpts['onPost'],
+  second: ComposerOpts['onPost'],
+): ComposerOpts['onPost'] {
+  return (postUri, data) => {
+    first?.(postUri, data)
+    second?.(postUri, data)
+  }
 }
 
 /**

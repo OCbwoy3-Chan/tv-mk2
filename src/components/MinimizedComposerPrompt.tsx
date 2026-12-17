@@ -44,6 +44,7 @@ export function MinimizedComposerPrompt({
   preview,
   canSaveDraft,
   hasPoll,
+  isRedraft = false,
   onClose,
   onMove,
   onSaveAndStartNew,
@@ -51,7 +52,7 @@ export function MinimizedComposerPrompt({
 }: {
   control: Prompt.PromptControlProps
   /** What the composer was opened for. */
-  kind: 'reply' | 'quote' | 'other'
+  kind: 'reply' | 'quote' | 'redraft' | 'edit' | 'other'
   /** Whether the minimized post can become this reply or quote instead. */
   canMove: boolean
   /** What the minimized post replies to or quotes now. */
@@ -63,6 +64,11 @@ export function MinimizedComposerPrompt({
   canSaveDraft: boolean
   /** Bluesky polls are dropped from saved drafts. */
   hasPoll: boolean
+  /**
+   * Whether the minimized post redrafts another, which only gets deleted if
+   * it's posted from here.
+   */
+  isRedraft?: boolean
   onClose: () => void
   onMove: () => void
   onSaveAndStartNew: () => void
@@ -84,6 +90,7 @@ export function MinimizedComposerPrompt({
           preview={preview}
           canSaveDraft={canSaveDraft}
           hasPoll={hasPoll}
+          isRedraft={isRedraft}
           onMove={onMove}
           onSaveAndStartNew={onSaveAndStartNew}
           onDiscardAndStartNew={onDiscardAndStartNew}
@@ -101,7 +108,13 @@ export function MinimizedComposerPrompt({
         <View style={[a.flex_row, a.align_start, a.gap_sm]}>
           <View style={[a.flex_1]}>
             <Prompt.TitleText>
-              <Trans>Start a new post?</Trans>
+              {kind === 'redraft' ? (
+                <Trans>Redraft this post?</Trans>
+              ) : kind === 'edit' ? (
+                <Trans>Edit this post?</Trans>
+              ) : (
+                <Trans>Start a new post?</Trans>
+              )}
             </Prompt.TitleText>
           </View>
           <CloseButton control={control} />
@@ -123,19 +136,37 @@ export function MinimizedComposerPrompt({
               <Trans>Polls aren’t saved in drafts.</Trans>
             </>
           )}
+          {isRedraft && (
+            <>
+              {' '}
+              <Trans>It’s a redraft, so the post it redrafts stays up.</Trans>
+            </>
+          )}
         </Prompt.DescriptionText>
         {preview ? <PreviewText text={preview} /> : null}
       </Prompt.Content>
       <Prompt.Actions>
         {canSaveDraft ? (
           <Prompt.Action
-            cta={l`Save draft & start fresh`}
+            cta={
+              kind === 'redraft'
+                ? l`Save draft & redraft`
+                : kind === 'edit'
+                  ? l`Save draft & edit`
+                  : l`Save draft & start fresh`
+            }
             onPress={onSaveAndStartNew}
             testID="minimizedComposerSaveBtn"
           />
         ) : (
           <Prompt.Action
-            cta={l`Discard & start fresh`}
+            cta={
+              kind === 'redraft'
+                ? l`Discard & redraft`
+                : kind === 'edit'
+                  ? l`Discard & edit`
+                  : l`Discard & start fresh`
+            }
             color="negative_subtle"
             onPress={onDiscardAndStartNew}
             testID="minimizedComposerDiscardBtn"
@@ -176,17 +207,19 @@ function MoveChoice({
   preview,
   canSaveDraft,
   hasPoll,
+  isRedraft,
   onMove,
   onSaveAndStartNew,
   onDiscardAndStartNew,
 }: {
   control: Prompt.PromptControlProps
-  kind: 'reply' | 'quote' | 'other'
+  kind: 'reply' | 'quote' | 'redraft' | 'edit' | 'other'
   before?: ComposerTargetSummary
   after?: ComposerTargetSummary
   preview?: string
   canSaveDraft: boolean
   hasPoll: boolean
+  isRedraft: boolean
   onMove: () => void
   onSaveAndStartNew: () => void
   onDiscardAndStartNew: () => void
@@ -211,6 +244,11 @@ function MoveChoice({
   } else if (hadQuote) {
     movedNote = isReply ? l`Keeps its quote` : l`Replaces its current quote`
   }
+  const newPostNote = !canSaveDraft
+    ? l`Your minimized post will be discarded`
+    : hasPoll
+      ? l`Your minimized post goes to drafts, without its poll`
+      : l`Your minimized post goes to drafts`
 
   return (
     <>
@@ -250,20 +288,17 @@ function MoveChoice({
             onSelect={() => setChoice('minimized')}
             title={l`Your minimized post`}
             quotedText={preview}
-            note={movedNote}
+            notes={[
+              movedNote,
+              isRedraft && l`Still replaces the post it redrafts once posted`,
+            ]}
           />
           <ChoiceOption
             testID="minimizedComposerChoiceNew"
             selected={choice === 'new'}
             onSelect={() => setChoice('new')}
             title={l`A new post`}
-            note={
-              !canSaveDraft
-                ? l`Your minimized post will be discarded`
-                : hasPoll
-                  ? l`Your minimized post goes to drafts, without its poll`
-                  : l`Your minimized post goes to drafts`
-            }
+            notes={[newPostNote, isRedraft && l`The post it redrafts stays up`]}
             negative={!canSaveDraft}
           />
         </View>
@@ -292,7 +327,7 @@ function ChoiceOption({
   onSelect,
   title,
   quotedText,
-  note,
+  notes = [],
   negative = false,
 }: {
   testID: string
@@ -301,7 +336,8 @@ function ChoiceOption({
   title: string
   /** The start of a post, shown in quotes. */
   quotedText?: string
-  note?: string
+  /** Lines saying what choosing it does; empty ones are skipped. */
+  notes?: (string | false | undefined)[]
   /** Whether choosing this loses something. */
   negative?: boolean
 }) {
@@ -311,7 +347,9 @@ function ChoiceOption({
       testID={testID}
       accessibilityRole="radio"
       accessibilityState={{checked: selected}}
-      accessibilityLabel={[title, quotedText, note].filter(Boolean).join('. ')}
+      accessibilityLabel={[title, quotedText, ...notes]
+        .filter(Boolean)
+        .join('. ')}
       accessibilityHint=""
       onPress={onSelect}
       style={[
@@ -352,18 +390,19 @@ function ChoiceOption({
             “{quotedText}”
           </Text>
         ) : null}
-        {note ? (
+        {notes.filter(Boolean).map((note, index) => (
           <Text
+            key={index}
             style={[
               a.text_sm,
               a.leading_snug,
-              negative
+              negative && index === 0
                 ? {color: t.palette.negative_500}
                 : t.atoms.text_contrast_medium,
             ]}>
             {note}
           </Text>
-        ) : null}
+        ))}
       </View>
     </Pressable>
   )

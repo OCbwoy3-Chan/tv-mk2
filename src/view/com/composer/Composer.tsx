@@ -1241,8 +1241,24 @@ export const ComposePost = ({
       quoteUri: thread.posts[0].embed.quote?.uri,
       canSaveDraft: allPostsWithinLimit,
       hasPoll,
+      isBusy:
+        isPublishing ||
+        publishOnUpload ||
+        thread.posts.some(post => {
+          const media = post.embed.media
+          return (
+            media?.type === 'video' &&
+            media.video.status !== 'done' &&
+            media.video.status !== 'error'
+          )
+        }),
     }
   })
+  const getComposerSnapshot = useNonReactiveCallback(() => ({
+    recoveredState: composerState,
+    replyTo,
+    activeAccountDid,
+  }))
   const saveDraftForShell = useNonReactiveCallback(async () => {
     const {success} = await saveCurrentDraft()
     return success
@@ -1251,9 +1267,15 @@ export const ComposePost = ({
     registerComposerHandle({
       getSummary: getComposerSummary,
       saveDraft: saveDraftForShell,
+      snapshot: getComposerSnapshot,
     })
     return () => registerComposerHandle(null)
-  }, [registerComposerHandle, getComposerSummary, saveDraftForShell])
+  }, [
+    registerComposerHandle,
+    getComposerSummary,
+    saveDraftForShell,
+    getComposerSnapshot,
+  ])
 
   // Clear the composer (discard current content)
   const handleClearComposer = useCallback(() => {

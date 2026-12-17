@@ -23,6 +23,7 @@ const mockMediaStorage = new Map<string, Record<string, Blob>>()
 let mockReadRecovery: typeof readRecovery | undefined
 const mockSwitchOpen = jest.fn()
 let mockSwitchPrompt: {
+  isRedraft?: boolean
   hasPoll: boolean
   onMove: () => void
   onSaveAndStartNew: () => void
@@ -651,6 +652,7 @@ function summary(
     preview: 'my post',
     canSaveDraft: true,
     hasPoll: false,
+    isBusy: false,
     ...overrides,
   }
 }
@@ -659,6 +661,7 @@ it('replaces an empty minimized session without asking', () => {
   const session = observeComposer({
     getSummary: () => summary({isEmpty: true}),
     saveDraft: jest.fn(),
+    snapshot: () => ({}),
   })
   act(() => session.open!({}))
   const minimized = session.state
@@ -676,6 +679,7 @@ it('reopens a minimized reply to the same post without asking', () => {
   const session = observeComposer({
     getSummary: () => summary({replyToUri: post.uri}),
     saveDraft: jest.fn(),
+    snapshot: () => ({}),
   })
   act(() => session.open!({replyTo: {...post, text: 'target post'}}))
   act(() => session.controls!.minimizeComposer())
@@ -690,6 +694,7 @@ it('saves the minimized session as a draft before starting another', async () =>
   const session = observeComposer({
     getSummary: () => summary({hasPoll: true}),
     saveDraft,
+    snapshot: () => ({}),
   })
   act(() => session.open!({text: 'first post'}))
   act(() => session.controls!.minimizeComposer())
@@ -708,6 +713,7 @@ it('keeps the minimized post’s quote when moving it to a reply', () => {
     getSummary: () =>
       summary({quoteUri: 'https://witchsky.app/profile/c/post/q'}),
     saveDraft: jest.fn(),
+    snapshot: () => ({}),
   })
   act(() => session.open!({text: 'quoting carol'}))
   act(() => session.controls!.minimizeComposer())
@@ -716,6 +722,55 @@ it('keeps the minimized post’s quote when moving it to a reply', () => {
 
   expect(session.state?.replyTo?.uri).toBe(targetPost().uri)
   expect(session.state?.target?.keepQuote).toBe(true)
+})
+
+it('sets a minimized post aside for an edit and brings it back after', () => {
+  const recoveredState = composition('keep me for later')
+  const session = observeComposer({
+    getSummary: () => summary(),
+    saveDraft: jest.fn(),
+    snapshot: () => ({recoveredState, activeAccountDid: 'alice'}),
+  })
+  act(() => session.open!({text: 'keep me for later'}))
+  act(() => session.controls!.minimizeComposer())
+  const editPost = targetPost()
+  act(() => session.open!({editPost}))
+
+  expect(mockSwitchOpen).not.toHaveBeenCalled()
+  expect(session.state?.editPost).toBe(editPost)
+  act(() => expect(session.controls!.closeComposer()).toBe(true))
+
+  expect(session.state?.isMinimized).toBe(true)
+  expect(session.state?.editPost).toBeUndefined()
+  expect(session.state?.recoveredState).toBe(recoveredState)
+  expect(mockRemoveQueries).not.toHaveBeenCalled()
+})
+
+it('keeps a minimized redraft replacing its original when moved', () => {
+  const session = observeComposer({
+    getSummary: () => summary(),
+    saveDraft: jest.fn(),
+    snapshot: () => ({}),
+  })
+  const replaceOriginal = jest.fn()
+  const onPost = jest.fn()
+  act(() =>
+    session.open!({
+      text: 'redrafted',
+      redraftOf: 'at://did:plc:alice/app.bsky.feed.post/old',
+      onPost: replaceOriginal,
+    }),
+  )
+  act(() => session.controls!.minimizeComposer())
+  act(() =>
+    session.open!({replyTo: {...targetPost(), text: 'target post'}, onPost}),
+  )
+  expect(mockSwitchPrompt.isRedraft).toBe(true)
+  act(() => mockSwitchPrompt.onMove())
+
+  session.state?.onPost?.('at://did:plc:alice/app.bsky.feed.post/new')
+  expect(replaceOriginal).toHaveBeenCalledTimes(1)
+  expect(onPost).toHaveBeenCalledTimes(1)
 })
 
 it('does not create a session when minimizing or restoring a closed composer', () => {
