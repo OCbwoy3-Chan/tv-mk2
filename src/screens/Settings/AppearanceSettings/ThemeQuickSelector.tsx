@@ -1,7 +1,7 @@
+import {useCallback, useState} from 'react'
 import {Pressable, View} from 'react-native'
-import {msg} from '@lingui/core/macro'
-import {useLingui} from '@lingui/react'
-import {useNavigation} from '@react-navigation/native'
+import {useLingui} from '@lingui/react/macro'
+import {useFocusEffect, useNavigation} from '@react-navigation/native'
 
 import {type NavigationProp} from '#/lib/routes/types'
 import {SHARP_CORNERS} from '#/lib/shapes'
@@ -10,6 +10,7 @@ import {useSetThemePrefs, useThemePrefs} from '#/state/shell'
 import {atoms as a, useBreakpoints, useTheme, web} from '#/alf'
 import {useMaterialYouPalette} from '#/alf/util/materialYou'
 import {ChevronRight_Stroke2_Corner0_Rounded as ChevronIcon} from '#/components/icons/Chevron'
+import * as Tooltip from '#/components/Tooltip'
 import {Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
 import {DEFAULT_ACTIVE_THEME} from '#/features/themes/catalog'
@@ -21,9 +22,10 @@ import {
   isSupportedTheme,
   type ThemeSelectionMode,
 } from '#/features/themes/types'
+import {device} from '#/storage'
 
 export function ThemeQuickSelector() {
-  const {_} = useLingui()
+  const {t: l} = useLingui()
   const t = useTheme()
   const enableSquareButtons = useEnableSquareButtons()
   const {gtMobile} = useBreakpoints()
@@ -85,7 +87,7 @@ export function ThemeQuickSelector() {
     {
       id: 'system',
       mode: 'system',
-      label: _(msg`System`),
+      label: l`System`,
       set: light,
       secondarySet: dark,
     },
@@ -93,7 +95,7 @@ export function ThemeQuickSelector() {
 
   return (
     <View style={[a.px_lg, a.py_md, a.gap_sm]}>
-      <Text style={[a.text_lg, a.font_bold]}>{_(msg`Theme`)}</Text>
+      <Text style={[a.text_lg, a.font_bold]}>{l`Theme`}</Text>
       <View style={[a.flex_row, a.flex_wrap, a.gap_md]}>
         {items.map(item => (
           <View
@@ -141,38 +143,87 @@ export function ThemeQuickSelector() {
                 }}
               />
               {(item.mode === 'light' || item.mode === 'dark') && (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={_(msg`Browse ${item.label} themes`)}
-                  accessibilityHint=""
-                  onPress={() => {
-                    if (item.mode !== 'system') {
-                      navigation.navigate('ThemeGallery', {mode: item.mode})
+                <GalleryHint enabled={item.mode === 'light'}>
+                  <Pressable
+                    accessibilityRole="button"
+                    testID={`browseThemes-${item.mode}`}
+                    accessibilityLabel={
+                      item.mode === 'light'
+                        ? l`Browse light themes`
+                        : l`Browse dark themes`
                     }
-                  }}
-                  style={({pressed}) => [
-                    a.align_center,
-                    a.justify_center,
-                    {
-                      width: 36,
-                      height: previewHeight,
-                      backgroundColor: t.palette.contrast_50,
-                      borderWidth: 1,
-                      borderLeftWidth: 0,
-                      borderColor: t.palette.contrast_200,
-                      borderTopRightRadius: 8,
-                      borderBottomRightRadius: 8,
-                      opacity: pressed ? 0.7 : 1,
-                    },
-                    enableSquareButtons === 'sharp' && SHARP_CORNERS,
-                  ]}>
-                  <ChevronIcon size="sm" />
-                </Pressable>
+                    accessibilityHint=""
+                    onPress={() => {
+                      if (!device.get(['themeGalleryNudged'])) {
+                        device.set(['themeGalleryNudged'], true)
+                      }
+                      navigation.navigate('ThemeGallery', {mode: item.mode})
+                    }}
+                    style={({pressed}) => [
+                      a.align_center,
+                      a.justify_center,
+                      {
+                        width: 36,
+                        height: previewHeight,
+                        backgroundColor: t.palette.contrast_50,
+                        borderWidth: 1,
+                        borderLeftWidth: 0,
+                        borderColor: t.palette.contrast_200,
+                        borderTopRightRadius: 8,
+                        borderBottomRightRadius: 8,
+                        opacity: pressed ? 0.7 : 1,
+                      },
+                      enableSquareButtons === 'sharp' && SHARP_CORNERS,
+                    ]}>
+                    <ChevronIcon size="sm" />
+                  </Pressable>
+                </GalleryHint>
               )}
             </View>
           </View>
         ))}
       </View>
     </View>
+  )
+}
+
+function GalleryHint({
+  enabled,
+  children,
+}: {
+  enabled: boolean
+  children: React.ReactNode
+}) {
+  const {t: l} = useLingui()
+  const [showTooltip, setShowTooltip] = useState(false)
+  useFocusEffect(
+    useCallback(() => {
+      if (!enabled || device.get(['themeGalleryNudged'])) return
+      const timer = setTimeout(() => {
+        if (device.get(['themeGalleryNudged'])) return
+        device.set(['themeGalleryNudged'], true)
+        setShowTooltip(true)
+      }, 600)
+      const dismiss = setTimeout(() => setShowTooltip(false), 6600)
+      return () => {
+        clearTimeout(timer)
+        clearTimeout(dismiss)
+        setShowTooltip(false)
+      }
+    }, [enabled]),
+  )
+  if (!enabled) return children
+  const hint = l`Browse more themes`
+  return (
+    <Tooltip.Outer
+      modal={false}
+      position="top"
+      visible={showTooltip}
+      onVisibleChange={open => {
+        if (!open) setShowTooltip(false)
+      }}>
+      <Tooltip.Target>{children}</Tooltip.Target>
+      <Tooltip.BubbleText label={hint}>{hint}</Tooltip.BubbleText>
+    </Tooltip.Outer>
   )
 }

@@ -76,6 +76,7 @@ export type Device = {
   deerGateCache: string
   activitySubscriptionsNudged?: boolean
   threadgateNudged?: boolean
+  themeGalleryNudged?: boolean
   inviteFriendsFollowersPromoDismissed?: boolean
   /**
    * When the logged-out "get the app" QR card was last dismissed (ms since
