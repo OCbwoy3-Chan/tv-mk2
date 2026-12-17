@@ -3,6 +3,7 @@
   "include": [
     "/__embed/profile/*",
     "/profile/*/theme/*",
+    "/profile/*/themes/*",
     "/theme-og/*",
     "/video/*/*",
     "/oauth-client-metadata.json",

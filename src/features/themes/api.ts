@@ -4,12 +4,16 @@ import {TID} from '@atproto/common-web'
 import {
   type InfiniteData,
   type QueryKey,
+  queryOptions,
   useInfiniteQuery,
   useMutation,
+  useQueries,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
 
+import {createLimit} from '#/lib/async/limit'
+import {themeRecordSchema} from '#/state/persisted/schema'
 import {useConstellationInstance} from '#/state/preferences/constellation-instance'
 import {useSlingshotInstance} from '#/state/preferences/slingshot-instance'
 import {STALE} from '#/state/queries'
@@ -89,14 +93,7 @@ async function listCollectionItemLinks(
 }
 
 function isThemeRecord(value: unknown): value is ThemeRecord {
-  if (!value || typeof value !== 'object') return false
-  const record = value as Partial<ThemeRecord>
-  return (
-    typeof record.name === 'string' &&
-    (record.mode === 'light' || record.mode === 'dark') &&
-    Boolean(record.base?.name) &&
-    Boolean(record.base?.colors)
-  )
+  return themeRecordSchema.safeParse(value).success
 }
 
 function isSavedThemeRecord(value: unknown): value is SavedThemeRecord {
@@ -110,7 +107,11 @@ function isThemeCollectionRecord(
 ): value is ThemeCollectionRecord {
   if (!value || typeof value !== 'object') return false
   const record = value as Partial<ThemeCollectionRecord>
-  return typeof record.name === 'string' && typeof record.createdAt === 'string'
+  return (
+    typeof record.name === 'string' &&
+    typeof record.createdAt === 'string' &&
+    (record.description === undefined || typeof record.description === 'string')
+  )
 }
 
 function isThemeCollectionItemRecord(
@@ -122,7 +123,7 @@ function isThemeCollectionItemRecord(
     record.subject?.uri &&
     record.subject.cid &&
     record.collection &&
-    record.createdAt,
+    typeof record.createdAt === 'string',
   )
 }
 
@@ -160,11 +161,10 @@ async function getTheme(
   throw lastError instanceof Error ? lastError : new Error('Theme not found')
 }
 
-async function getFeaturedThemesFromCollection(
+async function getThemeCollection(
   slingshot: string,
   constellation: string,
   collectionUri: string,
-  modes: ReadonlySet<ThemeMode>,
 ): Promise<ThemeCollectionView> {
   const collection = new AtUri(collectionUri)
   const collectionResponse = await getPublicRecord(slingshot, {
@@ -180,18 +180,25 @@ async function getFeaturedThemesFromCollection(
     constellation,
     canonicalCollectionUri,
   )
+  // Backlinks are public; only the curator can add items to this collection.
+  const owner = themeAuthor(canonicalCollectionUri)
+  const limit = createLimit(8)
   const itemRecords = await Promise.all(
-    itemLinks.map(link =>
-      getPublicRecord(slingshot, {
-        repo: link.did,
-        collection: link.collection,
-        rkey: link.rkey,
-      }).then(response => response.data),
-    ),
+    itemLinks
+      .filter(link => link.did === owner)
+      .map(link =>
+        limit(async () => {
+          const response = await getPublicRecord(slingshot, {
+            repo: owner,
+            collection: THEME_GROUP_ITEM_COLLECTION,
+            rkey: link.rkey,
+          }).catch(() => undefined)
+          return response?.data.value
+        }),
+      ),
   )
   const items = itemRecords
-    .filter(item => isThemeCollectionItemRecord(item.value))
-    .map(item => item.value as ThemeCollectionItemRecord)
+    .filter(isThemeCollectionItemRecord)
     .filter(
       item =>
         item.collection === collectionUri ||
@@ -199,27 +206,25 @@ async function getFeaturedThemesFromCollection(
     )
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
 
+  const subjects = new Set(items.map(item => item.subject.uri))
   const themes = await Promise.all(
-    items.map(async item => {
-      try {
-        const subject = new AtUri(item.subject.uri)
-        if (subject.collection !== THEME_COLLECTION) {
+    Array.from(subjects, uri =>
+      limit(async () => {
+        try {
+          const subject = new AtUri(uri)
+          if (subject.collection !== THEME_COLLECTION || !subject.rkey) return
+          const theme = await getTheme(
+            slingshot,
+            subject.hostname,
+            subject.rkey,
+          )
+          return {...theme, source: 'featured' as const}
+        } catch {
+          // A removed or unsupported theme should not hide the rest.
           return
         }
-        const theme = await getTheme(
-          slingshot,
-          subject.hostname,
-          subject.rkey,
-          [subject.collection],
-        )
-        if (!modes.has(theme.record.mode)) {
-          return
-        }
-        return {...theme, source: 'featured' as const}
-      } catch {
-        return
-      }
-    }),
+      }),
+    ),
   )
   const seen = new Set<string>()
   const uniqueThemes: ThemeView[] = []
@@ -236,32 +241,40 @@ async function getFeaturedThemesFromCollection(
   }
 }
 
-async function getFeaturedThemeCollections(
+const useThemeCollectionQueryKey = 'witchsky-theme-collection'
+
+function themeCollectionOptions(
   slingshot: string,
   constellation: string,
-): Promise<ThemeCollectionView[]> {
-  const collections = new Map<string, Set<ThemeMode>>()
-  for (const mode of ['light', 'dark'] as const) {
-    for (const uri of FEATURED_THEME_COLLECTION_URIS[mode]) {
-      const modes = collections.get(uri) ?? new Set<ThemeMode>()
-      modes.add(mode)
-      collections.set(uri, modes)
-    }
-  }
+  uri: string,
+) {
+  return queryOptions({
+    queryKey: createQueryKey(useThemeCollectionQueryKey, {
+      slingshot,
+      constellation,
+      uri,
+    }),
+    queryFn: () => getThemeCollection(slingshot, constellation, uri),
+    staleTime: STALE.MINUTES.ONE,
+    retry: false,
+  })
+}
 
-  const results = await Promise.all(
-    [...collections].map(([uri, modes]) =>
-      getFeaturedThemesFromCollection(
-        slingshot,
-        constellation,
-        uri,
-        modes,
-      ).catch(() => undefined),
+export function useThemeCollectionQuery(name: string, rkey: string) {
+  const slingshot = useSlingshotInstance()
+  const constellation = useConstellationInstance()
+  const uri = `at://${name}/${THEME_GROUP_COLLECTION}/${rkey}`
+  return useQuery(themeCollectionOptions(slingshot, constellation, uri))
+}
+
+export function useFeaturedThemeCollections(mode: ThemeMode) {
+  const slingshot = useSlingshotInstance()
+  const constellation = useConstellationInstance()
+  return useQueries({
+    queries: FEATURED_THEME_COLLECTION_URIS[mode].map(uri =>
+      themeCollectionOptions(slingshot, constellation, uri),
     ),
-  )
-  return results.filter((collection): collection is ThemeCollectionView =>
-    Boolean(collection),
-  )
+  })
 }
 
 async function listRecords(
@@ -340,23 +353,12 @@ export function useAccountThemesQuery() {
 export function useThemeLibrary() {
   const agent = useAgent()
   const {currentAccount} = useSession()
-  const slingshot = useSlingshotInstance()
-  const constellation = useConstellationInstance()
-
+  const repo = currentAccount?.did
   return useQuery({
-    // Keep the transport version in the key so an older fallback-only result
-    // is not retained across an app update.
-    queryKey: [
-      'witchsky-theme-library',
-      'slingshot-v1',
-      slingshot,
-      constellation,
-      currentAccount?.did,
-    ],
+    queryKey: createQueryKey('witchsky-theme-library', {repo}),
+    enabled: Boolean(repo),
     queryFn: async () => {
-      const repo = currentAccount?.did
-      const [remoteCollections, themes, saved] = await Promise.all([
-        getFeaturedThemeCollections(slingshot, constellation),
+      const [themes, saved] = await Promise.all([
         repo ? listRecords(agent, repo, THEME_COLLECTION) : [],
         repo ? listRecords(agent, repo, SAVED_THEME_COLLECTION) : [],
       ])
@@ -392,21 +394,7 @@ export function useThemeLibrary() {
         seen.add(theme.uri)
         return true
       })
-      const featuredCollections = remoteCollections.length
-        ? remoteCollections
-        : [
-            {
-              uri: FEATURED_THEME_COLLECTION_URIS.light[0],
-              name: 'Featured themes',
-              themes: FEATURED_THEMES,
-            },
-          ]
-      return {
-        own,
-        saved: uniqueSavedThemes,
-        featuredCollections,
-        featured: featuredCollections.flatMap(collection => collection.themes),
-      }
+      return {own, saved: uniqueSavedThemes}
     },
   })
 }
@@ -436,6 +424,7 @@ export function usePublishTheme() {
         queryClient.invalidateQueries({queryKey: ['witchsky-theme-library']}),
         queryClient.invalidateQueries({queryKey: [useAccountThemesQueryKey]}),
         queryClient.invalidateQueries({queryKey: ['witchsky-theme']}),
+        queryClient.invalidateQueries({queryKey: [useThemeCollectionQueryKey]}),
       ])
     },
   })
@@ -456,6 +445,7 @@ export function useDeleteTheme() {
         queryClient.invalidateQueries({queryKey: ['witchsky-theme-library']}),
         queryClient.invalidateQueries({queryKey: [useAccountThemesQueryKey]}),
         queryClient.invalidateQueries({queryKey: ['witchsky-theme']}),
+        queryClient.invalidateQueries({queryKey: [useThemeCollectionQueryKey]}),
       ])
     },
   })

@@ -102,6 +102,7 @@ export const router = new Router<AllNavigatableRoutes>({
   // hashtags
   Hashtag: '/hashtag/:tag',
   Theme: '/profile/:name/theme/:rkey',
+  ThemeCollection: '/profile/:name/themes/:rkey',
   Topic: '/topic/:topic',
   // DMs
   Messages: '/messages',
