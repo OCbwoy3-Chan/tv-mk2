@@ -46,6 +46,7 @@ import {type Metrics} from '#/analytics'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {AVATAR_SIZE} from './Avatar'
+import {PREVIEW_AVATAR_SIZE} from './avatarRow'
 import {SuppressHoverContext, useRowHover, useSuppressHover} from './hover'
 import {Card} from './media'
 import {ROW_GAP, ROW_GUTTER} from './Root'
@@ -494,9 +495,9 @@ const ROW_STAGGER = 25
 const MAX_STAGGERED_ROWS = 8
 
 /**
- * The size of each avatar in an `ActorList`.
+ * The size of each avatar in an `ActorList`, the same as an `AvatarRow`'s.
  */
-const ACTOR_AVATAR_SIZE = 32
+const ACTOR_AVATAR_SIZE = PREVIEW_AVATAR_SIZE
 
 /**
  * How far an `ActorList` insets its people, so that their names line up with
@@ -662,10 +663,13 @@ export function ActorListItem({
           a.flex_row,
           a.align_center,
           a.gap_sm,
-          a.py_sm,
-          {paddingLeft: ACTOR_LIST_INSET, paddingRight: ROW_GUTTER},
+          {paddingRight: ROW_GUTTER},
         ]}>
         <SubtleHover hover={hover} />
+        {/*
+         * The row's padding is the link's, so its keyboard selection outline
+         * reaches the row's edge and leaves room around the person
+         */}
         <Pressable
           accessibilityRole="link"
           {...{dataSet: {keyboardNavigationItem: 'true'}}}
@@ -675,7 +679,15 @@ export function ActorListItem({
             unstableCacheProfileView(queryClient, profile)
             onPress(event)
           }}
-          style={[a.flex_1, a.flex_row, a.align_center, a.gap_sm]}>
+          style={[
+            a.flex_1,
+            a.flex_row,
+            a.align_center,
+            a.gap_sm,
+            a.py_sm,
+            a.pr_xs,
+            {paddingLeft: ACTOR_LIST_INSET},
+          ]}>
           <PreviewableUserAvatar
             size={ACTOR_AVATAR_SIZE}
             profile={profile}

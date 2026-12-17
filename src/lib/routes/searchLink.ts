@@ -1,7 +1,7 @@
 import {isValidAtIdentifier, isValidRecordKey} from '@atproto/syntax'
 
 import {type CommonNavigatorParams} from '#/lib/routes/types'
-import {THEME_COLLECTION} from '#/features/themes/types'
+import {THEME_COLLECTION, THEME_GROUP_COLLECTION} from '#/features/themes/types'
 
 type SearchLinkScreen =
   | 'Profile'
@@ -11,6 +11,7 @@ type SearchLinkScreen =
   | 'StarterPack'
   | 'StarterPackShort'
   | 'Theme'
+  | 'ThemeCollection'
 
 type SearchLink = {
   [Screen in SearchLinkScreen]: {
@@ -53,6 +54,8 @@ export function parseSearchLink(input: string): SearchLink | undefined {
       if (parts.length === 2) return {screen: 'Profile', params: {name}}
       if (parts.length !== 4 || !isValidRecordKey(rkey)) return
       switch (kind) {
+        case 'themes':
+          return {screen: 'ThemeCollection', params: {name, rkey}}
         case 'theme':
           return {screen: 'Theme', params: {name, rkey}}
         case 'post':
@@ -84,6 +87,8 @@ function parseAtUri(uri: string): SearchLink | undefined {
   if (parts.length !== 3 || !isValidRecordKey(rkey)) return
 
   switch (collection) {
+    case THEME_GROUP_COLLECTION:
+      return {screen: 'ThemeCollection', params: {name, rkey}}
     case THEME_COLLECTION:
       return {screen: 'Theme', params: {name, rkey}}
     case 'app.bsky.actor.profile':

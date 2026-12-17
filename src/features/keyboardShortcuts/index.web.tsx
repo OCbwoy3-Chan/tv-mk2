@@ -19,6 +19,7 @@ import {PostMediaDialog} from './PostMediaDialog.web'
 import {
   clickPost,
   clickPostAction,
+  getCurrentPost,
   getInitialVisiblePost,
   getNavigablePosts,
   getPostActivityShortcut,
@@ -27,6 +28,7 @@ import {
   getPostHref,
   getPostMediaTargets,
   getRevealedPostWarning,
+  isPostFullyVisible,
   isPostVisible,
   openPostMediaTarget,
   type PostAction,
@@ -78,6 +80,14 @@ type FeedReturnTarget = {
   viewportTop: number
 }
 
+/** What identifies a navigable item across re-renders, if anything. */
+function getNavigationKey(element: HTMLElement) {
+  const {keyboardNavigationPost, testid} = element.dataset
+  return keyboardNavigationPost
+    ? `post:${keyboardNavigationPost}:${testid ?? ''}`
+    : testid
+}
+
 function getCurrentPath() {
   return window.location.pathname + window.location.search
 }
@@ -98,6 +108,13 @@ export function KeyboardShortcuts() {
   const chordTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   const openedPostTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   const restoreTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const revealTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined)
+  /** The last item selected, to carry on from once the selection is gone. */
+  const lastTargetRef = useRef<{
+    element: HTMLElement
+    key: string | undefined
+    path: string
+  }>(undefined)
   const feedReturnTargetsRef = useRef<FeedReturnTarget[]>([])
   const [announcement, setAnnouncement] = useState('')
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -129,11 +146,23 @@ export function KeyboardShortcuts() {
     return true
   })
 
-  const selectPost = (post: HTMLElement, scrollIntoView = true) => {
+  /**
+   * Selects a post. `scrollIntoView` centres it, or with 'ifNeeded', only
+   * scrolls when it isn't already fully in view.
+   */
+  const selectPost = (
+    post: HTMLElement,
+    scrollIntoView: boolean | 'ifNeeded' = true,
+  ) => {
     if (selectedPostRef.current === post) return
 
     clearSelection()
     selectedPostRef.current = post
+    lastTargetRef.current = {
+      element: post,
+      key: getNavigationKey(post),
+      path: getCurrentPath(),
+    }
     selectedWarningContainerRef.current = post.dataset.keyboardNavigationWarning
       ? post.parentElement
       : null
@@ -141,7 +170,10 @@ export function KeyboardShortcuts() {
     setPostSelected(post, true)
     post.setAttribute('tabindex', '-1')
     post.focus({preventScroll: true})
-    if (scrollIntoView) {
+    if (
+      scrollIntoView === true ||
+      (scrollIntoView === 'ifNeeded' && !isPostFullyVisible(post))
+    ) {
       post.scrollIntoView({
         block:
           post.getBoundingClientRect().height > window.innerHeight
@@ -155,24 +187,45 @@ export function KeyboardShortcuts() {
     setAnnouncement(summary ? l`Selected item: ${summary}` : l`Selected item`)
   }
 
+  /**
+   * The last selected item on this page, found again if the list replaced
+   * its element, while any of it is still in view.
+   */
+  const findLastTarget = (posts: HTMLElement[]) => {
+    const last = lastTargetRef.current
+    if (!last || last.path !== getCurrentPath()) return undefined
+    const element = posts.includes(last.element)
+      ? last.element
+      : last.key
+        ? posts.find(post => getNavigationKey(post) === last.key)
+        : undefined
+    return element && isPostVisible(element) ? element : undefined
+  }
+
   const moveSelection = useNonReactiveCallback((direction: 1 | -1) => {
     const posts = getNavigablePosts()
     if (posts.length === 0) return false
+    syncCurrentPost()
 
-    const selected = selectedPostRef.current
-    if (!selected || !isPostVisible(selected)) {
-      const initial = getInitialVisiblePost(posts)
-      if (!initial) return false
-      selectPost(initial)
-      return true
-    }
-
-    const currentIndex = posts.indexOf(selected)
-    if (currentIndex < 0) {
-      const initial = getInitialVisiblePost(posts)
-      if (!initial) return false
-      selectPost(initial)
-      return true
+    let selected = selectedPostRef.current
+    let currentIndex = selected ? posts.indexOf(selected) : -1
+    if (!selected || !isPostVisible(selected) || currentIndex < 0) {
+      /*
+       * Carry on from the last selected item while it's still in view, e.g.
+       * after escape or when the list re-rendered it, rather than starting
+       * over from what happens to be in view mid-scroll
+       */
+      const last = findLastTarget(posts)
+      if (last) {
+        selected = last
+        currentIndex = posts.indexOf(last)
+      } else {
+        // Start from what's in view, without jumping the page
+        const initial = getInitialVisiblePost(posts)
+        if (!initial) return false
+        selectPost(initial, 'ifNeeded')
+        return true
+      }
     }
 
     const nextIndex = Math.max(
@@ -183,7 +236,28 @@ export function KeyboardShortcuts() {
     return true
   })
 
+  /**
+   * Moves the selection to the post the page marks as current (the thread
+   * reader's focused post) when that changed without j/k, e.g. by scrolling
+   * or tapping, so shortcuts act on the post that looks selected.
+   */
+  const syncCurrentPost = () => {
+    const current = getCurrentPost()
+    if (!current) return
+    const selected = selectedPostRef.current
+    if (
+      selected === current ||
+      (selected &&
+        isPostVisible(selected) &&
+        !selected.dataset.keyboardNavigationReader)
+    ) {
+      return
+    }
+    selectPost(current, false)
+  }
+
   const getSelectedVisiblePost = () => {
+    syncCurrentPost()
     const selected = selectedPostRef.current
     if (selected) {
       const revealed = getRevealedPostWarning(
@@ -229,13 +303,66 @@ export function KeyboardShortcuts() {
     openedPostTimeoutRef.current = setTimeout(trySelect)
   }
 
+  /**
+   * After pressing an item that reveals more in place, e.g. "Show hidden
+   * replies", selects the first thing it revealed, so the selection doesn't
+   * get lost with the item that went away.
+   */
+  const selectRevealedItem = (
+    pressed: HTMLElement,
+    before: Set<HTMLElement>,
+    path: string,
+  ) => {
+    clearTimeout(revealTimeoutRef.current)
+    const pressedTop = pressed.getBoundingClientRect().top
+    let attempts = 0
+
+    const trySelect = () => {
+      if (getCurrentPath() !== path) return
+      // Something else took the selection meanwhile
+      if (selectedPostRef.current && selectedPostRef.current !== pressed) return
+
+      const posts = getNavigablePosts()
+      const added = posts.filter(post => !before.has(post))
+      const revealed =
+        added.find(
+          post => post.getBoundingClientRect().top >= pressedTop - 1,
+        ) ?? added[0]
+      const pressedGone = !pressed.isConnected || !isPostVisible(pressed)
+      if (revealed) {
+        selectPost(revealed, 'ifNeeded')
+        return
+      }
+      if (pressedGone && attempts >= 10) {
+        // Nothing new showed up; carry on from where the item was
+        const next = posts.find(
+          post => post.getBoundingClientRect().top >= pressedTop - 1,
+        )
+        if (next) selectPost(next, 'ifNeeded')
+        return
+      }
+      attempts += 1
+      if (attempts < 40) {
+        revealTimeoutRef.current = setTimeout(trySelect, 50)
+      }
+    }
+
+    revealTimeoutRef.current = setTimeout(trySelect)
+  }
+
   const openSelectedPost = useNonReactiveCallback(() => {
     const selected = getSelectedVisiblePost()
     if (!selected) return false
 
     if (!selected.dataset.keyboardNavigationPost) {
+      const before = new Set(getNavigablePosts())
+      const path = getCurrentPath()
       selected.click()
-      if (selected.dataset.keyboardNavigationScope === 'chats') clearSelection()
+      if (selected.dataset.keyboardNavigationScope === 'chats') {
+        clearSelection()
+      } else {
+        selectRevealedItem(selected, before, path)
+      }
       return true
     }
 
@@ -332,6 +459,7 @@ export function KeyboardShortcuts() {
     if (!destinationPath) return false
     clearTimeout(openedPostTimeoutRef.current)
     clearTimeout(restoreTimeoutRef.current)
+    clearTimeout(revealTimeoutRef.current)
     feedReturnTargetsRef.current.push({
       postUri: selected.dataset.keyboardNavigationPost!,
       sourcePath: getCurrentPath(),
@@ -381,6 +509,7 @@ export function KeyboardShortcuts() {
 
     clearTimeout(openedPostTimeoutRef.current)
     clearTimeout(restoreTimeoutRef.current)
+    clearTimeout(revealTimeoutRef.current)
     feedReturnTargetsRef.current = []
     clearSelection()
     return true
@@ -404,6 +533,7 @@ export function KeyboardShortcuts() {
     clearChord()
     clearTimeout(openedPostTimeoutRef.current)
     clearTimeout(restoreTimeoutRef.current)
+    clearTimeout(revealTimeoutRef.current)
     feedReturnTargetsRef.current = []
     clearSelection(false)
   }, [enabled, clearSelection])
@@ -422,7 +552,8 @@ export function KeyboardShortcuts() {
         scroll-margin-top: 64px;
       }
       [data-keyboard-navigation-scope][data-keyboard-navigation-selected="true"],
-      [data-keyboard-navigation-warning][data-keyboard-navigation-selected="true"] {
+      [data-keyboard-navigation-warning][data-keyboard-navigation-selected="true"],
+      [data-keyboard-navigation-reader][data-keyboard-navigation-selected="true"] {
         outline: none !important;
       }
       [data-keyboard-navigation-scope][data-keyboard-navigation-selected="true"]::after,
@@ -615,6 +746,7 @@ export function KeyboardShortcuts() {
       clearChord()
       clearTimeout(openedPostTimeoutRef.current)
       clearTimeout(restoreTimeoutRef.current)
+      clearTimeout(revealTimeoutRef.current)
     }
   }, [
     currentAccount,

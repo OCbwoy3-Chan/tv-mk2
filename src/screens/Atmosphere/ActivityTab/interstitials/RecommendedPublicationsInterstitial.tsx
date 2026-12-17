@@ -1,6 +1,9 @@
 import {View} from 'react-native'
 import {useLingui} from '@lingui/react/macro'
 
+import {getShapeStyle} from '#/lib/shapes'
+import {useEnableSquareAvatars} from '#/state/preferences/enable-square-avatars'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {
   AtmosphereFeedbackProvider,
   useAtmosphereFeedback,
@@ -125,6 +128,8 @@ function RecommendedPublicationsSkeleton() {
 }
 
 function PublicationCardSkeleton() {
+  const shape = useEnableSquareButtons()
+  const avatarShape = useEnableSquareAvatars()
   const t = useTheme()
 
   return (
@@ -132,7 +137,7 @@ function PublicationCardSkeleton() {
       style={[
         a.flex_shrink_0,
         a.overflow_hidden,
-        a.rounded_lg,
+        getShapeStyle(shape, a.rounded_lg, a.rounded_lg),
         a.border,
         t.atoms.bg,
         t.atoms.border_contrast_low,
@@ -146,7 +151,12 @@ function PublicationCardSkeleton() {
           a.p_md,
           t.atoms.bg_contrast_25,
         ]}>
-        <Skeleton.Block style={[a.rounded_sm, {width: 48, height: 48}]} />
+        <Skeleton.Block
+          style={[
+            getShapeStyle(avatarShape, a.rounded_sm, a.rounded_sm),
+            {width: 48, height: 48},
+          ]}
+        />
         {/*
          * Two title lines: in a card this narrow, one title usually wraps,
          * and the carousel takes its tallest card's height.
@@ -171,7 +181,12 @@ function PublicationCardSkeleton() {
         </Skeleton.Row>
       </View>
       <View style={[a.px_md, a.pt_md, a.pb_md]}>
-        <Skeleton.Block style={[a.rounded_full, {width: 110, height: 33}]} />
+        <Skeleton.Block
+          style={[
+            getShapeStyle(shape, a.rounded_sm, a.rounded_full),
+            {width: 110, height: 33},
+          ]}
+        />
       </View>
     </View>
   )

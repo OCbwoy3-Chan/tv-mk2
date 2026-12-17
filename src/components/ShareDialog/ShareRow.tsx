@@ -2,6 +2,8 @@ import {Fragment, useEffect, useRef, useState} from 'react'
 import {AppState, ScrollView, View} from 'react-native'
 import {useLingui} from '@lingui/react/macro'
 
+import {getShapeStyle} from '#/lib/shapes'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {atoms as a, tokens, useTheme} from '#/alf'
 import {Button} from '#/components/Button'
 import {useDialogContext} from '#/components/Dialog'
@@ -285,6 +287,7 @@ function ShareActionButton({
   onPress: () => void
 }) {
   const t = useTheme()
+  const shape = useEnableSquareButtons()
   const Icon = action.icon
 
   return (
@@ -299,7 +302,7 @@ function ShareActionButton({
             style={[
               a.align_center,
               a.justify_center,
-              a.rounded_full,
+              getShapeStyle(shape, a.rounded_sm, a.rounded_full),
               action.active
                 ? {
                     backgroundColor: pressed

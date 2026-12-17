@@ -4,8 +4,8 @@ import {Trans} from '@lingui/react/macro'
 
 import {formatTimeAgo} from '#/lib/hooks/useTimeAgo'
 import {makeProfileLink} from '#/lib/routes/links'
-import {sanitizeDisplayName} from '#/lib/strings/display-names'
-import {sanitizeHandle} from '#/lib/strings/handles'
+import {getAuthorPrimaryName} from '#/lib/strings/display-names'
+import {useHideDisplayNames} from '#/state/preferences/hide-display-names'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {TimeElapsed} from '#/view/com/util/TimeElapsed'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
@@ -84,12 +84,13 @@ function ActorName({actor}: {actor: ActivityCardRow['actor']}) {
   const t = useTheme()
   const moderationOpts = useModerationOpts()
   const logProfilePress = useLogProfilePress('activityHeader')
-  const name = sanitizeDisplayName(
-    actor.displayName || sanitizeHandle(actor.handle),
-    moderationOpts
+  const hideDisplayNames = useHideDisplayNames()
+  const name = getAuthorPrimaryName(actor, {
+    hideDisplayNames,
+    moderation: moderationOpts
       ? moderateProfile(actor, moderationOpts).ui('displayName')
       : undefined,
-  )
+  })
 
   return (
     <InlineLinkText

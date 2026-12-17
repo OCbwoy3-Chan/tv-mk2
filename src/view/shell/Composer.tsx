@@ -47,5 +47,11 @@ export function Composer() {
     return renderPresentation(<EditPostComposer post={state.editPost} />)
   }
 
-  return <ComposePost {...state} renderPresentation={renderPresentation} />
+  return (
+    <ComposePost
+      key={state.sessionKey}
+      {...state}
+      renderPresentation={renderPresentation}
+    />
+  )
 }

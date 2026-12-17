@@ -32,6 +32,7 @@ import {MediaInsetBorder} from '#/components/MediaInsetBorder'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {IS_IOS, IS_NATIVE} from '#/env'
+import {imageAltTextKey, useRegisterAltTextEditor} from '../altTextResolver'
 import {type PostAction} from '../state/composer'
 import {EditImageDialog} from './EditImageDialog'
 import {ImageAltTextDialog} from './ImageAltTextDialog'
@@ -192,6 +193,7 @@ const GalleryItem = ({
     Keyboard.dismiss()
     altTextControl.open()
   }
+  useRegisterAltTextEditor(imageAltTextKey(image.source.id), onAltTextEdit)
 
   return (
     <View

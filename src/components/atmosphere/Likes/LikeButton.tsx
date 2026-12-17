@@ -3,6 +3,8 @@ import {useReducedMotion} from 'react-native-reanimated'
 import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 
+import {getShapeStyle} from '#/lib/shapes'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {formatCount} from '#/view/com/util/numeric/format'
 import {atoms as a, useTheme, web} from '#/alf'
 import {type AtmosphereFirstActionSubject} from '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog'
@@ -202,6 +204,7 @@ function LikePill({
   hovered?: boolean
 }) {
   const t = useTheme()
+  const shape = useEnableSquareButtons()
   const reducedMotion = useReducedMotion()
   const highlighted = liked || hovered
   const config = KINDS[kind]
@@ -215,7 +218,7 @@ function LikePill({
       <View
         style={[
           a.absolute,
-          a.rounded_full,
+          getShapeStyle(shape, a.rounded_sm, a.rounded_full),
           {
             top: -BUTTON_BG_PADDING,
             bottom: -BUTTON_BG_PADDING,

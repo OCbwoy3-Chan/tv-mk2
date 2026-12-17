@@ -12,6 +12,7 @@ import {useSession} from '#/state/session'
 import {useIsFindContactsFeatureEnabledBasedOnGeolocation} from '#/components/contacts/country-allowlist'
 import {PeopleRemove2_Stroke1_Corner0_Rounded as PeopleRemoveIcon} from '#/components/icons/PeopleRemove2'
 import {ListFooter, ListMaybePlaceholder} from '#/components/Lists'
+import {useProfileGridList} from '#/components/ProfileGrid'
 import {useAnalytics} from '#/analytics'
 import {IS_NATIVE} from '#/env'
 import {
@@ -179,6 +180,14 @@ export function ProfileFollowers({name}: {name: string}) {
     [ax, followers, resolvedDid, sort, isSortEnabled],
   )
 
+  const {listKey, listProps, footerStyle} = useProfileGridList({
+    items: followers,
+    getProfile: profile => profile,
+    renderItem: renderItemWithContext,
+    keyExtractor,
+    onItemSeen,
+  })
+
   const [followersPromoDismissed, setFollowersPromoDismissed] =
     useFollowersPromoDismissed()
   const findContactsEnabled =
@@ -231,16 +240,15 @@ export function ProfileFollowers({name}: {name: string}) {
         />
       ) : (
         <List
-          data={followers}
-          renderItem={renderItemWithContext}
-          keyExtractor={keyExtractor}
+          key={listKey}
+          {...listProps}
           refreshing={isPTRing}
           onRefresh={() => void onRefresh()}
           onEndReached={() => void onEndReached()}
           onEndReachedThreshold={4}
-          onItemSeen={onItemSeen}
           ListFooterComponent={
             <ListFooter
+              style={footerStyle}
               isFetchingNextPage={isFetchingNextPage}
               error={cleanError(error)}
               onRetry={fetchNextPage}

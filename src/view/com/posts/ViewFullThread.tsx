@@ -38,7 +38,13 @@ export function ViewFullThread({uri}: {uri: string}) {
             // adjust position for visual alignment - the actual box has lots of top padding and not much bottom padding -sfn
             style={{top: 8, bottom: -5}}
           />
-          <View style={[a.align_center, {width: compactPosts ? 34 : 42}]}>
+          {/* Top-aligned, so its line meets the post's reply line above */}
+          <View
+            style={[
+              a.self_start,
+              a.align_center,
+              {width: compactPosts ? 34 : 42},
+            ]}>
             <Svg width="4" height="40">
               <Line
                 x1="2"

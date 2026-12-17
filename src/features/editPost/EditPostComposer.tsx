@@ -16,8 +16,14 @@ import {RichText} from '@bsky/sdk/richtext'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {MAX_GRAPHEME_LENGTH} from '#/lib/constants'
-import {shortenLinks} from '#/lib/strings/rich-text-manip'
+import {SHARP_CORNERS} from '#/lib/shapes'
+import {
+  applyFacetSyntax,
+  applyMarkdownLinkFacets,
+} from '#/lib/strings/rich-text-manip'
+import {userStyle} from '#/lib/userstyles'
 import {useDialogStateControlContext} from '#/state/dialogs'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {toPostLanguages} from '#/state/preferences/languages'
 import {useProfileQuery} from '#/state/queries/profile'
 import {useSession} from '#/state/session'
@@ -30,6 +36,7 @@ import {OpenCameraBtn} from '#/view/com/composer/photos/OpenCameraBtn'
 import {SelectGifBtn} from '#/view/com/composer/photos/SelectGifBtn'
 import {PostLanguageSelect} from '#/view/com/composer/select-language/PostLanguageSelect'
 import {SelectMediaButton} from '#/view/com/composer/SelectMediaButton'
+import {getShortenedLength} from '#/view/com/composer/state/composer'
 import {TextInput} from '#/view/com/composer/text-input/TextInput'
 import {type TextInputRef} from '#/view/com/composer/text-input/TextInput.types'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
@@ -107,8 +114,11 @@ function Inner({
   const [initialLangs] = useState(() => record.langs ?? [])
   const [initialImages] = useState(() => getEditableImages(post, record))
   const [richtext, setRichText] = useState(() => {
+    // As the post composer prepares its initial text
     const rt = new RichText({text: initialText})
     rt.detectFacetsWithoutResolution()
+    applyMarkdownLinkFacets(rt)
+    applyFacetSyntax(rt)
     return rt
   })
   const [initialLabels] = useState(() => getSelfLabels(record))
@@ -125,7 +135,7 @@ function Inner({
   const altsChanged = alts.some((alt, i) => alt !== initialImages[i]?.alt)
   const labelsChanged = labels.some(label => !initialLabels.includes(label))
   const isChanged = textChanged || langsChanged || altsChanged || labelsChanged
-  const graphemeLength = shortenLinks(richtext).graphemeLength
+  const graphemeLength = getShortenedLength(richtext)
   const hasContent = richtext.text.trim().length > 0 || !!record.embed
   const getSessionMetric = () => ({
     uri: post.uri,
@@ -268,7 +278,7 @@ function Inner({
         behavior={IS_IOS ? 'padding' : 'height'}
         keyboardVerticalOffset={useKeyboardVerticalOffset()}
         automaticOffset={IS_IPAD}
-        style={a.flex_1}>
+        style={[a.flex_1, userStyle('wsky-composer')]}>
         <View
           style={[
             a.flex_1,
@@ -285,6 +295,7 @@ function Inner({
               a.align_center,
               a.gap_sm,
               IS_LIQUID_GLASS ? [a.px_lg, a.pt_lg, a.pb_md] : [a.p_sm],
+              userStyle('wsky-composer__topbar'),
             ]}>
             <Button
               label={l`Cancel`}
@@ -322,7 +333,7 @@ function Inner({
               </Text>
               {isPending ? (
                 <View style={styles.saveBtn}>
-                  <ActivityIndicator />
+                  <ActivityIndicator color={t.palette.primary_500} />
                 </View>
               ) : (
                 <Button
@@ -561,6 +572,7 @@ function EditableImageItem({
 }) {
   const t = useTheme()
   const {t: l} = useLingui()
+  const shape = useEnableSquareButtons()
   const control = Dialog.useDialogControl()
 
   const onPress = () => {
@@ -576,7 +588,7 @@ function EditableImageItem({
         accessibilityLabel={alt ? l`Edit alt text` : l`Add alt text`}
         accessibilityHint=""
         onPress={onPress}
-        style={styles.altTextControl}>
+        style={[styles.altTextControl, shape === 'sharp' && SHARP_CORNERS]}>
         {alt ? (
           <CheckIcon width={10} style={{color: t.palette.white}} />
         ) : (
@@ -591,7 +603,11 @@ function EditableImageItem({
         onPress={onPress}
         style={[a.absolute, a.inset_0]}>
         <Image
-          style={[styles.image, {width: side, height: side}]}
+          style={[
+            styles.image,
+            shape === 'sharp' && SHARP_CORNERS,
+            {width: side, height: side},
+          ]}
           source={{uri: image.thumb}}
           accessibilityIgnoresInvertColors
           contentFit="cover"
@@ -634,7 +650,6 @@ function useKeyboardVerticalOffset() {
 
 const styles = StyleSheet.create({
   saveBtn: {
-    borderRadius: 20,
     paddingHorizontal: 20,
     paddingVertical: 6,
   },

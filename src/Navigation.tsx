@@ -228,6 +228,10 @@ const ThemeEditorScreen = deferredNamedScreen(
   () => require('#/screens/Settings/AppearanceSettings/ThemeEditor'),
   'ThemeEditorScreen',
 )
+const ThemeCollectionScreen = deferredNamedScreen(
+  () => require('#/screens/ThemeCollection'),
+  'ThemeCollectionScreen',
+)
 const ThemeScreen = deferredNamedScreen(
   () => require('#/screens/Theme'),
   'ThemeScreen',
@@ -834,6 +838,11 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         name="ThemeEditor"
         getComponent={() => ThemeEditorScreen}
         options={{title: title(msg`Theme editor`), requireAuth: true}}
+      />
+      <Stack.Screen
+        name="ThemeCollection"
+        getComponent={() => ThemeCollectionScreen}
+        options={{title: title(msg`Theme collection`)}}
       />
       <Stack.Screen
         name="Theme"

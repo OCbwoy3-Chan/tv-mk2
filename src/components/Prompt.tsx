@@ -49,6 +49,7 @@ export function Outer({
    * Web-specific options for the prompt
    */
   webOptions?: {
+    maxWidth?: number
     onBackgroundPress?: (e: GestureResponderEvent) => void
   }
   onClose?: () => void
@@ -79,7 +80,7 @@ export function Outer({
           accessibilityDescribedBy={descriptionId}
           style={web([
             {
-              maxWidth: 320,
+              maxWidth: webOptions?.maxWidth ?? 320,
               borderRadius: getShapeRadius(enableSquareButtons, 18, 36),
             },
           ])}>

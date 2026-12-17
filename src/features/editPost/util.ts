@@ -1,7 +1,7 @@
 import {RichText} from '@bsky/sdk/richtext'
 
 import {SELF_LABELS, type SelfLabel} from '#/lib/moderation'
-import {richTextToString} from '#/lib/strings/rich-text-helpers'
+import {richTextToRedraftString} from '#/lib/strings/rich-text-helpers'
 import {app, com} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 
@@ -57,13 +57,13 @@ export function getAccountEditEligibility(
 }
 
 /**
- * The text to prefill the edit composer with. Shortened links are expanded
- * back to their full URL, so the composer detects them again when the post is
- * saved.
+ * The text to prefill the edit composer with, written the way the composer
+ * would detect its facets again when the post is saved: shortened links
+ * expanded, and masked links, tags and mentions in their markdown syntax.
  */
 export function getEditableText(record: app.bsky.feed.post.Main) {
   const rt = new RichText({text: record.text, facets: record.facets})
-  return richTextToString(rt, false)
+  return richTextToRedraftString(rt)
 }
 
 export type EditableImage = {

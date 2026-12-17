@@ -7,6 +7,11 @@ import {Trans, useLingui} from '@lingui/react/macro'
 import {useQueryClient} from '@tanstack/react-query'
 
 import {convertCdnPreset} from '#/lib/media/util'
+import {
+  formatCountsMetricNumber,
+  shouldShowCountsMetricNumber,
+  shouldShowThreadExpandedMetric,
+} from '#/lib/metrics-display'
 import {createSanitizedDisplayName} from '#/lib/moderation/create-sanitized-display-name'
 import {
   getEmbedPlayerMediaType,
@@ -18,9 +23,13 @@ import {isRTLText} from '#/lib/strings/text-direction'
 import {toNiceDomain, toShortUrl} from '#/lib/strings/url-helpers'
 import {useHideDisplayNames} from '#/state/preferences'
 import {useBluemojiInstance} from '#/state/preferences/bluemoji-instance'
+import {
+  useLikesMetricsDisplay,
+  useReplyMetricsDisplay,
+  useRepostsMetricsDisplay,
+} from '#/state/preferences/metrics-display-preference'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useSlingshotInstance} from '#/state/preferences/slingshot-instance'
-import {formatCount} from '#/view/com/util/numeric/format'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {Logomark} from '#/view/icons/Logomark'
 import {
@@ -74,28 +83,11 @@ import {getQuotedPostView, getQuotedRecord} from '../useCanSharePostImage'
  * three. Text and spacing use ALF's sizes.
  */
 
-/** The card's colors on the day sky. */
-const DAY_CARD = {
-  background: '#FFFFFF',
-  text: '#232E3E',
-  muted: '#8492A6',
-  hairline: '#EBEEF2',
-  /** Links, mentions and hashtags in the post's text. */
-  link: '#762CB1',
-  /** Edge around the card. The white card needs none on the day background. */
-  outline: 'transparent',
-}
+type CardColors = ReturnType<typeof useCardColors>
 
-type CardColors = typeof DAY_CARD
-
-/**
- * The card's colors: fixed ones on the day sky, the app's Dim theme at
- * night.
- * Must be called inside the card's ThemeProvider.
- */
-function useCardColors(sky: StorySky): CardColors {
+/** The card's ThemeProvider selects the active light or dim palette. */
+function useCardColors(sky: StorySky) {
   const t = useTheme()
-  if (sky === 'day') return DAY_CARD
   return {
     background: t.atoms.bg.backgroundColor,
     text: t.atoms.text.color,
@@ -103,7 +95,7 @@ function useCardColors(sky: StorySky): CardColors {
     hairline: t.atoms.border_contrast_low.borderColor,
     link: t.atoms.text_link.color,
     // A light edge so the dark card separates from the night sky
-    outline: 'rgba(255,255,255,0.16)',
+    outline: sky === 'day' ? 'transparent' : 'rgba(255,255,255,0.16)',
   }
 }
 
@@ -337,10 +329,25 @@ function StoryCard({
   const isTextCapped = !!(media || quoted || unavailable)
 
   const stats = [
-    {key: 'like', icon: LikeIcon, count: post.likeCount ?? 0},
-    {key: 'reply', icon: ReplyIcon, count: post.replyCount ?? 0},
-    {key: 'repost', icon: RepostIcon, count: post.repostCount ?? 0},
-  ].filter(stat => stat.count > 0)
+    {
+      key: 'like',
+      icon: LikeIcon,
+      display: useLikesMetricsDisplay(),
+      count: post.likeCount ?? 0,
+    },
+    {
+      key: 'reply',
+      icon: ReplyIcon,
+      display: useReplyMetricsDisplay(),
+      count: post.replyCount ?? 0,
+    },
+    {
+      key: 'repost',
+      icon: RepostIcon,
+      display: useRepostsMetricsDisplay(),
+      count: post.repostCount ?? 0,
+    },
+  ].filter(({display, count}) => shouldShowThreadExpandedMetric(display, count))
 
   return (
     <View
@@ -439,6 +446,7 @@ function StoryCard({
           a.flex_row,
           a.align_center,
           a.gap_md,
+          a.flex_wrap,
           a.mt_xs,
           {
             paddingTop: 6,
@@ -446,12 +454,14 @@ function StoryCard({
             borderTopColor: c.hairline,
           },
         ]}>
-        {stats.map(({key, icon: Icon, count}) => (
+        {stats.map(({key, icon: Icon, count, display}) => (
           <View key={key} style={[a.flex_row, a.align_center, a.gap_xs]}>
             <Icon width={44 / 3} fill={c.text} />
-            <Text style={[a.text_2xs, a.font_semi_bold, {color: c.text}]}>
-              {formatCount(i18n, count)}
-            </Text>
+            {shouldShowCountsMetricNumber(display, count) && (
+              <Text style={[a.text_2xs, a.font_semi_bold, {color: c.text}]}>
+                {formatCountsMetricNumber(i18n, display, count)}
+              </Text>
+            )}
           </View>
         ))}
         <Text

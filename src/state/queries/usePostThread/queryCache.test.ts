@@ -13,10 +13,11 @@ import {
 import {findAllPostsInQueryData as findAllPostsInQuoteQueryData} from '#/state/queries/post-quotes'
 import {findAllPostsInQueryData as findAllPostsInSearchQueryData} from '#/state/queries/search-posts-v2'
 import {type app} from '#/lexicons'
-import {getThreadPlaceholder} from './queryCache'
+import {getPostEngagementPlaceholder, getThreadPlaceholder} from './queryCache'
 
 jest.mock('#/state/cache/post-shadow', () => ({
   dangerousGetPostShadow: jest.fn(),
+  getPostShadowSnapshot: (post: unknown) => post,
   updatePostShadow: jest.fn(),
 }))
 jest.mock('#/state/queries/bookmarks/useBookmarksQuery', () => ({
@@ -28,6 +29,12 @@ jest.mock('#/state/queries/explore-feed-previews', () => ({
 }))
 jest.mock('#/state/queries/notifications/grouped', () => ({
   findAllPostsInQueryData: jest.fn(),
+}))
+jest.mock('#/state/queries/post', () => ({
+  findAllPostsInQueryData: function* () {},
+}))
+jest.mock('#/state/queries/post-also-liked', () => ({
+  findAllPostsInQueryData: function* () {},
 }))
 jest.mock('#/state/queries/post-feed', () => ({
   findAllPostsInQueryData: jest.fn(),
@@ -72,6 +79,26 @@ describe('getThreadPlaceholder', () => {
     jest
       .mocked(findPostNumberingInExploreFeedPreviewsQueryData)
       .mockReturnValue(undefined)
+  })
+
+  it('uses a cached zero count but skips missing engagement metrics', () => {
+    const uri = 'at://did:plc:alice/app.bsky.feed.post/1'
+    const partial = post(uri, 0)
+    const complete = {...post(uri, 1), quoteCount: 3}
+    jest.mocked(findAllPostsInFeedQueryData).mockImplementation(function* () {
+      yield partial
+      yield complete
+      return undefined
+    })
+    expect(getPostEngagementPlaceholder(queryClient, uri, 'likeCount')).toBe(
+      partial,
+    )
+    expect(getPostEngagementPlaceholder(queryClient, uri, 'quoteCount')).toBe(
+      complete,
+    )
+    expect(
+      getPostEngagementPlaceholder(queryClient, uri, 'repostCount'),
+    ).toBeUndefined()
   })
 
   it('combines feed numbering with the preferred cached post', () => {

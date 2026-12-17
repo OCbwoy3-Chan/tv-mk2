@@ -100,11 +100,19 @@ type Link = {
   uri: UriString
 }
 
+type QuoteLink = Link & {
+  /**
+   * Whether it came from a post link in the text, so removing it loses
+   * nothing: the link is still there.
+   */
+  fromText?: boolean
+}
+
 // This structure doesn't exactly correspond to the data model.
 // Instead, it maps to how the UI is organized, and how we present a post.
 export type EmbedDraft = {
   // We'll always submit quote and actual media (images, video, gifs) chosen by the user.
-  quote: Link | undefined
+  quote: QuoteLink | undefined
   media: ImagesMedia | GalleryMedia | VideoMedia | GifMedia | undefined
   // This field may end up ignored if we have more important things to display than a link card:
   link: Link | undefined
@@ -775,6 +783,7 @@ function postReducer(state: PostDraft, action: PostAction): PostDraft {
           nextQuote = {
             type: 'link',
             uri: action.uri,
+            fromText: true,
           }
         }
       } else {

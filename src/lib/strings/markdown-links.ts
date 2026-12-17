@@ -1,4 +1,5 @@
 import {isValidDid, isValidHandle} from '@atproto/syntax'
+import {UnicodeString} from '@bsky/sdk/richtext'
 
 const labelPattern = String.raw`\[[^\]]+\][ \t]*\(`
 const angleDestinationPattern = String.raw`<[^<>\r\n]+>`
@@ -40,6 +41,25 @@ export function normalizeMarkdownLinkDestination(destination: string): string {
   return !isHostWithPort && /^[a-z][a-z0-9+.-]*:/i.test(uri)
     ? uri
     : `https://${uri}`
+}
+
+/** Tags are at most this many graphemes long, as the lexicon allows. */
+const MAX_TAG_GRAPHEMES = 64
+
+/**
+ * The tag a masked link's destination names, if it's a hashtag rather than a
+ * URL, e.g. "meow" for `[text](#meow)`.
+ */
+export function getMarkdownTagDestination(
+  destination: string,
+): string | undefined {
+  if (destination.startsWith('<')) return undefined
+  const value = destination.replace(MARKDOWN_ESCAPE_PATTERN, '$1')
+  const tag = /^#([^\s#]\S*)$/u.exec(value)?.[1]
+  if (!tag || new UnicodeString(tag).graphemeLength > MAX_TAG_GRAPHEMES) {
+    return undefined
+  }
+  return tag
 }
 
 /** Keep parentheses in a URL from closing a generated masked link. */

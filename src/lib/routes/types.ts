@@ -113,6 +113,7 @@ export type CommonNavigatorParams = DeltasNavigatorParams & {
     remix?: {name: string; rkey: string; colorSet?: string}
   }
   Theme: {name: string; rkey: string}
+  ThemeCollection: {name: string; rkey: string}
   BetaFeaturesSettings: undefined
   RunesSettings: undefined
   RunesMenusSettings: undefined

@@ -1,23 +1,25 @@
-import {useEffect, useMemo, useState} from 'react'
-import {Pressable, View} from 'react-native'
+import {useRef, useState} from 'react'
+import {View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
 import {type NativeStackScreenProps} from '@react-navigation/native-stack'
 
 import {type CommonNavigatorParams} from '#/lib/routes/types'
-import {SHARP_CORNERS} from '#/lib/shapes'
-import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {useAgent, useSession} from '#/state/session'
 import {useThemePrefs} from '#/state/shell'
-import {PairedThemePicker} from '#/screens/Settings/AppearanceSettings/PairedThemePicker'
 import {atoms as a, useTheme} from '#/alf'
 import {useMaterialYouPalette} from '#/alf/util/materialYou'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import * as SegmentedControl from '#/components/forms/SegmentedControl'
 import * as TextField from '#/components/forms/TextField'
+import {DotGrid2x3_Stroke2_Corner0_Rounded as GripIcon} from '#/components/icons/DotGrid'
+import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import {Trash_Stroke2_Corner0_Rounded as TrashIcon} from '#/components/icons/Trash'
 import * as Layout from '#/components/Layout'
+import {Loader} from '#/components/Loader'
 import * as Prompt from '#/components/Prompt'
+import {SortablePills} from '#/components/SortablePills'
+import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
 import {
@@ -28,113 +30,110 @@ import {
 import {DEFAULT_ACTIVE_THEME, FEATURED_THEMES} from '#/features/themes/catalog'
 import {resolveHueRecord} from '#/features/themes/hue'
 import {resolveMaterialYouRecord} from '#/features/themes/materialYou'
-import {ThemePreview} from '#/features/themes/ThemePreview'
 import {resolveThemeReference} from '#/features/themes/themeReference'
 import {
   getColorSet,
   getColorSets,
+  HUE_SPECIAL,
+  isHueTheme,
   isMaterialYouTheme,
   type SemanticColors,
+  THEME_COLLECTION,
   type ThemeMode,
   type ThemeRecord,
   themeRkey,
 } from '#/features/themes/types'
+import {PairedThemePicker} from './PairedThemePicker'
+import {reorderThemeVariants} from './reorderThemeVariants'
+import {isHexColor, ThemeEditorColors} from './ThemeEditorColors'
+import {ThemeEditorPreview} from './ThemeEditorPreview'
 
 type Props = NativeStackScreenProps<CommonNavigatorParams, 'ThemeEditor'>
 
-const COLOR_ROLES: {key: keyof SemanticColors; label: string; help: string}[] =
-  [
-    {key: 'canvas', label: 'Canvas', help: 'App background'},
-    {key: 'surface', label: 'Surface', help: 'Cards and controls'},
-    {key: 'surfaceRaised', label: 'Raised surface', help: 'Menus and overlays'},
-    {key: 'text', label: 'Text', help: 'Primary content'},
-    {key: 'textMuted', label: 'Muted text', help: 'Metadata and hints'},
-    {key: 'border', label: 'Border', help: 'Dividers and outlines'},
-    {key: 'accent', label: 'Accent', help: 'Links and primary actions'},
-    {key: 'accentSoft', label: 'Soft accent', help: 'Selected backgrounds'},
-    {key: 'onAccent', label: 'On accent', help: 'Content on accent'},
-    {key: 'positive', label: 'Positive', help: 'Success states'},
-    {key: 'warning', label: 'Warning', help: 'Caution states'},
-    {
-      key: 'critical',
-      label: 'Critical',
-      help: 'Errors and destructive actions',
-    },
-    {key: 'favorite', label: 'Favorite', help: 'Likes and favorites'},
-  ]
-
-function initialRecord(
-  source: ThemeRecord,
-  preferredColorSet?: string,
-): ThemeRecord {
-  const materialYou = isMaterialYouTheme(source)
-  const selected = getColorSet(source, preferredColorSet)
-  return {
-    ...source,
-    $type: 'app.witchsky.theme.colors',
-    name: 'Untitled theme',
-    description: '',
-    recommendedPair: undefined,
-    createdAt: new Date().toISOString(),
-    updatedAt: undefined,
-    special: undefined,
-    base:
-      materialYou && selected
-        ? {...selected, colors: {...selected.colors}}
-        : {...source.base, colors: {...source.base.colors}},
-    variants: materialYou
-      ? undefined
-      : source.variants?.map(variant => ({
-          ...variant,
-          colors: variant.colors ? {...variant.colors} : undefined,
-        })),
-  }
-}
-
-function editableRecord(source: ThemeRecord): ThemeRecord {
-  return {
-    ...source,
-    base: {...source.base, colors: {...source.base.colors}},
-    variants: source.variants?.map(variant => ({
-      ...variant,
-      colors: variant.colors ? {...variant.colors} : undefined,
-    })),
-  }
-}
-
 export function ThemeEditorScreen({route, navigation}: Props) {
-  const shapePreference = useEnableSquareButtons()
+  const {t: l} = useLingui()
+  const {currentAccount} = useSession()
+  const {activeTheme = DEFAULT_ACTIVE_THEME} = useThemePrefs()
+  const {remix, rkey, mode = 'light'} = route.params
+  const local =
+    remix &&
+    [activeTheme.light, activeTheme.dark, ...FEATURED_THEMES].find(
+      theme =>
+        theme.author === remix.name && theme.uri.endsWith(`/${remix.rkey}`),
+    )
+  const query = useThemeRecord(
+    local ? undefined : (remix?.name ?? currentAccount?.did),
+    local ? undefined : (remix?.rkey ?? rkey),
+  )
+  const source = remix || rkey ? (local ?? query.data) : activeTheme[mode]
+  if (!source) {
+    return (
+      <Layout.Screen>
+        <Layout.Header.Outer>
+          <Layout.Header.BackButton />
+          <Layout.Header.Content>
+            <Layout.Header.TitleText>
+              <Trans>Theme editor</Trans>
+            </Layout.Header.TitleText>
+          </Layout.Header.Content>
+          <Layout.Header.Slot />
+        </Layout.Header.Outer>
+        <View style={[a.align_center, a.gap_lg, a.p_2xl]}>
+          {query.isPending ? (
+            <Loader size="xl" />
+          ) : (
+            <>
+              <Text>
+                <Trans>This theme could not be loaded.</Trans>
+              </Text>
+              <Button
+                label={l`Retry`}
+                color="secondary"
+                size="small"
+                onPress={() => void query.refetch()}>
+                <ButtonText>
+                  <Trans>Retry</Trans>
+                </ButtonText>
+              </Button>
+            </>
+          )}
+        </View>
+      </Layout.Screen>
+    )
+  }
 
+  const active = activeTheme[source.record.mode]
+  return (
+    <Editor
+      key={route.key}
+      route={route}
+      navigation={navigation}
+      source={source.record}
+      preferredColorSet={
+        remix?.colorSet ??
+        (active.uri === source.uri ? active.colorSet : undefined)
+      }
+      activeHue={active.uri === source.uri ? active.hue : undefined}
+    />
+  )
+}
+
+function Editor({
+  route,
+  navigation,
+  source,
+  preferredColorSet,
+  activeHue,
+}: Props & {
+  source: ThemeRecord
+  preferredColorSet?: string
+  activeHue?: number
+}) {
   const {t: l} = useLingui()
   const agent = useAgent()
   const t = useTheme()
   const materialPalette = useMaterialYouPalette()
   const {currentAccount} = useSession()
-  const {activeTheme: storedActiveTheme} = useThemePrefs()
-  const activeTheme = storedActiveTheme ?? DEFAULT_ACTIVE_THEME
-  const initialMode = route.params.mode ?? 'light'
-  const remixActive = route.params.remix
-    ? ([activeTheme.light, activeTheme.dark].find(
-        theme =>
-          theme.author === route.params.remix?.name &&
-          theme.uri.endsWith(`/${route.params.remix.rkey}`),
-      ) ?? undefined)
-    : undefined
-  const remixLocal = route.params.remix
-    ? FEATURED_THEMES.find(
-        theme =>
-          theme.author === route.params.remix?.name &&
-          theme.uri.endsWith(`/${route.params.remix.rkey}`),
-      )
-    : undefined
-  const existing = useThemeRecord(
-    remixActive || remixLocal
-      ? undefined
-      : (route.params.remix?.name ?? currentAccount?.did),
-    remixActive || remixLocal
-      ? undefined
-      : (route.params.remix?.rkey ?? route.params.rkey),
-  )
   const publish = usePublishTheme()
   const deleteTheme = useDeleteTheme()
   const deletePrompt = Prompt.usePromptControl()
@@ -142,67 +141,49 @@ export function ThemeEditorScreen({route, navigation}: Props) {
   const isEditing = Boolean(route.params.rkey && !route.params.remix)
   const [saving, setSaving] = useState(false)
   const busy = saving || publish.isPending || deleteTheme.isPending
-  const canEdit = !isEditing || Boolean(existing.data)
-  const [record, setRecord] = useState(() =>
-    initialRecord(
-      activeTheme[initialMode].record,
-      activeTheme[initialMode].colorSet,
-    ),
-  )
-  const [selectedIndex, setSelectedIndex] = useState(0)
-  const [error, setError] = useState<string>()
-
-  useEffect(() => {
-    const sourceView = remixActive ?? remixLocal ?? existing.data
-    let source = sourceView?.record
-    if (source) {
-      const activeSource = [activeTheme.light, activeTheme.dark].find(
-        selection => selection.uri === sourceView?.uri,
-      )
-      source = resolveHueRecord(source, activeSource?.hue ?? 0)
-      if (isMaterialYouTheme(source)) {
-        source = resolveMaterialYouRecord(
+  // Seed once so a query refresh cannot overwrite edits in progress.
+  const [record, setRecord] = useState<ThemeRecord>(() => {
+    if (isEditing) return source
+    const materialYou = isMaterialYouTheme(source)
+    const resolved = materialYou
+      ? resolveMaterialYouRecord(
           source,
           materialPalette,
           source.special.accent,
           IS_WEB,
         )
-      }
-      setRecord(
-        route.params.remix
-          ? initialRecord(
-              source,
-              route.params.remix.colorSet ?? remixActive?.colorSet,
-            )
-          : editableRecord(source),
-      )
-      setSelectedIndex(0)
+      : resolveHueRecord(source, activeHue ?? 0)
+    return {
+      ...resolved,
+      $type: THEME_COLLECTION,
+      name: l`Untitled theme`,
+      description: '',
+      recommendedPair: undefined,
+      createdAt: new Date().toISOString(),
+      updatedAt: undefined,
+      special:
+        route.params.remix && isHueTheme(source) ? source.special : undefined,
+      base: materialYou
+        ? getColorSet(resolved, preferredColorSet)
+        : resolved.base,
+      variants: materialYou ? undefined : resolved.variants,
     }
-  }, [
-    existing.data,
-    activeTheme,
-    materialPalette,
-    remixActive,
-    remixLocal,
-    route.params.remix,
-  ])
-
+  })
+  const [selectedIndex, setSelectedIndex] = useState(0)
   const colorSets = getColorSets(record)
-  const selected = colorSets[selectedIndex] ?? colorSets[0]
-  const canDelete = selectedIndex > 0
-  const valid = useMemo(
-    () =>
-      record.name.trim().length > 0 &&
-      Object.values(record.base.colors).every(color =>
-        /^#[0-9a-f]{6}$/i.test(color),
-      ) &&
-      (record.variants ?? []).every(variant =>
-        Object.values(variant.colors ?? {}).every(color =>
-          /^#[0-9a-f]{6}$/i.test(color),
-        ),
-      ),
-    [record],
+  // Draft names can be empty, duplicated, or edited while a pill is selected.
+  const [paletteKeys, setPaletteKeys] = useState(() =>
+    colorSets.map((_, i) => String(i)),
   )
+  const nextKey = useRef(colorSets.length)
+  const selected = colorSets[selectedIndex]
+  const isBase = selectedIndex === 0
+  const variant = record.variants?.[selectedIndex - 1]
+  const valid = colorSets.every(set =>
+    Object.values(set.colors).every(isHexColor),
+  )
+  const nameLabel = isBase ? l`Base name` : l`Variant name`
+  const saveLabel = isEditing ? l`Save` : l`Publish`
 
   const updateSelectedName = (name: string) => {
     setRecord(current =>
@@ -241,21 +222,109 @@ export function ThemeEditorScreen({route, navigation}: Props) {
     })
   }
 
+  const reorderSets = (keys: string[]) => {
+    const order = keys.map(key => paletteKeys.indexOf(key))
+    if (order.length !== paletteKeys.length || order.includes(-1)) return
+    setRecord(current => reorderThemeVariants(current, order))
+    setSelectedIndex(order.indexOf(selectedIndex))
+    setPaletteKeys(keys)
+  }
+
   const addSet = () => {
-    const next = {name: `${selected.name} variant`, colors: {}}
+    let number = colorSets.length
+    const prefix = l`Variant`
+    while (colorSets.some(set => set.name === `${prefix} ${number}`)) number++
+    const next = {name: `${prefix} ${number}`, colors: {}}
     setRecord(current => ({
       ...current,
       variants: [...(current.variants ?? []), next],
     }))
+    setPaletteKeys([...paletteKeys, String(nextKey.current++)])
     setSelectedIndex(colorSets.length)
   }
 
+  const removeSet = () => {
+    setRecord(current => ({
+      ...current,
+      variants: current.variants?.filter(
+        (_, index) => index !== selectedIndex - 1,
+      ),
+    }))
+    setPaletteKeys(paletteKeys.filter((_, index) => index !== selectedIndex))
+    setSelectedIndex(selectedIndex - 1)
+  }
+
+  const pills = colorSets.map((set, index) => {
+    const actions: {name: string; label: string}[] = []
+    if (index > 0) actions.push({name: 'moveEarlier', label: l`Move earlier`})
+    if (index < colorSets.length - 1)
+      actions.push({name: 'moveLater', label: l`Move later`})
+    const node = (
+      <Button
+        testID={`themeVariant-${index}`}
+        accessibilityActions={actions}
+        onAccessibilityAction={({nativeEvent}) => {
+          if (!actions.some(action => action.name === nativeEvent.actionName))
+            return
+          const next = [...paletteKeys]
+          const to = index + (nativeEvent.actionName === 'moveEarlier' ? -1 : 1)
+          next.splice(index, 1)
+          next.splice(to, 0, paletteKeys[index])
+          reorderSets(next)
+        }}
+        label={index === 0 ? l`Edit base colors` : l`Edit variant ${set.name}`}
+        size="small"
+        color={index === selectedIndex ? 'primary_subtle' : 'secondary'}
+        accessibilityState={{selected: index === selectedIndex}}
+        style={[{maxWidth: 260}]}
+        onPress={() => setSelectedIndex(index)}>
+        <View
+          style={[
+            a.rounded_full,
+            a.border,
+            t.atoms.border_contrast_low,
+            {
+              width: 14,
+              height: 14,
+              backgroundColor: isHexColor(set.colors.accent)
+                ? set.colors.accent
+                : 'transparent',
+            },
+          ]}
+        />
+        <ButtonText emoji numberOfLines={1} style={[a.flex_shrink]}>
+          {set.name || l`Untitled`}
+        </ButtonText>
+        {colorSets.length > 1 && <ButtonIcon icon={GripIcon} size="sm" />}
+      </Button>
+    )
+    return {
+      key: paletteKeys[index],
+      label: set.name || l`Untitled`,
+      node,
+      ghost: node,
+    }
+  })
+
+  const showError = (message: string) => Toast.show(message, {type: 'error'})
+
   const save = async () => {
-    if (!valid || !currentAccount || !canEdit || busy) {
-      setError(l`Enter valid colors for the base theme and its overrides.`)
+    if (!currentAccount || busy) return
+    if (!record.name.trim()) {
+      showError(l`Give your theme a name.`)
       return
     }
-    setError(undefined)
+    const names = colorSets.map(set => set.name.trim())
+    if (names.includes('') || new Set(names).size !== names.length) {
+      showError(l`Give the base and each variant a unique name.`)
+      return
+    }
+    if (!valid) {
+      showError(
+        l`Use six-digit hex colors, like #ed5345, for the base and all variants.`,
+      )
+      return
+    }
     setSaving(true)
     try {
       let recommendedPair: string | undefined
@@ -268,7 +337,7 @@ export function ThemeEditorScreen({route, navigation}: Props) {
           },
         )
       } catch {
-        setError(l`Enter a valid theme link or AT URI for the paired theme.`)
+        showError(l`Enter a valid theme link or AT URI for the paired theme.`)
         return
       }
       const now = new Date().toISOString()
@@ -276,7 +345,7 @@ export function ThemeEditorScreen({route, navigation}: Props) {
         rkey: route.params.remix ? undefined : route.params.rkey,
         record: {
           ...record,
-          $type: 'app.witchsky.theme.colors',
+          $type: THEME_COLLECTION,
           name: record.name.trim(),
           description: record.description?.trim() || undefined,
           recommendedPair,
@@ -288,7 +357,7 @@ export function ThemeEditorScreen({route, navigation}: Props) {
         rkey: themeRkey(result.uri),
       })
     } catch (cause) {
-      setError(
+      showError(
         cause instanceof Error ? cause.message : l`Could not save theme.`,
       )
     } finally {
@@ -297,13 +366,12 @@ export function ThemeEditorScreen({route, navigation}: Props) {
   }
 
   const remove = async () => {
-    if (!isEditing || !route.params.rkey || !canEdit || busy) return
-    setError(undefined)
+    if (!isEditing || !route.params.rkey || busy) return
     try {
       await deleteTheme.mutateAsync(route.params.rkey)
       navigation.replace('ThemeGallery', {mode: record.mode})
     } catch {
-      setError(l`Could not delete theme. Please try again.`)
+      showError(l`Could not delete theme. Please try again.`)
     }
   }
 
@@ -313,231 +381,176 @@ export function ThemeEditorScreen({route, navigation}: Props) {
         <Layout.Header.BackButton />
         <Layout.Header.Content>
           <Layout.Header.TitleText>
-            <Trans>Theme editor</Trans>
+            {isEditing ? (
+              <Trans>Edit theme</Trans>
+            ) : route.params.remix ? (
+              <Trans>Remix theme</Trans>
+            ) : (
+              <Trans>New theme</Trans>
+            )}
           </Layout.Header.TitleText>
         </Layout.Header.Content>
-        <Layout.Header.Slot>
-          {isEditing && (
-            <Button
-              testID="deleteThemeButton"
-              label={l`Delete theme`}
-              size="small"
-              color="negative_subtle"
-              shape="square"
-              disabled={busy || !canEdit}
-              onPress={deletePrompt.open}>
-              <ButtonIcon icon={TrashIcon} size="sm" />
-            </Button>
-          )}
-        </Layout.Header.Slot>
+        <Button
+          testID="publishThemeButton"
+          label={isEditing ? l`Save changes` : l`Publish theme`}
+          size="small"
+          color="primary"
+          disabled={busy || !currentAccount}
+          onPress={() => void save()}>
+          <ButtonText>{saving ? <Trans>Saving…</Trans> : saveLabel}</ButtonText>
+        </Button>
       </Layout.Header.Outer>
-      <Layout.Content contentContainerStyle={[a.py_lg, a.pb_5xl]}>
-        <View style={[a.px_xl, a.gap_xl]}>
-          <View style={[a.gap_sm]}>
-            <Text style={[a.text_sm, a.font_bold]}>
-              <Trans>Theme name</Trans>
-            </Text>
-            <TextField.Input
-              label={l`Theme name`}
-              value={record.name}
-              onChangeText={name => setRecord(current => ({...current, name}))}
-            />
-            <Text style={[a.text_sm, a.font_bold]}>
-              <Trans>Appearance mode</Trans>
-            </Text>
-            <SegmentedControl.Root
-              type="radio"
-              label={l`Light or dark mode`}
-              value={record.mode}
-              onChange={(mode: ThemeMode) =>
-                setRecord(current => ({...current, mode}))
-              }>
-              <SegmentedControl.Item label={l`Light`} value="light">
-                <SegmentedControl.ItemText>
-                  <Trans>Light</Trans>
-                </SegmentedControl.ItemText>
-              </SegmentedControl.Item>
-              <SegmentedControl.Item label={l`Dark`} value="dark">
-                <SegmentedControl.ItemText>
-                  <Trans>Dark</Trans>
-                </SegmentedControl.ItemText>
-              </SegmentedControl.Item>
-            </SegmentedControl.Root>
-            <Text style={[a.text_sm, a.font_bold]}>
-              <Trans>Description</Trans>
-            </Text>
-            <TextField.Input
-              label={l`Description`}
-              value={record.description ?? ''}
-              multiline
-              onChangeText={description =>
-                setRecord(current => ({...current, description}))
-              }
-            />
-          </View>
-
-          <View style={[a.gap_md]}>
-            <View style={[a.flex_row, a.align_center, a.justify_between]}>
-              <View>
-                <Text style={[a.text_xl, a.font_bold]}>
-                  <Trans>Base and variants</Trans>
-                </Text>
-                <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
-                  <Trans>
-                    The base defines every color. Variants only override the
-                    colors you change.
-                  </Trans>
-                </Text>
+      <Layout.Content contentContainerStyle={[a.pb_5xl]}>
+        <View style={[a.px_xl, a.py_lg, a.gap_2xl]}>
+          <ThemeEditorPreview
+            record={record}
+            selected={selected}
+            onToggleHue={enabled =>
+              setRecord(current => ({
+                ...current,
+                special: enabled ? {$type: HUE_SPECIAL} : undefined,
+              }))
+            }
+          />
+          <View style={[a.gap_lg]}>
+            <View style={[a.flex_row, a.flex_wrap, a.align_end, a.gap_lg]}>
+              <View style={[a.flex_1, {minWidth: 180}]}>
+                <TextField.LabelText>
+                  <Trans>Theme name</Trans>
+                </TextField.LabelText>
+                <TextField.Input
+                  testID="themeNameInput"
+                  label={l`Theme name`}
+                  value={record.name}
+                  selectTextOnFocus={!isEditing}
+                  onChangeText={name =>
+                    setRecord(current => ({...current, name}))
+                  }
+                />
               </View>
+              <View style={[a.flex_1, {minWidth: 180}]}>
+                <TextField.LabelText>
+                  <Trans>Appearance</Trans>
+                </TextField.LabelText>
+                <View style={[a.flex_row]}>
+                  <SegmentedControl.Root
+                    type="radio"
+                    label={l`Light or dark mode`}
+                    value={record.mode}
+                    onChange={(mode: ThemeMode) =>
+                      setRecord(current => ({...current, mode}))
+                    }>
+                    <SegmentedControl.Item
+                      label={l`Light`}
+                      value="light"
+                      aria-checked={record.mode === 'light'}>
+                      <SegmentedControl.ItemText>
+                        <Trans>Light</Trans>
+                      </SegmentedControl.ItemText>
+                    </SegmentedControl.Item>
+                    <SegmentedControl.Item
+                      label={l`Dark`}
+                      value="dark"
+                      aria-checked={record.mode === 'dark'}>
+                      <SegmentedControl.ItemText>
+                        <Trans>Dark</Trans>
+                      </SegmentedControl.ItemText>
+                    </SegmentedControl.Item>
+                  </SegmentedControl.Root>
+                </View>
+              </View>
+            </View>
+            <View>
+              <TextField.LabelText>
+                <Trans>Description</Trans>
+              </TextField.LabelText>
+              <TextField.Input
+                label={l`Description`}
+                placeholder={l`Describe your theme (optional)`}
+                value={record.description ?? ''}
+                multiline
+                onChangeText={description =>
+                  setRecord(current => ({...current, description}))
+                }
+              />
+            </View>
+          </View>
+          <View
+            style={[
+              a.gap_md,
+              a.border_t,
+              a.pt_xl,
+              t.atoms.border_contrast_low,
+            ]}>
+            <View
+              style={[a.flex_row, a.align_center, a.justify_between, a.gap_sm]}>
+              <Text style={[a.flex_1, a.text_xl, a.font_bold]}>
+                <Trans>Base and variants</Trans>
+              </Text>
               <Button
-                label={l`Add subtheme`}
+                testID="addThemeVariant"
+                label={l`Add variant`}
                 size="small"
                 color="secondary"
+                disabled={colorSets.length >= 12}
                 onPress={addSet}>
+                <ButtonIcon icon={PlusIcon} size="sm" />
                 <ButtonText>
                   <Trans>Add</Trans>
                 </ButtonText>
               </Button>
             </View>
-            <View style={[a.flex_row, a.flex_wrap, a.gap_sm]}>
-              {colorSets.map((set, index) => (
-                <Pressable
-                  key={`${set.name}-${index}`}
-                  accessibilityRole="button"
-                  accessibilityLabel={l`Edit ${set.name} subtheme`}
-                  accessibilityHint=""
-                  onPress={() => setSelectedIndex(index)}
-                  style={[
-                    a.rounded_full,
-                    a.px_md,
-                    a.py_sm,
-                    index === selectedIndex
-                      ? {backgroundColor: t.palette.primary_100}
-                      : t.atoms.bg_contrast_50,
-                    shapePreference === 'sharp' && SHARP_CORNERS,
-                  ]}>
-                  <Text
-                    style={[
-                      a.font_bold,
-                      index === selectedIndex && {color: t.palette.primary_500},
-                    ]}>
-                    {set.name}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
-
-          {selected && (
-            <View style={[a.gap_lg]}>
-              <View style={[a.flex_row, a.flex_wrap, a.gap_lg, a.align_start]}>
-                <View style={[a.flex_1, a.gap_sm, {minWidth: 230}]}>
-                  <Text style={[a.text_sm, a.font_bold]}>
-                    {selectedIndex === 0 ? (
-                      <Trans>Base name</Trans>
-                    ) : (
-                      <Trans>Variant name</Trans>
-                    )}
-                  </Text>
+            {colorSets.length > 1 && (
+              <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+                <Trans>Drag to reorder. The first palette is the base.</Trans>
+              </Text>
+            )}
+            {pills.length === 1 ? (
+              <View style={[a.align_start]}>{pills[0].node}</View>
+            ) : (
+              <SortablePills items={pills} onReorder={reorderSets} />
+            )}
+            <View>
+              <TextField.LabelText>{nameLabel}</TextField.LabelText>
+              <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+                <View style={[a.flex_1]}>
                   <TextField.Input
-                    label={selectedIndex === 0 ? l`Base name` : l`Variant name`}
+                    label={nameLabel}
                     value={selected.name}
                     onChangeText={updateSelectedName}
                   />
                 </View>
-                <ThemePreview colorSet={selected} style={{maxWidth: 280}} />
+                {!isBase && (
+                  <Button
+                    label={l`Delete variant`}
+                    size="small"
+                    shape="square"
+                    color="negative_subtle"
+                    onPress={removeSet}>
+                    <ButtonIcon icon={TrashIcon} size="sm" />
+                  </Button>
+                )}
               </View>
-
-              <View style={[a.flex_row, a.flex_wrap, a.gap_md]}>
-                {COLOR_ROLES.map(role => (
-                  <View
-                    key={role.key}
-                    style={[a.flex_1, a.gap_xs, {minWidth: 220}]}>
-                    <View
-                      style={[a.flex_row, a.align_center, a.justify_between]}>
-                      <View>
-                        <Text style={[a.font_bold]}>{role.label}</Text>
-                        <Text style={[a.text_xs, t.atoms.text_contrast_medium]}>
-                          {role.help}
-                        </Text>
-                      </View>
-                      <View
-                        style={[
-                          a.rounded_full,
-                          a.border,
-                          {
-                            width: 28,
-                            height: 28,
-                            backgroundColor: selected.colors[role.key],
-                            borderColor: t.palette.contrast_200,
-                          },
-                          shapePreference === 'sharp' && SHARP_CORNERS,
-                        ]}
-                      />
-                    </View>
-                    <TextField.Input
-                      label={role.label}
-                      value={
-                        selectedIndex === 0
-                          ? record.base.colors[role.key]
-                          : (record.variants?.[selectedIndex - 1]?.colors?.[
-                              role.key
-                            ] ?? '')
-                      }
-                      placeholder={
-                        selectedIndex === 0
-                          ? undefined
-                          : `Inherited: ${record.base.colors[role.key]}`
-                      }
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      isInvalid={
-                        selectedIndex === 0
-                          ? !/^#[0-9a-f]{6}$/i.test(
-                              record.base.colors[role.key],
-                            )
-                          : Boolean(
-                              record.variants?.[selectedIndex - 1]?.colors?.[
-                                role.key
-                              ] &&
-                              !/^#[0-9a-f]{6}$/i.test(
-                                record.variants?.[selectedIndex - 1]?.colors?.[
-                                  role.key
-                                ] ?? '',
-                              ),
-                            )
-                      }
-                      onChangeText={value => updateColor(role.key, value)}
-                    />
-                  </View>
-                ))}
-              </View>
-
-              {canDelete && (
-                <Button
-                  label={l`Delete subtheme`}
-                  size="small"
-                  color="negative_subtle"
-                  onPress={() => {
-                    setRecord(current => ({
-                      ...current,
-                      variants: (current.variants ?? []).filter(
-                        (_, index) => index !== selectedIndex - 1,
-                      ),
-                    }))
-                    setSelectedIndex(Math.max(0, selectedIndex - 1))
-                  }}>
-                  <ButtonText>
-                    <Trans>Delete subtheme</Trans>
-                  </ButtonText>
-                </Button>
-              )}
             </View>
-          )}
-
+            <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+              {isBase ? (
+                <Trans>
+                  Variants inherit these colors unless you override them.
+                </Trans>
+              ) : (
+                <Trans>Clear a color to use the base color again.</Trans>
+              )}
+            </Text>
+          </View>
+          <ThemeEditorColors
+            base={record.base.colors}
+            overrides={isBase ? undefined : (variant?.colors ?? {})}
+            onChange={updateColor}
+          />
           <View style={[a.gap_sm]}>
-            <View style={[a.flex_row, a.align_center, a.justify_between]}>
-              <Text style={[a.text_lg, a.font_bold]}>
+            <View
+              style={[a.flex_row, a.align_center, a.justify_between, a.gap_sm]}>
+              <Text style={[a.flex_1, a.text_lg, a.font_bold]}>
                 <Trans>Paired theme</Trans>
               </Text>
               <Button
@@ -553,15 +566,16 @@ export function ThemeEditorScreen({route, navigation}: Props) {
               </Button>
             </View>
             <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
-              <Trans>
-                Optional. After publishing a theme for the opposite appearance
-                mode, paste its tenna.party link or AT URI here so people can use
-                the two together.
-              </Trans>
+              {record.mode === 'light' ? (
+                <Trans>Optionally pair this theme with a dark theme.</Trans>
+              ) : (
+                <Trans>Optionally pair this theme with a light theme.</Trans>
+              )}
             </Text>
             <TextField.Input
               testID="pairedThemeInput"
               label={l`Opposite-mode theme link or AT URI`}
+              placeholder={l`Theme link or AT URI`}
               value={record.recommendedPair ?? ''}
               autoCapitalize="none"
               autoCorrect={false}
@@ -573,20 +587,20 @@ export function ThemeEditorScreen({route, navigation}: Props) {
               }
             />
           </View>
-
-          {error && (
-            <Text style={[{color: t.palette.negative_500}]}>{error}</Text>
+          {isEditing && (
+            <Button
+              testID="deleteThemeButton"
+              label={l`Delete theme`}
+              size="large"
+              color="negative_subtle"
+              disabled={busy}
+              onPress={deletePrompt.open}>
+              <ButtonIcon icon={TrashIcon} size="sm" />
+              <ButtonText>
+                <Trans>Delete theme</Trans>
+              </ButtonText>
+            </Button>
           )}
-          <Button
-            label={l`Publish theme`}
-            size="large"
-            color="primary"
-            disabled={busy || !canEdit}
-            onPress={() => void save()}>
-            <ButtonText>
-              {saving ? <Trans>Saving…</Trans> : <Trans>Publish theme</Trans>}
-            </ButtonText>
-          </Button>
         </View>
       </Layout.Content>
       <Prompt.Basic

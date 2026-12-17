@@ -13,6 +13,7 @@ import {useSession} from '#/state/session'
 import {FindContactsBannerNUX} from '#/components/contacts/FindContactsBannerNUX'
 import {PeopleRemove2_Stroke1_Corner0_Rounded as PeopleRemoveIcon} from '#/components/icons/PeopleRemove2'
 import {ListFooter, ListMaybePlaceholder} from '#/components/Lists'
+import {useProfileGridList} from '#/components/ProfileGrid'
 import {useAnalytics} from '#/analytics'
 import {IS_WEB} from '#/env'
 import {type app} from '#/lexicons'
@@ -185,6 +186,14 @@ export function ProfileFollows({name}: {name: string}) {
     [ax, follows, resolvedDid, sort, isSortEnabled],
   )
 
+  const {listKey, listProps, footerStyle} = useProfileGridList({
+    items: follows,
+    getProfile: profile => profile,
+    renderItem: renderItemWithContext,
+    keyExtractor,
+    onItemSeen,
+  })
+
   if (follows.length < 1) {
     return (
       <ListMaybePlaceholder
@@ -214,17 +223,16 @@ export function ProfileFollows({name}: {name: string}) {
 
   return (
     <List
-      data={follows}
-      renderItem={renderItemWithContext}
-      keyExtractor={keyExtractor}
+      key={listKey}
+      {...listProps}
       refreshing={isPTRing}
       onRefresh={() => void onRefresh()}
       onEndReached={() => void onEndReached()}
       onEndReachedThreshold={4}
-      onItemSeen={onItemSeen}
       ListHeaderComponent={<FindContactsBannerNUX />}
       ListFooterComponent={
         <ListFooter
+          style={footerStyle}
           isFetchingNextPage={isFetchingNextPage}
           error={cleanError(error)}
           onRetry={fetchNextPage}

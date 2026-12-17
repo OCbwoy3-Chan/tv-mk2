@@ -10,8 +10,8 @@ import {useAtmosphereContentContext} from '#/screens/Atmosphere/metrics/context'
 import {useDialogControl} from '#/components/Dialog'
 import {SendViaChatDialog} from '#/components/dms/dialogs/ShareViaChatDialog'
 import {ArrowOutOfBoxModified_Stroke2_Corner2_Rounded as ArrowOutOfBoxIcon} from '#/components/icons/ArrowOutOfBox'
-import {Mark as BlueskyIcon} from '#/components/icons/brands/Mark'
 import {ChainLink_Stroke2_Corner0_Rounded as ChainLinkIcon} from '#/components/icons/ChainLink'
+import {EditBig_Stroke2_Corner2_Rounded as EditBigIcon} from '#/components/icons/EditBig'
 import {PaperPlane_Stroke2_Corner0_Rounded as PaperPlaneIcon} from '#/components/icons/PaperPlane'
 import * as Menu from '#/components/Menu'
 import {useAgeAssurance} from '#/ageAssurance'
@@ -66,8 +66,8 @@ export function useAtmosphereShareMenu({uri}: {uri: string}) {
             logAction('createPost')
             requireAuth(() => openComposer({text: uri, logContext: 'Other'}))
           }}>
-          <Menu.ItemText>{l`Post to Bluesky`}</Menu.ItemText>
-          <Menu.ItemIcon icon={BlueskyIcon} position="right" />
+          <Menu.ItemText>{l`Create post`}</Menu.ItemText>
+          <Menu.ItemIcon icon={EditBigIcon} position="right" />
         </Menu.Item>
         {canSendViaChat && (
           <Menu.Item

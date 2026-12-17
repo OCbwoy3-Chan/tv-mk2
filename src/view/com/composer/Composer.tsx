@@ -133,9 +133,20 @@ import {
   buildPdsClient,
 } from '#/state/session/clients'
 import {isEphemeralAuthError} from '#/state/session/ephemeral-auth'
-import {useComposerControls, useComposerState} from '#/state/shell/composer'
+import {
+  useComposerControls,
+  useComposerState,
+  useRegisterComposerHandle,
+} from '#/state/shell/composer'
 import {type ComposerOpts, type OnPostSuccessData} from '#/state/shell/composer'
 import {saveRecovery} from '#/state/shell/composer/recovery'
+import {
+  AltTextEditorsProvider,
+  getMissingAltTextKeys,
+  gifAltTextKey,
+  useAltTextEditors,
+  videoAltTextKey,
+} from '#/view/com/composer/altTextResolver'
 import {AtprotoBtn} from '#/view/com/composer/AtprotoBtn'
 import {CharProgress} from '#/view/com/composer/char-progress/CharProgress'
 import {ComposerExtrasMenu} from '#/view/com/composer/ComposerExtrasMenu'
@@ -167,7 +178,7 @@ import {VideoPreview} from '#/view/com/composer/videos/VideoPreview'
 import {VideoTranscodeProgress} from '#/view/com/composer/videos/VideoTranscodeProgress'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, native, useBreakpoints, useTheme, web} from '#/alf'
-import {Admonition} from '#/components/Admonition'
+import * as Admonition from '#/components/Admonition'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import {SpoofFediverseBtn} from '#/components/Composer/SpoofFediverseBtn'
 import {ComposerExitDialog} from '#/components/ComposerExitDialog'
@@ -178,6 +189,7 @@ import {
   ArrowBottom_Stroke2_Corner0_Rounded as ArrowDownIcon,
   ArrowTop_Stroke2_Corner0_Rounded as ArrowUpIcon,
 } from '#/components/icons/Arrow'
+import {ArrowsDiagonalIn_Stroke2_Corner0_Rounded as MinimizeIcon} from '#/components/icons/ArrowsDiagonal'
 import {CircleCheck_Stroke2_Corner0_Rounded as CircleCheckIcon} from '#/components/icons/CircleCheck'
 import {CircleInfo_Stroke2_Corner0_Rounded as CircleInfoIcon} from '#/components/icons/CircleInfo'
 import {EmojiArc_Stroke2_Corner0_Rounded as EmojiSmileIcon} from '#/components/icons/Emoji'
@@ -396,6 +408,8 @@ export const ComposePost = ({
   const setLangPrefs = useLanguagePrefsApi()
   const textInputRef = useRef<TextInputRef>(null)
   const discardPromptControl = Prompt.usePromptControl()
+  const altTextEditors = useAltTextEditors()
+  const removeReplyPromptControl = Prompt.usePromptControl()
   const emptyPostsPromptControl = Prompt.usePromptControl()
   const missingAltTextPromptControl = Prompt.usePromptControl()
   const skipEmptyConfirmedRef = useRef(false)
@@ -584,7 +598,12 @@ export const ComposePost = ({
     if (!target) return
     setReplyTo(target.replyTo)
     setReplyToLanguages(target.replyTo?.langs ?? [])
-    composerDispatch({type: 'retarget', quoteUri: target.quote?.uri})
+    if (!target.keepQuote) {
+      composerDispatch({
+        type: 'retarget',
+        quoteUri: target.quote?.uri ?? target.quoteUri,
+      })
+    }
   }, [target, composerDispatch])
 
   /*
@@ -1255,6 +1274,59 @@ export const ComposePost = ({
     return !postHasContent(thread.posts[0])
   }, [thread.posts])
 
+  /*
+   * Lets the shell ask about this composition while it's minimized, e.g. when
+   * the user replies to another post meanwhile.
+   */
+  const registerComposerHandle = useRegisterComposerHandle()
+  const getComposerSummary = useNonReactiveCallback(() => {
+    const firstText = thread.posts
+      .map(post => post.richtext.text.trim())
+      .find(Boolean)
+    return {
+      isEmpty: isComposerEmpty,
+      preview: firstText ? firstText.replace(/\s+/g, ' ').slice(0, 140) : '',
+      replyTo,
+      replyToUri: replyTo?.uri,
+      quoteUri: thread.posts[0].embed.quote?.uri,
+      canSaveDraft: allPostsWithinLimit,
+      hasPoll,
+      isBusy:
+        isPublishing ||
+        publishOnUpload ||
+        thread.posts.some(post => {
+          const media = post.embed.media
+          return (
+            media?.type === 'video' &&
+            media.video.status !== 'done' &&
+            media.video.status !== 'error'
+          )
+        }),
+    }
+  })
+  const getComposerSnapshot = useNonReactiveCallback(() => ({
+    recoveredState: composerState,
+    replyTo,
+    activeAccountDid,
+  }))
+  const saveDraftForShell = useNonReactiveCallback(async () => {
+    const {success} = await saveCurrentDraft()
+    return success
+  })
+  useEffect(() => {
+    registerComposerHandle({
+      getSummary: getComposerSummary,
+      saveDraft: saveDraftForShell,
+      snapshot: getComposerSnapshot,
+    })
+    return () => registerComposerHandle(null)
+  }, [
+    registerComposerHandle,
+    getComposerSummary,
+    saveDraftForShell,
+    getComposerSnapshot,
+  ])
+
   // Clear the composer (discard current content)
   const handleClearComposer = useCallback(() => {
     setReplyTo(undefined)
@@ -1777,7 +1849,11 @@ export const ComposePost = ({
       })
     }
     setLangPrefs.savePostLanguageToHistory(fromPostLanguages(currentLanguages))
-    if (initQuote) {
+    // The quote can be removed while composing, so check it's still there
+    if (
+      initQuote &&
+      filteredThread.posts[0]?.embed.quote?.uri === initQuote.uri
+    ) {
       // We want to wait for the quote count to update before we call `onPost`, which will refetch data
       void whenAppViewReady(client, initQuote.uri, res => {
         const anchor = res?.thread.at(0)
@@ -2005,132 +2081,156 @@ export const ComposePost = ({
 
   const IS_WEBFooterSticky = !IS_NATIVE && thread.posts.length > 1
   return renderPresentation(
-    <BottomSheetPortalProvider>
-      <ComposerLayout>
-        <ComposerTopBar
-          canPost={canPost}
-          isReply={!!replyTo}
-          isPublishQueued={publishOnUpload}
-          isPublishing={isPublishing}
-          isSavingDraft={isSavingDraft}
-          isThread={thread.posts.length > 1}
-          publishingStage={publishingStage}
-          topBarAnimatedStyle={topBarAnimatedStyle}
-          onCancel={() => onPressCancel()}
-          onPublish={() => void onPressPublish()}
-          draftAccountDid={activeAccountDid}
-          onSelectDraft={draft => void handleSelectDraft(draft)}
-          onSaveDraft={saveCurrentDraft}
-          onDiscard={handleClearComposer}
-          isEmpty={isComposerEmpty}
-          isDirty={composerState.isDirty}
-          isEditingDraft={!!composerState.draftId}
-          canSaveDraft={allPostsWithinLimit}
-          hasPoll={hasPoll}
-          textLength={thread.posts[0].richtext.text.length}>
-          {missingAltError && (
-            <AltTextReminder
-              error={missingAltError}
-              thread={thread}
-              dispatch={composerDispatch}
-            />
-          )}
-          <ErrorBanner
-            error={error}
-            videoState={erroredVideo}
-            clearError={() => setError('')}
-            clearVideo={
-              erroredVideoPostId
-                ? () => clearVideo(erroredVideoPostId)
-                : () => {}
-            }
-          />
-        </ComposerTopBar>
-
-        <Animated.ScrollView
-          ref={scrollViewRef}
-          onScroll={scrollHandler}
-          contentContainerStyle={a.flex_grow}
-          style={[
-            a.flex_1,
-            web({
-              scrollbarGutter: 'stable',
-              scrollbarColor: `${t.palette.contrast_200} transparent`,
-              // Prevent horizontal trackpad swipes from triggering the
-              // browser's back/forward overscroll-navigation gesture.
-              // Handles Chrome and Firefox; Safari is handled separately
-              // via a wheel listener since it ignores overscroll-behavior.
-              overscrollBehaviorX: 'contain',
-            }),
-          ]}
-          keyboardShouldPersistTaps="always"
-          onContentSizeChange={onScrollViewContentSizeChange}
-          onLayout={onScrollViewLayout}>
-          {replyTo ? <ComposerReplyTo replyTo={replyTo} /> : undefined}
-          {thread.posts.map((post, index) => (
-            <Fragment key={post.id + (composerState.draftId ?? '')}>
-              <ComposerPost
-                post={post}
+    <AltTextEditorsProvider value={altTextEditors.registry}>
+      <BottomSheetPortalProvider>
+        <ComposerLayout>
+          <ComposerTopBar
+            canPost={canPost}
+            isReply={!!replyTo}
+            isPublishQueued={publishOnUpload}
+            isPublishing={isPublishing}
+            isSavingDraft={isSavingDraft}
+            isThread={thread.posts.length > 1}
+            publishingStage={publishingStage}
+            topBarAnimatedStyle={topBarAnimatedStyle}
+            onCancel={() => onPressCancel()}
+            onMinimize={onPressMinimize}
+            onPublish={() => void onPressPublish()}
+            draftAccountDid={activeAccountDid}
+            onSelectDraft={draft => void handleSelectDraft(draft)}
+            onSaveDraft={saveCurrentDraft}
+            onDiscard={handleClearComposer}
+            isEmpty={isComposerEmpty}
+            isDirty={composerState.isDirty}
+            isEditingDraft={!!composerState.draftId}
+            canSaveDraft={allPostsWithinLimit}
+            hasPoll={hasPoll}
+            textLength={thread.posts[0].richtext.text.length}>
+            {missingAltError && (
+              <AltTextReminder
+                error={missingAltError}
+                thread={thread}
                 dispatch={composerDispatch}
-                textInputRef={post.id === activePost.id ? textInputRef : null}
-                isFirstPost={index === 0}
-                isLastPost={index === thread.posts.length - 1}
-                isPartOfThread={thread.posts.length > 1}
-                isReply={index > 0 || !!replyTo}
-                isActive={post.id === activePost.id}
-                canRemovePost={thread.posts.length > 1}
-                onCloseEmpty={
-                  isComposerEmpty && !isPublishing ? onClose : undefined
-                }
-                canMovePostUp={index > 0}
-                canMovePostDown={index < thread.posts.length - 1}
-                canAddPost={post.id === activePost.id && canAddPost}
-                canRemoveQuote={index > 0 || !initQuote}
-                onSelectVideo={selectVideo}
-                onClearVideo={clearVideo}
-                onError={setError}
-                onPublish={onComposerPostPublish}
-                openAccountSwitcher={openAccountSwitcher && index === 0}
-                activeAccountDid={activeAccountDid}
-                setActiveAccountDid={did => {
-                  void selectActiveAccount(did)
+                onResolve={() => {
+                  Keyboard.dismiss()
+                  altTextEditors.openFirst(getMissingAltTextKeys(thread))
                 }}
               />
-              {IS_WEBFooterSticky && post.id === activePost.id && (
-                <View style={styles.stickyFooterWeb}>{footer}</View>
-              )}
-            </Fragment>
-          ))}
-        </Animated.ScrollView>
-        {!IS_WEBFooterSticky && footer}
-        <ComposerExitDialog
-          control={discardPromptControl}
-          isEditingDraft={!!composerState.draftId}
-          canSaveDraft={allPostsWithinLimit}
-          hasPoll={hasPoll}
-          onSave={() => void handleSaveDraft()}
-          onEditLater={onPressMinimize}
-          onDiscard={handleDiscard}
-        />
+            )}
+            <ErrorBanner
+              error={error}
+              videoState={erroredVideo}
+              clearError={() => setError('')}
+              clearVideo={
+                erroredVideoPostId
+                  ? () => clearVideo(erroredVideoPostId)
+                  : () => {}
+              }
+            />
+          </ComposerTopBar>
 
-        <Prompt.Basic
-          control={emptyPostsPromptControl}
-          title={l`Skip empty posts?`}
-          description={l`Your thread has empty posts that will be skipped. The remaining posts will be published as a thread.`}
-          confirmButtonCta={l`Post anyway`}
-          cancelButtonCta={l`Keep editing`}
-          onConfirm={handleConfirmSkipEmpty}
-        />
-        <Prompt.Basic
-          control={missingAltTextPromptControl}
-          title={l`Post without alt text?`}
-          description={missingAltError}
-          confirmButtonCta={l`Post anyway`}
-          cancelButtonCta={l`Add alt text`}
-          onConfirm={handleConfirmMissingAltText}
-        />
-      </ComposerLayout>
-    </BottomSheetPortalProvider>,
+          <Animated.ScrollView
+            ref={scrollViewRef}
+            onScroll={scrollHandler}
+            contentContainerStyle={a.flex_grow}
+            style={[
+              a.flex_1,
+              web({
+                scrollbarGutter: 'stable',
+                scrollbarColor: `${t.palette.contrast_200} transparent`,
+                // Prevent horizontal trackpad swipes from triggering the
+                // browser's back/forward overscroll-navigation gesture.
+                // Handles Chrome and Firefox; Safari is handled separately
+                // via a wheel listener since it ignores overscroll-behavior.
+                overscrollBehaviorX: 'contain',
+              }),
+            ]}
+            keyboardShouldPersistTaps="always"
+            onContentSizeChange={onScrollViewContentSizeChange}
+            onLayout={onScrollViewLayout}>
+            {replyTo ? (
+              <ComposerReplyTo
+                replyTo={replyTo}
+                onRemove={removeReplyPromptControl.open}
+              />
+            ) : undefined}
+            {thread.posts.map((post, index) => (
+              <Fragment key={post.id + (composerState.draftId ?? '')}>
+                <ComposerPost
+                  post={post}
+                  dispatch={composerDispatch}
+                  textInputRef={post.id === activePost.id ? textInputRef : null}
+                  isFirstPost={index === 0}
+                  isLastPost={index === thread.posts.length - 1}
+                  isPartOfThread={thread.posts.length > 1}
+                  isReply={index > 0 || !!replyTo}
+                  isActive={post.id === activePost.id}
+                  canRemovePost={thread.posts.length > 1}
+                  onCloseEmpty={
+                    isComposerEmpty && !isPublishing ? onClose : undefined
+                  }
+                  canMovePostUp={index > 0}
+                  canMovePostDown={index < thread.posts.length - 1}
+                  canAddPost={post.id === activePost.id && canAddPost}
+                  onSelectVideo={selectVideo}
+                  onClearVideo={clearVideo}
+                  onError={setError}
+                  onPublish={onComposerPostPublish}
+                  openAccountSwitcher={openAccountSwitcher && index === 0}
+                  activeAccountDid={activeAccountDid}
+                  setActiveAccountDid={did => {
+                    void selectActiveAccount(did)
+                  }}
+                />
+                {IS_WEBFooterSticky && post.id === activePost.id && (
+                  <View style={styles.stickyFooterWeb}>{footer}</View>
+                )}
+              </Fragment>
+            ))}
+          </Animated.ScrollView>
+          {!IS_WEBFooterSticky && footer}
+          <ComposerExitDialog
+            control={discardPromptControl}
+            isEditingDraft={!!composerState.draftId}
+            canSaveDraft={allPostsWithinLimit}
+            hasPoll={hasPoll}
+            onSave={() => void handleSaveDraft()}
+            onEditLater={onPressMinimize}
+            onDiscard={handleDiscard}
+          />
+
+          {replyTo && (
+            <Prompt.Basic
+              control={removeReplyPromptControl}
+              title={l`Detach post?`}
+              description={l`Your post will appear on its own instead of as a reply. This can’t be undone.`}
+              confirmButtonCta={l`Detach`}
+              confirmButtonColor="negative_subtle"
+              onConfirm={() => {
+                setReplyTo(undefined)
+                setReplyToLanguages([])
+              }}
+            />
+          )}
+          <Prompt.Basic
+            control={emptyPostsPromptControl}
+            title={l`Skip empty posts?`}
+            description={l`Your thread has empty posts that will be skipped. The remaining posts will be published as a thread.`}
+            confirmButtonCta={l`Post anyway`}
+            cancelButtonCta={l`Keep editing`}
+            onConfirm={handleConfirmSkipEmpty}
+          />
+          <Prompt.Basic
+            control={missingAltTextPromptControl}
+            title={l`Post without alt text?`}
+            description={missingAltError}
+            confirmButtonCta={l`Post anyway`}
+            cancelButtonCta={l`Add alt text`}
+            onConfirm={handleConfirmMissingAltText}
+          />
+        </ComposerLayout>
+      </BottomSheetPortalProvider>
+    </AltTextEditorsProvider>,
   )
 }
 
@@ -2175,7 +2275,6 @@ let ComposerPost = memo(function ComposerPost({
   canMovePostUp,
   canMovePostDown,
   canAddPost,
-  canRemoveQuote,
   onClearVideo,
   onSelectVideo,
   onError,
@@ -2197,7 +2296,6 @@ let ComposerPost = memo(function ComposerPost({
   canMovePostUp: boolean
   canMovePostDown: boolean
   canAddPost: boolean
-  canRemoveQuote: boolean
   onClearVideo: (postId: string) => void
   onSelectVideo: (
     postId: string,
@@ -2490,7 +2588,7 @@ let ComposerPost = memo(function ComposerPost({
       )}
 
       <ComposerEmbeds
-        canRemoveQuote={canRemoveQuote}
+        postId={post.id}
         embed={post.embed}
         dispatch={dispatchPost}
         clearVideo={() => onClearVideo(post.id)}
@@ -2524,6 +2622,7 @@ function ComposerTopBar({
   isThread,
   publishingStage,
   onCancel,
+  onMinimize,
   onPublish,
   onSelectDraft,
   onSaveDraft,
@@ -2546,6 +2645,7 @@ function ComposerTopBar({
   isPublishQueued: boolean
   isThread: boolean
   onCancel: () => void
+  onMinimize: () => void
   onPublish: () => void
   onSelectDraft: (draft: DraftSummary) => void
   onSaveDraft: () => Promise<{success: boolean}>
@@ -2561,6 +2661,7 @@ function ComposerTopBar({
 }) {
   const t = useTheme()
   const {t: l} = useLingui()
+  const enableSquareButtons = useEnableSquareButtons()
 
   return (
     <Animated.View
@@ -2573,19 +2674,28 @@ function ComposerTopBar({
           IS_LIQUID_GLASS ? [a.px_lg, a.pt_lg, a.pb_md] : [a.p_sm],
         ]}>
         <Button
+          testID="composerCancelBtn"
           label={l`Cancel`}
           variant="ghost"
-          color="primary"
-          shape="default"
+          color="secondary"
+          shape={enableSquareButtons ? 'square' : 'round'}
           size="small"
-          style={[{paddingLeft: 7, paddingRight: 7}]}
-          hoverStyle={[a.bg_transparent, {opacity: 0.5}]}
           onPress={onCancel}
           disabled={isSavingDraft}
           accessibilityHint={l`Closes post composer and discards post draft`}>
-          <ButtonText style={[a.text_md]} maxFontSizeMultiplier={2}>
-            <Trans>Cancel</Trans>
-          </ButtonText>
+          <ButtonIcon icon={XIcon} size="md" />
+        </Button>
+        <Button
+          testID="composerMinimizeBtn"
+          label={l`Minimize`}
+          variant="ghost"
+          color="secondary"
+          shape={enableSquareButtons ? 'square' : 'round'}
+          size="small"
+          onPress={onMinimize}
+          disabled={isSavingDraft}
+          accessibilityHint={l`Hides the post composer to finish later`}>
+          <ButtonIcon icon={MinimizeIcon} size="md" />
         </Button>
         <TextSyntaxHelp />
         <View style={a.flex_1} />
@@ -2666,10 +2776,13 @@ function AltTextReminder({
   error,
   thread,
   dispatch,
+  onResolve,
 }: {
   error: string
   thread: ThreadDraft
   dispatch: (action: ComposerAction) => void
+  /** Opens the alt text editor of the first media missing alt text. */
+  onResolve: () => void
 }) {
   const {t: l} = useLingui()
   const t = useTheme()
@@ -2758,27 +2871,47 @@ function AltTextReminder({
   }, [agent, aiConfig, thread, dispatch])
 
   return (
-    <Admonition type="warning" style={[a.mt_2xs, a.mb_sm, a.mx_lg]}>
-      <View style={[a.flex_row, a.align_center, a.justify_between, a.gap_sm]}>
-        <Text style={[a.flex_1]}>{error}</Text>
-        {aiConfigured && hasImagesWithoutAlt && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={l`Generate alt text`}
-            accessibilityHint={l`Automatically generate alt text for images in this post using the configured AI provider.`}
-            onPress={() => void handleGenerateAltText()}
-            disabled={isGenerating}>
-            {isGenerating ? (
-              <ActivityIndicator size="small" color={t.palette.primary_500} />
-            ) : (
-              <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
-                <Trans>Generate alt text</Trans>
-              </Text>
-            )}
-          </Pressable>
-        )}
-      </View>
-    </Admonition>
+    <Admonition.Outer type="warning" style={[a.mt_2xs, a.mb_sm, a.mx_lg]}>
+      <Admonition.Row>
+        <Admonition.Icon />
+        <Admonition.Content>
+          <Admonition.Text>{error}</Admonition.Text>
+        </Admonition.Content>
+        {/*
+         * Pulled up and down into the padding, so the buttons sit level with
+         * the text's first line without making the row taller
+         */}
+        <View
+          style={[a.flex_row, a.align_center, a.gap_sm, {marginVertical: -4}]}>
+          {aiConfigured && hasImagesWithoutAlt && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={l`Autofill alt text`}
+              accessibilityHint={l`Automatically generate alt text for images in this post using the configured AI provider.`}
+              onPress={() => void handleGenerateAltText()}
+              disabled={isGenerating}>
+              {isGenerating ? (
+                <ActivityIndicator size="small" color={t.palette.primary_500} />
+              ) : (
+                <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+                  <Trans>Autofill</Trans>
+                </Text>
+              )}
+            </Pressable>
+          )}
+          <Admonition.Button
+            testID="altTextResolveBtn"
+            label={l`Resolve`}
+            accessibilityHint={l`Opens alt text for the first media that's missing it`}
+            color="secondary"
+            onPress={onResolve}>
+            <ButtonText>
+              <Trans>Resolve</Trans>
+            </ButtonText>
+          </Admonition.Button>
+        </View>
+      </Admonition.Row>
+    </Admonition.Outer>
   )
 }
 
@@ -2808,18 +2941,20 @@ function ComposerAvatar({
 }
 
 function ComposerEmbeds({
+  postId,
   embed,
   dispatch,
   clearVideo,
-  canRemoveQuote,
   isActivePost,
 }: {
+  postId: string
   embed: EmbedDraft
   dispatch: (action: PostAction) => void
   clearVideo: () => void
-  canRemoveQuote: boolean
   isActivePost: boolean
 }) {
+  const {t: l} = useLingui()
+  const removeQuotePromptControl = Prompt.usePromptControl()
   const video = embed.media?.type === 'video' ? embed.media.video : null
   return (
     <>
@@ -2834,6 +2969,7 @@ function ComposerEmbeds({
             onRemove={() => dispatch({type: 'embed_remove_gif'})}
           />
           <GifAltTextDialog
+            editorKey={gifAltTextKey(postId)}
             gif={embed.media.gif}
             altText={embed.media.alt ?? ''}
             onSubmit={(altText: string) => {
@@ -2893,6 +3029,7 @@ function ComposerEmbeds({
                 </View>
               )}
             <SubtitleDialogBtn
+              editorKey={videoAltTextKey(postId)}
               defaultAltText={video.altText}
               saveAltText={altText =>
                 dispatch({
@@ -2925,12 +3062,23 @@ function ComposerEmbeds({
           style={[a.pb_sm, video ? [a.pt_md] : [a.pt_xl], IS_WEB && [a.pb_md]]}>
           <View style={[a.relative]}>
             <LazyQuoteEmbed uri={embed.quote.uri} linkDisabled />
-            {canRemoveQuote && (
-              <ExternalEmbedRemoveBtn
-                onRemove={() => dispatch({type: 'embed_remove_quote'})}
-                style={{top: 16}}
-              />
-            )}
+            <ExternalEmbedRemoveBtn
+              onRemove={
+                // A quote from a link in the text can come back from it
+                embed.quote.fromText
+                  ? () => dispatch({type: 'embed_remove_quote'})
+                  : removeQuotePromptControl.open
+              }
+              style={{top: 16}}
+            />
+            <Prompt.Basic
+              control={removeQuotePromptControl}
+              title={l`Detach post?`}
+              description={l`Your post will no longer quote this post. This can’t be undone.`}
+              confirmButtonCta={l`Detach`}
+              confirmButtonColor="negative_subtle"
+              onConfirm={() => dispatch({type: 'embed_remove_quote'})}
+            />
           </View>
         </View>
       ) : null}

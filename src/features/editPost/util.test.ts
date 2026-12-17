@@ -76,6 +76,36 @@ describe('getAccountEditEligibility', () => {
 })
 
 describe('getEditableText', () => {
+  it('keeps masked links, tags and mentions as markdown', () => {
+    const text = 'docs and cats by alice'
+    const facet = (word: string, feature: object) => ({
+      index: {
+        byteStart: text.indexOf(word),
+        byteEnd: text.indexOf(word) + word.length,
+      },
+      features: [feature],
+    })
+    const record = {
+      $type: 'app.bsky.feed.post',
+      text,
+      createdAt: '2026-11-26T12:00:00.000Z',
+      facets: [
+        facet('docs', {
+          $type: 'app.bsky.richtext.facet#link',
+          uri: 'https://example.com/docs',
+        }),
+        facet('cats', {$type: 'app.bsky.richtext.facet#tag', tag: 'meow'}),
+        facet('alice', {
+          $type: 'app.bsky.richtext.facet#mention',
+          did: 'did:plc:alice',
+        }),
+      ],
+    } as unknown as app.bsky.feed.post.Main
+    expect(getEditableText(record)).toBe(
+      '[docs](https://example.com/docs) and [cats](#meow) by [alice](did:plc:alice)',
+    )
+  })
+
   it('expands shortened links', () => {
     const text = 'see example.com/a-very-lo... for more'
     const start = 'see '.length

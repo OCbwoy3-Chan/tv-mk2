@@ -1,7 +1,20 @@
 import {parseSearchLink} from '#/lib/routes/searchLink'
+import {themeCollectionShareUrl} from '#/features/themes/urls'
+import {router} from '#/routes'
 
 const name = 'alice.bsky.social'
 const rkey = '3abcdef'
+
+it('shares a collection independently of the current appearance', () => {
+  const did = 'did:plc:alice'
+  const url = new URL(themeCollectionShareUrl(did, rkey))
+  expect(url.pathname).toBe(`/profile/${did}/themes/${rkey}`)
+  expect(url.search).toBe('')
+  expect(router.matchPath(url.pathname)).toEqual([
+    'ThemeCollection',
+    {name: did, rkey},
+  ])
+})
 
 it.each([
   'bsky.app',
@@ -16,6 +29,7 @@ it.each([
     [`profile/${name}`, 'Profile'],
     [`profile/${name}/post/${rkey}`, 'PostThread'],
     [`profile/${name}/theme/${rkey}`, 'Theme'],
+    [`profile/${name}/themes/${rkey}`, 'ThemeCollection'],
     [`profile/${name}/feed/${rkey}`, 'CustomFeed'],
     [`profile/${name}/lists/${rkey}`, 'ProfileList'],
     [`start/${name}/${rkey}`, 'StarterPack'],
@@ -33,6 +47,7 @@ it.each([
 it.each([
   ['app.bsky.feed.post', 'PostThread'],
   ['app.witchsky.theme.colors', 'Theme'],
+  ['app.witchsky.theme.collection', 'ThemeCollection'],
   ['app.bsky.feed.generator', 'CustomFeed'],
   ['app.bsky.graph.list', 'ProfileList'],
   ['app.bsky.graph.starterpack', 'StarterPack'],

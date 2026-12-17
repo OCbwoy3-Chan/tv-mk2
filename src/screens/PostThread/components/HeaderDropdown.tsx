@@ -15,11 +15,10 @@ export function HeaderDropdown({
   view,
   setSort,
   setView,
-  showReader = true,
-}: Pick<ThreadPreferences, 'sort' | 'setSort' | 'view' | 'setView'> & {
-  /** Whether to offer reader view, matching the header toggle's gating. */
-  showReader?: boolean
-}): React.ReactNode {
+}: Pick<
+  ThreadPreferences,
+  'sort' | 'setSort' | 'view' | 'setView'
+>): React.ReactNode {
   const ax = useAnalytics()
   const {_} = useLingui()
 
@@ -70,22 +69,6 @@ export function HeaderDropdown({
               <Trans>Threaded</Trans>
             </Menu.ItemText>
           </Menu.Item>
-          {showReader && (
-            <Menu.Item
-              label={_(msg`Reader`)}
-              onPress={() => {
-                ax.metric('thread:click:readerToggle', {
-                  enabled: true,
-                  via: 'menu',
-                })
-                setView('reader')
-              }}>
-              <Menu.ItemRadio selected={view === 'reader'} />
-              <Menu.ItemText>
-                <Trans>Reader</Trans>
-              </Menu.ItemText>
-            </Menu.Item>
-          )}
         </Menu.Group>
         <Menu.Divider />
         <Menu.LabelText>

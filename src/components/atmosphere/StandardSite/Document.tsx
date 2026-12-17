@@ -427,6 +427,7 @@ function SubscribedPill({
   theme?: ReturnType<typeof getLegiblePublicationTheme>
 }) {
   const t = useTheme()
+  const shape = useEnableSquareButtons()
   const isSubscribed = useAtmosphereLiked(
     toSubscribableView(publication),
     'subscribe',
@@ -450,7 +451,7 @@ function SubscribedPill({
       <View
         style={[
           a.absolute,
-          a.rounded_xs,
+          getShapeStyle(shape, a.rounded_xs, a.rounded_xs),
           {top: -2, bottom: -2, left: 0, right: 0},
           {backgroundColor: theme?.accentForeground ?? t.palette.primary_100},
         ]}

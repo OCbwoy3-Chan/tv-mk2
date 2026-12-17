@@ -17,6 +17,7 @@ import {getShapeStyle, SHARP_CORNERS} from '#/lib/shapes'
 import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
+import {useHideDisplayNames} from '#/state/preferences/hide-display-names'
 import {
   maybeModifyImageCdnHost,
   useImageCdnHost,
@@ -159,7 +160,9 @@ function LiveNowItemInner({
       ? moderateProfile(author, moderationOpts)
       : undefined
   const handle = author && sanitizeHandle(author.handle, '@')
+  const hideDisplayNames = useHideDisplayNames()
   const displayName =
+    !hideDisplayNames &&
     author &&
     sanitizeDisplayName(
       author.displayName ?? '',

@@ -140,12 +140,19 @@ describe('post keyboard navigation', () => {
     expect(getNavigablePosts()).toEqual([first, second])
   })
 
-  it('finds the first post visible in the viewport', () => {
+  it('finds the first post mostly visible in the viewport', () => {
     createPost({top: -200})
-    const firstVisible = createPost({top: -50})
+    const mostlyVisible = createPost({top: -30})
     createPost({top: 100})
 
-    expect(getInitialVisiblePost(getNavigablePosts())).toBe(firstVisible)
+    expect(getInitialVisiblePost(getNavigablePosts())).toBe(mostlyVisible)
+  })
+
+  it('skips a post that is nearly scrolled out of view', () => {
+    createPost({top: -80})
+    const next = createPost({top: 20})
+
+    expect(getInitialVisiblePost(getNavigablePosts())).toBe(next)
   })
 
   it('marks selection and invokes a post control', () => {

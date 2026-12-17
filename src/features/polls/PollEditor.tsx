@@ -5,6 +5,8 @@ import {Trans, useLingui} from '@lingui/react/macro'
 import {countGraphemes, splitGraphemes} from 'unicode-segmenter/grapheme'
 
 import {isIMEComposing} from '#/lib/ime'
+import {SHARP_CORNERS} from '#/lib/shapes'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {textInputWebEmitter} from '#/view/com/composer/text-input/textInputWebEmitter'
 import {atoms as a, useTheme} from '#/alf'
 import {Admonition} from '#/components/Admonition'
@@ -48,6 +50,7 @@ export function PollEditor({
 }) {
   const t = useTheme()
   const {t: l} = useLingui()
+  const shape = useEnableSquareButtons()
   const removePromptControl = Prompt.usePromptControl()
   const canRemoveOption = poll.options.length > POLL_MIN_OPTIONS
   const [initialOptionIds] = useState(
@@ -79,6 +82,7 @@ export function PollEditor({
         a.p_md,
         a.gap_sm,
         a.rounded_md,
+        shape === 'sharp' && SHARP_CORNERS,
         a.border,
         t.atoms.border_contrast_low,
       ]}>

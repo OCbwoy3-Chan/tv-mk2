@@ -9,9 +9,10 @@ import {Trans, useLingui} from '@lingui/react/macro'
 
 import {makeProfileLink} from '#/lib/routes/links'
 import {getShapeStyle} from '#/lib/shapes'
-import {sanitizeDisplayName} from '#/lib/strings/display-names'
+import {getAuthorPrimaryName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
+import {useHideDisplayNames} from '#/state/preferences/hide-display-names'
 import {
   maybeModifyImageCdnHost,
   useImageCdnHost,
@@ -326,10 +327,11 @@ function Author({profile}: {profile: app.bsky.actor.defs.ProfileViewBasic}) {
     : undefined
   const onAuthorPress = useCardAuthorPress()
   const handle = sanitizeHandle(profile.handle, '@')
-  const name = sanitizeDisplayName(
-    profile.displayName || sanitizeHandle(profile.handle),
-    moderation?.ui('displayName'),
-  )
+  const hideDisplayNames = useHideDisplayNames()
+  const name = getAuthorPrimaryName(profile, {
+    hideDisplayNames,
+    moderation: moderation?.ui('displayName'),
+  })
 
   return (
     <View style={[a.flex_row, a.align_center, a.gap_sm]}>
@@ -352,7 +354,7 @@ function Author({profile}: {profile: app.bsky.actor.defs.ProfileViewBasic}) {
         <Text emoji style={[a.text_md, a.font_bold]}>
           {name}
         </Text>
-        {profile.displayName && (
+        {!hideDisplayNames && profile.displayName && (
           <Text style={[a.text_sm, {color: t.palette.contrast_800}]}>
             {` ${handle}`}
           </Text>

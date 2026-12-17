@@ -5,7 +5,9 @@ import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {createHitslop} from '#/lib/constants'
+import {SHARP_CORNERS} from '#/lib/shapes'
 import {isRTLText} from '#/lib/strings/text-direction'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {useTickEveryMinute} from '#/state/shell'
 import {formatCount} from '#/view/com/util/numeric/format'
 import {atoms as a, useTheme} from '#/alf'
@@ -54,6 +56,7 @@ export function PollCard({
 }) {
   const t = useTheme()
   const {t: l, i18n} = useLingui()
+  const shape = useEnableSquareButtons()
   const closePromptControl = Prompt.usePromptControl()
 
   const msLeft = Date.parse(poll.endsAt) - Date.now()
@@ -111,6 +114,7 @@ export function PollCard({
                         a.px_md,
                         a.py_sm,
                         a.rounded_md,
+                        shape === 'sharp' && SHARP_CORNERS,
                         t.atoms.bg,
                         {
                           minHeight: ROW_HEIGHT,
@@ -230,6 +234,7 @@ function ResultRow({
   animate: boolean
 }) {
   const t = useTheme()
+  const shape = useEnableSquareButtons()
   const [width, setWidth] = useState(0)
   const reducedMotion = useReducedMotion()
 
@@ -284,6 +289,7 @@ function ResultRow({
         a.flex_1,
         a.overflow_hidden,
         a.rounded_md,
+        shape === 'sharp' && SHARP_CORNERS,
         t.atoms.bg,
         t.atoms.border_contrast_low,
         {borderWidth: BORDER_WIDTH},

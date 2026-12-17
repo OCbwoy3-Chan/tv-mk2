@@ -85,7 +85,7 @@ const semanticColorsSchema = z.object({
 })
 const semanticColorOverridesSchema = semanticColorsSchema.partial()
 
-const themeRecordSchema = z.object({
+export const themeRecordSchema = z.object({
   $type: z.literal('app.witchsky.theme.colors').optional(),
   name: z.string(),
   description: z.string().optional(),

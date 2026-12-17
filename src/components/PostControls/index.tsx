@@ -76,6 +76,8 @@ function PostControlsInner({
   onShowLess,
   variant,
   forceGoogleTranslate = false,
+  hideMenu = false,
+  leading,
 }: {
   big?: boolean
   post: Shadow<app.bsky.feed.defs.PostView>
@@ -91,6 +93,13 @@ function PostControlsInner({
   onShowLess?: (interaction: app.bsky.feed.defs.Interaction) => void
   variant?: 'compact' | 'normal' | 'large'
   forceGoogleTranslate?: boolean
+  /** Leaves out the "…" menu, for bars with room for only the essentials. */
+  hideMenu?: boolean
+  /**
+   * A control before reply, spaced like the reply, repost and like buttons,
+   * e.g. the reader bar's post number.
+   */
+  leading?: React.ReactNode
 }): React.ReactNode {
   const ax = useAnalytics()
   const t = useTheme()
@@ -443,16 +452,22 @@ function PostControlsInner({
           style,
         ]}>
         {/*
-          Reply/repost/like keep their three equal slots; the reaction bar sits
-          after them in the same capped row rather than becoming a fourth
-          flex_1, which would squeeze all four.
-        */}
-        <View style={[a.flex_row, a.flex_1, a.align_center, {maxWidth: 420}]}>
+         * The reaction bar sits after the equal action slots to avoid
+         * squeezing the reply, repost and like buttons.
+         */}
+        <View
+          style={[
+            a.flex_row,
+            a.flex_1,
+            a.align_center,
+            {maxWidth: leading ? 500 : 420},
+          ]}>
+          {leading && <View style={[a.flex_1, a.align_start]}>{leading}</View>}
           <View
             style={[
               a.flex_1,
               a.align_start,
-              {marginLeft: big ? -2 : -6},
+              !leading && {marginLeft: big ? -2 : -6},
               replyDisabled ? {opacity: 0.6} : undefined,
             ]}>
             {hasAlternateAccounts && currentAccount ? (
@@ -580,21 +595,23 @@ function PostControlsInner({
             }}
             logContext={logContext}
           />
-          <PostMenuButton
-            testID="postDropdownBtn"
-            post={post}
-            big={big}
-            record={record}
-            richText={richText}
-            timestamp={post.indexedAt}
-            threadgateRecord={threadgateRecord}
-            onShowLess={onShowLess}
-            hitSlop={{
-              left: secondaryControlSpacingStyles.gap / 2,
-            }}
-            logContext={logContext}
-            forceGoogleTranslate={forceGoogleTranslate}
-          />
+          {!hideMenu && (
+            <PostMenuButton
+              testID="postDropdownBtn"
+              post={post}
+              big={big}
+              record={record}
+              richText={richText}
+              timestamp={post.indexedAt}
+              threadgateRecord={threadgateRecord}
+              onShowLess={onShowLess}
+              hitSlop={{
+                left: secondaryControlSpacingStyles.gap / 2,
+              }}
+              logContext={logContext}
+              forceGoogleTranslate={forceGoogleTranslate}
+            />
+          )}
         </View>
       </View>
       {ephemeralPost.prompt}

@@ -7,32 +7,43 @@ import {ComposerExitDialog} from '#/components/ComposerExitDialog'
 const mockClose = jest.fn<void, [(() => void)?]>()
 const i18n = setupI18n({locale: 'en', messages: {en: {}}})
 
-jest.mock('#/components/Dialog', () => ({
-  useDialogContext: () => ({close: mockClose}),
-}))
 jest.mock('#/components/Prompt', () => {
-  const {View, Text} = jest.requireActual('react-native')
+  const {Pressable, View, Text} = jest.requireActual('react-native')
   return {
     Outer: View,
     Content: View,
     Actions: View,
     TitleText: Text,
     DescriptionText: Text,
+    Action: ({
+      cta,
+      onPress,
+      testID,
+    }: {
+      cta: string
+      onPress: () => void
+      testID?: string
+    }) => (
+      <Pressable
+        accessibilityRole="button"
+        testID={testID}
+        onPress={() => mockClose(onPress)}>
+        <Text>{cta}</Text>
+      </Pressable>
+    ),
+    Cancel: ({cta}: {cta: string}) => (
+      <Pressable
+        accessibilityRole="button"
+        testID="composerKeepEditingBtn"
+        onPress={() => mockClose()}>
+        <Text>{cta}</Text>
+      </Pressable>
+    ),
   }
 })
-jest.mock('#/components/Button', () => {
-  const {Pressable, Text, View} = jest.requireActual('react-native')
-  return {
-    Button: Pressable,
-    ButtonText: Text,
-    ButtonIcon: () => <View testID="actionIcon" />,
-  }
-})
-jest.mock('#/alf', () => ({atoms: {}}))
 
 afterEach(() => {
   jest.clearAllMocks()
-  jest.restoreAllMocks()
 })
 
 function setup({canSaveDraft = true, isEditingDraft = false} = {}) {
@@ -59,81 +70,22 @@ function setup({canSaveDraft = true, isEditingDraft = false} = {}) {
   return {screen, onSave, onEditLater, onDiscard}
 }
 
-it('renders all four exit actions with icons', () => {
+it('offers saving, keeping editing and discarding', () => {
   const {screen} = setup()
-  for (const label of ['Save draft', 'Continue', 'Minimize', 'Discard']) {
+  for (const label of ['Save draft', 'Keep editing', 'Discard']) {
     expect(screen.getByText(label)).toBeTruthy()
   }
-  expect(screen.getAllByTestId('actionIcon')).toHaveLength(4)
 })
 
-it.each([
-  ['composerSaveDraftBtn', 'onSave'],
-  ['composerEditLaterBtn', 'onEditLater'],
-  ['composerDiscardBtn', 'onDiscard'],
-] as const)('runs %s only after the prompt closes', (testID, callback) => {
-  const result = setup()
-  fireEvent.press(result.screen.getByTestId(testID))
-  expect(mockClose).toHaveBeenCalledTimes(1)
-  expect(result[callback]).not.toHaveBeenCalled()
-  mockClose.mock.calls[0][0]?.()
-  expect(result[callback]).toHaveBeenCalledTimes(1)
-})
-
-it('keeps editing by closing only the prompt', () => {
-  const {screen, onSave, onEditLater, onDiscard} = setup()
-  fireEvent.press(screen.getByTestId('composerKeepEditingBtn'))
-  expect(mockClose).toHaveBeenCalledWith(undefined)
-  expect(onSave).not.toHaveBeenCalled()
-  expect(onEditLater).not.toHaveBeenCalled()
-  expect(onDiscard).not.toHaveBeenCalled()
-})
-
-it('keeps the grid intact but disables saving an over-limit composition', () => {
-  const {screen, onSave} = setup({canSaveDraft: false})
-  fireEvent.press(screen.getByTestId('composerSaveDraftBtn'))
-  expect(mockClose).not.toHaveBeenCalled()
-  expect(onSave).not.toHaveBeenCalled()
-  expect(screen.getAllByTestId('actionIcon')).toHaveLength(4)
-})
-
-it('keeps the save draft button label when updating a loaded draft', () => {
+it('says save changes when updating a loaded draft', () => {
   const {screen} = setup({isEditingDraft: true})
-  expect(screen.getByText('Save draft')).toBeTruthy()
-  expect(screen.getByTestId('composerSaveDraftBtn').props.label).toBe(
-    'Save draft',
-  )
+  expect(screen.getByText('Save changes')).toBeTruthy()
 })
 
-it.each(['handle press', 'swipe down', 'backdrop press'])(
-  'keeps editing after a %s dismisses the exit prompt',
-  () => {
-    const {screen, onEditLater, onSave, onDiscard} = setup()
-    fireEvent(screen.getByTestId('composerExitDialog'), 'close')
-    expect(onEditLater).not.toHaveBeenCalled()
-    expect(onSave).not.toHaveBeenCalled()
-    expect(onDiscard).not.toHaveBeenCalled()
-  },
-)
-
-it.each([
-  'composerSaveDraftBtn',
-  'composerKeepEditingBtn',
-  'composerDiscardBtn',
-])('does not minimize when %s closes the prompt', testID => {
-  const {screen, onEditLater} = setup()
-  fireEvent.press(screen.getByTestId(testID))
-  mockClose.mock.calls[0][0]?.()
-  fireEvent(screen.getByTestId('composerExitDialog'), 'close')
-  expect(onEditLater).not.toHaveBeenCalled()
-})
-
-it('does not minimize twice when minimize closes the prompt', () => {
-  const {screen, onEditLater} = setup()
-  fireEvent.press(screen.getByTestId('composerEditLaterBtn'))
-  mockClose.mock.calls[0][0]?.()
-  fireEvent(screen.getByTestId('composerExitDialog'), 'close')
-  expect(onEditLater).toHaveBeenCalledTimes(1)
+it('leaves out saving an over-limit composition', () => {
+  const {screen} = setup({canSaveDraft: false})
+  expect(screen.queryByTestId('composerSaveDraftBtn')).toBeNull()
+  expect(screen.getByText('Discard')).toBeTruthy()
 })
 
 it.each(['escape', 'native back'])(
@@ -148,10 +100,21 @@ it.each(['escape', 'native back'])(
   },
 )
 
-it('shows the shorter continue label while retaining the keep editing accessibility label', () => {
-  const {screen} = setup()
-  expect(screen.getByText('Continue')).toBeTruthy()
-  expect(screen.getByTestId('composerKeepEditingBtn').props.label).toBe(
-    'Keep editing',
-  )
+it.each(['handle press', 'swipe down', 'backdrop press'])(
+  'keeps editing after a %s dismisses the exit prompt',
+  () => {
+    const {screen, onEditLater, onSave, onDiscard} = setup()
+    fireEvent(screen.getByTestId('composerExitDialog'), 'close')
+    expect(onEditLater).not.toHaveBeenCalled()
+    expect(onSave).not.toHaveBeenCalled()
+    expect(onDiscard).not.toHaveBeenCalled()
+  },
+)
+
+it('minimizes from the button, as escape does', () => {
+  const {screen, onEditLater} = setup()
+  fireEvent.press(screen.getByTestId('composerExitMinimizeBtn'))
+  expect(mockClose).toHaveBeenCalledTimes(1)
+  mockClose.mock.calls[0][0]?.()
+  expect(onEditLater).toHaveBeenCalledTimes(1)
 })

@@ -20,6 +20,7 @@ import {TimesLarge_Stroke2_Corner0_Rounded as X} from '#/components/icons/Times'
 import {Warning_Stroke2_Corner0_Rounded as WarningIcon} from '#/components/icons/Warning'
 import {Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
+import {useRegisterAltTextEditor} from '../altTextResolver'
 import {SubtitleFilePicker} from './SubtitleFilePicker'
 
 const MAX_NUM_CAPTIONS = 20
@@ -27,6 +28,8 @@ const MAX_NUM_CAPTIONS = 20
 type CaptionsTrack = {lang: string; file: File}
 
 interface Props {
+  /** Registers the alt text editor so the composer can open it. */
+  editorKey?: string
   defaultAltText: string
   captions: CaptionsTrack[]
   saveAltText: (altText: string) => void
@@ -37,6 +40,13 @@ export function SubtitleDialogBtn(props: Props) {
   const control = Dialog.useDialogControl()
   const [altText, setAltText] = useState(props.defaultAltText)
   const {_} = useLingui()
+  // Opened to add missing alt text, so start typing it straight away
+  const [focusAltText, setFocusAltText] = useState(false)
+  useRegisterAltTextEditor(props.editorKey, () => {
+    if (Keyboard.isVisible()) Keyboard.dismiss()
+    setFocusAltText(true)
+    control.open()
+  })
 
   return (
     <View style={[a.flex_row, a.my_xs]}>
@@ -66,13 +76,17 @@ export function SubtitleDialogBtn(props: Props) {
       <Dialog.Outer
         control={control}
         onOpen={() => setAltText(props.defaultAltText)}
-        onClose={() => props.saveAltText(altText)}
+        onClose={() => {
+          setFocusAltText(false)
+          props.saveAltText(altText)
+        }}
         nativeOptions={{preventExpansion: true}}>
         <Dialog.Handle />
         <SubtitleDialogInner
           {...props}
           altText={altText}
           setAltText={setAltText}
+          focusAltText={focusAltText}
         />
       </Dialog.Outer>
     </View>
@@ -84,7 +98,12 @@ function SubtitleDialogInner({
   setAltText,
   captions,
   setCaptions,
-}: Props & {altText: string; setAltText: (text: string) => void}) {
+  focusAltText,
+}: Props & {
+  altText: string
+  setAltText: (text: string) => void
+  focusAltText: boolean
+}) {
   const control = Dialog.useDialogContext()
   const {_} = useLingui()
   const t = useTheme()
@@ -128,6 +147,7 @@ function SubtitleDialogInner({
             placeholder={_(msg`Add alt text (optional)`)}
             defaultValue={altText}
             onChangeText={setAltText}
+            autoFocus={focusAltText}
             maxLength={MAX_ALT_TEXT * 10}
             multiline
             style={{maxHeight: 300}}

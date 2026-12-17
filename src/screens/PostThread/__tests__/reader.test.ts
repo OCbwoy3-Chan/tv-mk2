@@ -2,8 +2,9 @@ import {type ThreadItem} from '#/state/queries/usePostThread/types'
 import {
   buildReaderThread,
   getReaderRoot,
+  getReaderThreadCount,
   hasReaderThread,
-  type ReaderSegmentItem,
+  type ReaderBlockItem,
   type ThreadPostItem,
 } from '../reader'
 
@@ -61,80 +62,57 @@ function post({
 
 const composer: ThreadItem = {type: 'replyComposer', key: 'replyComposer'}
 
-const NO_SEAMS = {expandedSeamUri: null}
-
-const segmentsOf = (items: ReturnType<typeof buildReaderThread>['items']) =>
-  items.filter((i): i is ReaderSegmentItem => i.type === 'readerSegment')
+const blocksOf = (items: ReturnType<typeof buildReaderThread>['items']) =>
+  items.filter((i): i is ReaderBlockItem => i.type === 'readerBlock')
 
 describe('buildReaderThread', () => {
-  it('collapses an OP chain into segments with seams', () => {
-    const anchor = post({rkey: 'a', depth: 0, replyCount: 4})
-    const one = post({
-      rkey: 'b',
-      depth: 1,
-      opThread: true,
-      moreReplies: 3,
-      replyCount: 4,
-    })
-    const two = post({rkey: 'c', depth: 2, opThread: true, replyCount: 2})
-    const {items, anchorSeam, expandedSeam} = buildReaderThread(
-      [anchor, composer, one, two],
-      NO_SEAMS,
-    )
-
-    expect(items.map(i => i.type)).toEqual([
-      'threadPost',
-      'readerSegment',
-      'readerSegment',
-    ])
-
-    const segments = segmentsOf(items)
-    expect(segments[0].item).toBe(one)
-    // mid-chain seams count only replies missing from the response
-    expect(segments[0].seam.expanded).toBe(false)
-    expect(segments[0].seam.hiddenReplyCount).toBe(3)
-    expect(segments[0].seam.continuationUri).toBe(two.uri)
-    expect(segments[0].seam.isThreadEnd).toBe(false)
-    // the last seam counts all replies, since none render below it
-    expect(segments[1].item).toBe(two)
-    expect(segments[1].seam.hiddenReplyCount).toBe(2)
-    expect(segments[1].seam.continuationUri).toBe('')
-    expect(segments[1].seam.isThreadEnd).toBe(true)
-
-    // the anchor seam excludes the continuation already shown as a segment
-    expect(anchorSeam).toBeDefined()
-    expect(anchorSeam?.expanded).toBe(false)
-    expect(anchorSeam?.hiddenReplyCount).toBe(3)
-    expect(anchorSeam?.continuationUri).toBe(one.uri)
-    expect(anchorSeam?.isThreadEnd).toBe(false)
-
-    expect(expandedSeam).toBeUndefined()
-  })
-
-  it('returns input unchanged when there is no OP chain', () => {
-    const anchor = post({rkey: 'a', depth: 0})
-    const reply = post({rkey: 'b', depth: 1, did: 'did:plc:other'})
-    const input = [anchor, composer, reply]
-    const {items, anchorSeam, expandedSeam} = buildReaderThread(input, NO_SEAMS)
-
-    expect(anchorSeam).toBeUndefined()
-    expect(expandedSeam).toBeUndefined()
-    expect(items).toBe(input)
-  })
-
-  it('drops the standalone composer even when the last seam is expanded', () => {
+  it('turns the anchor and its chain into blocks', () => {
     const anchor = post({rkey: 'a', depth: 0})
     const one = post({rkey: 'b', depth: 1, opThread: true})
     const two = post({rkey: 'c', depth: 2, opThread: true})
-    const {items} = buildReaderThread([anchor, composer, one, two], {
-      expandedSeamUri: two.uri,
-    })
+    const {items, parts} = buildReaderThread([anchor, composer, one, two])
 
     expect(items.map(i => i.type)).toEqual([
       'threadPost',
-      'readerSegment',
-      'readerSegment',
+      'readerBlock',
+      'readerBlock',
+      'readerBlock',
     ])
+    expect(blocksOf(items).map(b => [b.parts, b.startIndex])).toEqual([
+      [[anchor], 1],
+      [[one], 2],
+      [[two], 3],
+    ])
+    expect(parts).toEqual([anchor, one, two])
+  })
+
+  it('merges consecutive plain text posts into one run', () => {
+    const anchor = post({rkey: 'a', depth: 0})
+    const one = post({rkey: 'b', depth: 1, opThread: true})
+    const media = post({rkey: 'c', depth: 2, opThread: true})
+    const three = post({rkey: 'd', depth: 3, opThread: true})
+    const four = post({rkey: 'e', depth: 4, opThread: true})
+    const {items} = buildReaderThread([anchor, one, media, three, four], {
+      isPlainText: item => item !== media,
+    })
+
+    expect(
+      blocksOf(items).map(b => [b.parts, b.isTextRun, b.startIndex]),
+    ).toEqual([
+      [[anchor, one], true, 1],
+      [[media], false, 3],
+      [[three, four], true, 4],
+    ])
+  })
+
+  it('returns input unchanged when there is no chain', () => {
+    const anchor = post({rkey: 'a', depth: 0})
+    const reply = post({rkey: 'b', depth: 1, did: 'did:plc:other'})
+    const input = [anchor, composer, reply]
+    const {items, parts} = buildReaderThread(input)
+
+    expect(items).toBe(input)
+    expect(parts).toEqual([])
   })
 
   it('ends the chain when the author changes', () => {
@@ -146,44 +124,21 @@ describe('buildReaderThread', () => {
       did: 'did:plc:other',
       opThread: true,
     })
-    const {items} = buildReaderThread([anchor, one, interloper], NO_SEAMS)
+    const {parts} = buildReaderThread([anchor, one, interloper])
 
-    // the interloper is dropped: it is reachable via the last seam
-    expect(items.map(i => i.type)).toEqual(['threadPost', 'readerSegment'])
+    expect(parts).toEqual([anchor, one])
   })
 
   it('includes self-replies without the original author thread flag', () => {
     const anchor = post({rkey: 'a', depth: 0})
     const one = post({rkey: 'b', depth: 1, opThread: true})
     const selfReplyOffThread = post({rkey: 'c', depth: 2, opThread: false})
-    const {items} = buildReaderThread(
-      [anchor, one, selfReplyOffThread],
-      NO_SEAMS,
-    )
+    const {parts} = buildReaderThread([anchor, one, selfReplyOffThread])
 
-    expect(segmentsOf(items).map(item => item.item)).toEqual([
-      one,
-      selfReplyOffThread,
-    ])
+    expect(parts).toEqual([anchor, one, selfReplyOffThread])
   })
 
-  it('marks the expanded seam from the expanded uri', () => {
-    const anchor = post({rkey: 'a', depth: 0})
-    const one = post({rkey: 'b', depth: 1, opThread: true})
-    const two = post({rkey: 'c', depth: 2, opThread: true})
-    const three = post({rkey: 'd', depth: 3, opThread: true})
-    const {items, anchorSeam, expandedSeam} = buildReaderThread(
-      [anchor, one, two, three],
-      {expandedSeamUri: two.uri},
-    )
-
-    const segments = segmentsOf(items)
-    expect(segments.map(s => s.seam.expanded)).toEqual([false, true, false])
-    expect(anchorSeam?.expanded).toBe(false)
-    expect(expandedSeam).toBe(segments[1].seam)
-  })
-
-  it('attaches a trailing read more to the last segment', () => {
+  it('keeps a read more that continues the chain', () => {
     const anchor = post({rkey: 'a', depth: 0})
     const one = post({rkey: 'b', depth: 1, opThread: true})
     const readMore: ThreadItem = {
@@ -195,35 +150,14 @@ describe('buildReaderThread', () => {
       skippedIndentIndices: new Set(),
     }
     const reply = post({rkey: 'd', depth: 1, did: 'did:plc:other'})
-    const {items} = buildReaderThread(
-      [anchor, composer, one, readMore, reply],
-      NO_SEAMS,
-    )
+    const {items} = buildReaderThread([anchor, composer, one, readMore, reply])
 
-    expect(items.map(i => i.type)).toEqual(['threadPost', 'readerSegment'])
-    const segments = segmentsOf(items)
-    expect(segments[0].seam.isThreadEnd).toBe(false)
-    expect(segments[0].trailingReadMore).toBe(readMore)
-  })
-
-  it('hides trailing read more while the last seam is expanded', () => {
-    const anchor = post({rkey: 'a', depth: 0})
-    const one = post({rkey: 'b', depth: 1, opThread: true})
-    const readMore: ThreadItem = {
-      type: 'readMore',
-      key: `readMore:${one.uri}`,
-      depth: 2,
-      href: '/x',
-      moreReplies: 5,
-      skippedIndentIndices: new Set(),
-    }
-    const {items} = buildReaderThread([anchor, one, readMore], {
-      expandedSeamUri: one.uri,
-    })
-
-    const segments = segmentsOf(items)
-    expect(segments[0].seam.expanded).toBe(true)
-    expect(segments[0].trailingReadMore).toBeUndefined()
+    expect(items.map(i => i.type)).toEqual([
+      'threadPost',
+      'readerBlock',
+      'readerBlock',
+      'readMore',
+    ])
   })
 
   it('drops sibling replies even when the chain is not the first sibling', () => {
@@ -231,29 +165,29 @@ describe('buildReaderThread', () => {
     const otherReply = post({rkey: 'b', depth: 1, did: 'did:plc:other'})
     const one = post({rkey: 'c', depth: 1, opThread: true})
     const two = post({rkey: 'd', depth: 2, opThread: true})
-    const {items, anchorSeam} = buildReaderThread(
-      [anchor, composer, otherReply, one, two],
-      NO_SEAMS,
-    )
+    const {parts} = buildReaderThread([anchor, composer, otherReply, one, two])
 
-    // otherReply is dropped: it is reachable via the anchor's seam
-    expect(items.map(i => i.type)).toEqual([
-      'threadPost',
-      'readerSegment',
-      'readerSegment',
-    ])
-    expect(segmentsOf(items)[0].item).toBe(one)
-    expect(anchorSeam?.continuationUri).toBe(one.uri)
+    expect(parts).toEqual([anchor, one, two])
   })
 
   it('passes through items above the anchor unchanged', () => {
     const parent = post({rkey: 'p', depth: -1})
     const anchor = post({rkey: 'a', depth: 0})
     const one = post({rkey: 'b', depth: 1, opThread: true})
-    const {items} = buildReaderThread([parent, anchor, one], NO_SEAMS)
+    const {items} = buildReaderThread([parent, anchor, one])
 
     expect(items[0]).toBe(parent)
     expect(items[1]).toBe(anchor)
+  })
+})
+
+describe('getReaderThreadCount', () => {
+  it('uses the appview count when it knows of more posts', () => {
+    const anchor = post({rkey: 'a', depth: 0})
+    const one = post({rkey: 'b', depth: 1, opThread: true})
+    expect(getReaderThreadCount([anchor, one])).toBe(2)
+    one.value.opThreadPostCount = 7
+    expect(getReaderThreadCount([anchor, one])).toBe(7)
   })
 })
 
@@ -282,9 +216,7 @@ describe('reader threads in replies', () => {
     const items = [root, anchor, child]
     expect(getReaderRoot(items)).toBe(anchor.uri)
     expect(hasReaderThread(items)).toBe(true)
-    expect(segmentsOf(buildReaderThread(items, NO_SEAMS).items)[0].item).toBe(
-      child,
-    )
+    expect(buildReaderThread(items).parts).toEqual([anchor, child])
     expect(hasReaderThread([root, anchor])).toBe(false)
   })
 

@@ -10,6 +10,7 @@ import {
   ESCAPED_MARKDOWN_LINK_PATTERN,
   getMarkdownLinkHighlightRanges,
   getMarkdownMentionDestination,
+  getMarkdownTagDestination,
   isEmojiDestination,
   MARKDOWN_ESCAPE_PATTERN,
   MARKDOWN_LINK_PATTERN,
@@ -592,8 +593,11 @@ export function getMarkdownTagFeature(destination: string) {
   if (!/^[#＃$]/u.test(value)) return
   const facet = firstDetectedFacet(value)
   if (facet?.index.byteEnd === new UnicodeString(value).length) {
-    return facet.features.find(AppBskyRichtextFacet.isTag)
+    const tag = facet.features.find(AppBskyRichtextFacet.isTag)
+    if (tag) return tag
   }
+  const tag = getMarkdownTagDestination(destination)
+  if (tag) return {$type: 'app.bsky.richtext.facet#tag' as const, tag}
 }
 
 function getMarkdownDestinationFeature(destination: string) {

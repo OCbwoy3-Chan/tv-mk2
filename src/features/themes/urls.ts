@@ -1,5 +1,6 @@
 import {BSKY_APP_HOST} from '#/lib/strings/url-helpers'
 import {IS_WEB} from '#/env'
+import {router} from '#/routes'
 
 export function parseThemeUrl(uri: string) {
   try {
@@ -19,4 +20,10 @@ export function parseThemeUrl(uri: string) {
 export function themeShareUrl(name: string, rkey: string) {
   const origin = IS_WEB ? window.location.origin : BSKY_APP_HOST
   return new URL(`/profile/${name}/theme/${rkey}`, origin).toString()
+}
+
+export function themeCollectionShareUrl(name: string, rkey: string) {
+  const origin = IS_WEB ? window.location.origin : BSKY_APP_HOST
+  const path = router.matchName('ThemeCollection')!.build({name, rkey})
+  return new URL(path, origin).toString()
 }

@@ -4,7 +4,6 @@ import {useTheme} from '#/alf'
 
 export function Hourglass({size = 80}: {size?: number}) {
   const t = useTheme()
-  const isLight = t.name === 'light'
   return (
     <Svg
       width={(size * 53.3793) / 83.4024}
@@ -19,11 +18,8 @@ export function Hourglass({size = 80}: {size?: number}) {
           x2="26.6894"
           y2="80"
           gradientUnits="userSpaceOnUse">
-          <Stop stopColor={isLight ? '#D9DFE8' : t.palette.contrast_200} />
-          <Stop
-            offset="1"
-            stopColor={isLight ? '#A8CCFF' : t.palette.primary_300}
-          />
+          <Stop stopColor={t.palette.contrast_200} />
+          <Stop offset="1" stopColor={t.palette.primary_300} />
         </LinearGradient>
         <LinearGradient
           id="sand"
@@ -32,8 +28,8 @@ export function Hourglass({size = 80}: {size?: number}) {
           x2="26.6897"
           y2="75.4024"
           gradientUnits="userSpaceOnUse">
-          <Stop stopColor="#4291FF" />
-          <Stop offset="1" stopColor="#006AFF" />
+          <Stop stopColor={t.palette.primary_500} />
+          <Stop offset="1" stopColor={t.palette.primary_600} />
         </LinearGradient>
       </Defs>
       <Path

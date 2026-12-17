@@ -1,11 +1,14 @@
 import {View} from 'react-native'
 
+import {getShapeRadius, getShapeStyle} from '#/lib/shapes'
+import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {atoms as a, useTheme} from '#/alf'
 import {Button} from '#/components/Button'
 import * as Gallery from '#/components/Gallery'
 import {ArrowRight_Stroke2_Corner0_Rounded as ArrowRightIcon} from '#/components/icons/Arrow'
 import {type Props as SVGIconProps} from '#/components/icons/common'
 import {Text} from '#/components/Typography'
+import {accentForeground} from '#/features/themes/accentForeground'
 
 const PILL_HEIGHT = 32
 
@@ -25,6 +28,7 @@ export function InterstitialFrame({
   children: React.ReactNode
 }) {
   const t = useTheme()
+  const shape = useEnableSquareButtons()
 
   return (
     <Gallery.Bleed>
@@ -52,7 +56,7 @@ export function InterstitialFrame({
               a.align_center,
               a.gap_xs,
               a.px_md,
-              a.rounded_full,
+              getShapeStyle(shape, a.rounded_sm, a.rounded_full),
               a.border,
               t.atoms.bg,
               t.atoms.border_contrast_low,
@@ -100,6 +104,7 @@ export function InterstitialViewMoreCard({
   focusProps: Gallery.ItemFocusProps
 }) {
   const t = useTheme()
+  const shape = useEnableSquareButtons()
 
   return (
     <Button
@@ -111,57 +116,63 @@ export function InterstitialViewMoreCard({
       onFocus={focusProps.onFocus}
       // Stretch, overriding the Button's centering, to fill the slide height.
       style={[a.flex_grow, a.w_full, a.align_stretch]}>
-      {({hovered}) => (
-        <View
-          style={[
-            a.flex_grow,
-            a.w_full,
-            a.align_center,
-            a.justify_center,
-            a.gap_md,
-            a.p_lg,
-            a.border,
-            t.atoms.bg,
-            hovered
-              ? t.atoms.border_contrast_medium
-              : t.atoms.border_contrast_low,
-            {borderRadius: 24},
-          ]}>
-          {preview}
-          <View style={[a.align_center, a.gap_xs]}>
-            <Text
-              style={[a.text_lg, a.font_bold, a.leading_snug, a.text_center]}>
-              {title}
-            </Text>
-            {description ? (
-              <Text
-                style={[
-                  a.text_sm,
-                  a.leading_snug,
-                  a.text_center,
-                  t.atoms.text_contrast_medium,
-                ]}>
-                {description}
-              </Text>
-            ) : undefined}
-          </View>
+      {({hovered}) => {
+        const backgroundColor = hovered
+          ? t.palette.primary_600
+          : t.palette.primary_500
+        return (
           <View
             style={[
+              a.flex_grow,
+              a.w_full,
               a.align_center,
               a.justify_center,
-              a.rounded_full,
-              {
-                width: 44,
-                height: 44,
-                backgroundColor: hovered
-                  ? t.palette.primary_600
-                  : t.palette.primary_500,
-              },
+              a.gap_md,
+              a.p_lg,
+              a.border,
+              t.atoms.bg,
+              hovered
+                ? t.atoms.border_contrast_medium
+                : t.atoms.border_contrast_low,
+              {borderRadius: getShapeRadius(shape, 24, 24)},
             ]}>
-            <ArrowRightIcon size="md" fill={t.palette.white} />
+            {preview}
+            <View style={[a.align_center, a.gap_xs]}>
+              <Text
+                style={[a.text_lg, a.font_bold, a.leading_snug, a.text_center]}>
+                {title}
+              </Text>
+              {description ? (
+                <Text
+                  style={[
+                    a.text_sm,
+                    a.leading_snug,
+                    a.text_center,
+                    t.atoms.text_contrast_medium,
+                  ]}>
+                  {description}
+                </Text>
+              ) : undefined}
+            </View>
+            <View
+              style={[
+                a.align_center,
+                a.justify_center,
+                getShapeStyle(shape, a.rounded_sm, a.rounded_full),
+                {
+                  width: 44,
+                  height: 44,
+                  backgroundColor,
+                },
+              ]}>
+              <ArrowRightIcon
+                size="md"
+                fill={accentForeground(t, backgroundColor)}
+              />
+            </View>
           </View>
-        </View>
-      )}
+        )
+      }}
     </Button>
   )
 }

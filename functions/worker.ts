@@ -3,6 +3,7 @@ import {onRequest as profileEmbed} from './__embed/profile/[handleOrDID]'
 import {onRequestGet as webOAuthMetadata} from './oauth-client-metadata.json'
 import {onRequestGet as nativeOAuthMetadata} from './oauth-client-metadata-native.json'
 import {onRequestGet as themePage} from './profile/[name]/theme/[rkey]'
+import {onRequestGet as themeCollectionPage} from './profile/[name]/themes/[rkey]'
 import {onRequestGet as themeImage} from './theme-og/[name]/[rkey]'
 import {onRequestGet as videoGet, onRequestHead as videoHead} from './video/[did]/[cid]'
 
@@ -31,6 +32,10 @@ const routes: {
   {
     path: /^\/profile\/(?<name>[^/]+)\/theme\/(?<rkey>[^/]+)\/?$/,
     GET: themePage,
+  },
+  {
+    path: /^\/profile\/(?<name>[^/]+)\/themes\/(?<rkey>[^/]+)\/?$/,
+    GET: themeCollectionPage,
   },
   {path: /^\/theme-og\/(?<name>[^/]+)\/(?<rkey>[^/]+)\/?$/, GET: themeImage},
   {

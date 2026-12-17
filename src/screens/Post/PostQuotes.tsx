@@ -4,21 +4,19 @@ import {Plural, Trans, useLingui} from '@lingui/react/macro'
 
 import {HITSLOP_10} from '#/lib/constants'
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
-import {useSetPostTitle} from '#/lib/hooks/useSetPostTitle'
 import {
   type CommonNavigatorParams,
   type NativeStackScreenProps,
 } from '#/lib/routes/types'
 import {makeRecordUri} from '#/lib/strings/url-helpers'
 import * as persisted from '#/state/persisted'
-import {usePostQuery} from '#/state/queries/post'
 import {type QuotesSort} from '#/state/queries/post-quotes'
 import {Pager} from '#/view/com/pager/Pager'
 import {TabBar} from '#/view/com/pager/TabBar'
 import {PostQuotes as PostQuotesComponent} from '#/view/com/post-thread/PostQuotes'
 import {hasQuoteChain} from '#/screens/Post/QuoteChain/util'
 import {atoms as a, web} from '#/alf'
-import {Button, ButtonIcon} from '#/components/Button'
+import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import {ChainLink_Stroke2_Corner0_Rounded as ChainLink} from '#/components/icons/ChainLink'
 import {
   ChevronBottomTop_Stroke2_Corner0_Rounded as ChevronIn,
@@ -26,14 +24,14 @@ import {
 } from '#/components/icons/Chevron'
 import * as Layout from '#/components/Layout'
 import {AnalyticsContext, useAnalytics, utils} from '#/analytics'
+import {usePostEngagement} from './usePostEngagement'
 
 type Props = NativeStackScreenProps<CommonNavigatorParams, 'PostQuotes'>
 export const PostQuotesScreen = ({route, navigation}: Props) => {
   const {t: l} = useLingui()
   const {name, rkey} = route.params
   const uri = makeRecordUri(name, 'app.bsky.feed.post', rkey)
-  const {data: post} = usePostQuery(uri)
-  useSetPostTitle(post?.author)
+  const {post, headerPost} = usePostEngagement(uri, 'quoteCount')
   const [isQuotedPostExtracted, setIsQuotedPostExtracted] = useState(
     Boolean(persisted.get('extractQuotedPost')),
   )
@@ -54,34 +52,41 @@ export const PostQuotesScreen = ({route, navigation}: Props) => {
     <Layout.Header.Outer noBottomBorder>
       <Layout.Header.BackButton />
       <Layout.Header.Content>
-        {post && (
-          <>
-            <Layout.Header.TitleText>
-              <Trans>Quotes</Trans>
-            </Layout.Header.TitleText>
-            <Layout.Header.SubtitleText>
-              <Plural
-                value={post.quoteCount ?? 0}
-                one="# quote"
-                other="# quotes"
-              />
-            </Layout.Header.SubtitleText>
-          </>
-        )}
+        <Layout.Header.TitleText>
+          <Trans>Quotes</Trans>
+        </Layout.Header.TitleText>
+        <Layout.Header.SubtitleText>
+          {headerPost?.quoteCount == null ? (
+            '\u00a0'
+          ) : (
+            <Plural
+              value={headerPost.quoteCount}
+              one="# quote"
+              other="# quotes"
+            />
+          )}
+        </Layout.Header.SubtitleText>
       </Layout.Header.Content>
       {hasQuoteChain(post?.embed) && (
-        <Layout.Header.Slot>
-          <Button
-            testID="quoteChainButton"
-            label={l`View quote chain`}
-            size="small"
-            color="secondary"
-            variant="ghost"
-            shape="round"
-            onPress={() => navigation.push('PostQuoteChain', {name, rkey})}>
-            <ButtonIcon icon={ChainLink} size="md" />
-          </Button>
-        </Layout.Header.Slot>
+        // Not in a `Layout.Header.Slot`, which is only an icon wide
+        <Button
+          testID="quoteChainButton"
+          // Matches the visible text, so voice control can find it by name
+          label={l`Quote chain`}
+          accessibilityHint={l`Shows the chain of posts this one quotes`}
+          size="small"
+          color="secondary"
+          variant="ghost"
+          hitSlop={HITSLOP_10}
+          style={[a.z_50]}
+          onPress={() => navigation.push('PostQuoteChain', {name, rkey})}>
+          <ButtonIcon icon={ChainLink} size="md" />
+          <ButtonText>
+            <Trans comment="Header button that opens the chain of posts quoting each other">
+              Quote chain
+            </Trans>
+          </ButtonText>
+        </Button>
       )}
       <Layout.Header.Slot>
         {post && (
