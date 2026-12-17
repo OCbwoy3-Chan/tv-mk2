@@ -1,8 +1,10 @@
 import * as persisted from '#/state/persisted'
+import {DEFAULT_FEATURE_VALUES} from '#/analytics/features'
 import {Features} from '#/analytics/features/types'
 import {device} from '#/storage'
 
-const defaultFeatureGatesUpdateRevision = 'dec15-2026-1'
+export const LAST_UPDATE_NOTE = `added feature gate update notice and shit..`
+export const FEATURE_GATES_REVISION = 'dec17-2026-1'
 
 export const defaultFeatureGates = {
   [Features.PostThreadKnownLikersEnable]: true,
@@ -15,23 +17,33 @@ export const defaultFeatureGates = {
   [Features.PostEditingEnable]: true,
   [Features.PostEditingNuxEnable]: true,
   [Features.WebAppQrCardEnable]: true,
-} satisfies Partial<Record<Features, true>>
+  [Features.PostAtmosphereEmbedEnable]: true,
+} satisfies Partial<Record<Features, boolean>>
 
-export async function applyDefaultFeatureGates() {
+export function getFeatureGateChanges(overrides?: Record<string, boolean>) {
+  const current: Record<string, boolean> = {
+    ...DEFAULT_FEATURE_VALUES,
+    ...overrides,
+  }
+  return Object.entries(defaultFeatureGates)
+    .map(([gate, after]) => ({gate, before: current[gate] ?? false, after}))
+    .filter(({before, after}) => before !== after)
+}
+
+export async function applyDefaultFeatureGates(
+  changes: Record<string, boolean>,
+) {
   const preferences = persisted.readLatest('deltasPreferences')
-  if (
-    preferences?.defaultFeatureGatesUpdateRevision ===
-    defaultFeatureGatesUpdateRevision
-  ) {
+  if (preferences?.defaultFeatureGatesUpdateRevision === FEATURE_GATES_REVISION) {
     return
   }
 
   device.set(['featureGateOverrides'], {
-    ...defaultFeatureGates,
     ...device.get(['featureGateOverrides']),
+    ...changes,
   })
   await persisted.write('deltasPreferences', {
     ...preferences,
-    defaultFeatureGatesUpdateRevision,
+    defaultFeatureGatesUpdateRevision: FEATURE_GATES_REVISION,
   })
 }

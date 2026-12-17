@@ -12,6 +12,7 @@ import {Admonition} from '#/components/Admonition'
 import {Divider} from '#/components/Divider'
 import {Globe_Stroke2_Corner0_Rounded as GlobeIcon} from '#/components/icons/Globe'
 import {Hashtag_Stroke2_Corner0_Rounded as HashtagIcon} from '#/components/icons/Hashtag'
+import {Lab_Stroke2_Corner0_Rounded as BeakerIcon} from '#/components/icons/Lab'
 import {PaintRoller_Stroke2_Corner2_Rounded as PaintRollerIcon} from '#/components/icons/PaintRoller'
 import {EuroskyIcon} from '#/components/icons/services/Eurosky'
 import {ShieldCheck_Stroke2_Corner0_Rounded as ShieldCheckIcon} from '#/components/icons/Shield'
@@ -170,6 +171,23 @@ export function DeltasSettingsScreen({ }: Props) {
                             <DeltasSubItem
                                 title={l`Atmosphere`}
                                 icon={GlobeIcon}
+                                style={[
+                                    (state.hovered || state.pressed) && [t.atoms.bg_contrast_50],
+                                ]}
+                            />
+                        )}
+                    </Link>
+
+                    <Divider />
+
+                    <Link
+                        label={l`Feature gates`}
+                        to="/settings/deltas/feature-gates"
+                    >
+                        {state => (
+                            <DeltasSubItem
+                                title={l`Feature gates`}
+                                icon={BeakerIcon}
                                 style={[
                                     (state.hovered || state.pressed) && [t.atoms.bg_contrast_50],
                                 ]}

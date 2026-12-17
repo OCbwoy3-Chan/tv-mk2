@@ -5,6 +5,8 @@ import * as persisted from '#/state/persisted'
 import {type deltasPreferencesZodSchema} from '#/deltas/preferencesSchema'
 
 type DeltasPreferences = {
+  defaultFeatureGatesUpdateRevision: string
+  featureGateUpdatesEnabled: boolean
   showBlockedMessages: boolean
   showHiddenList: boolean
   showMdniBadge2: boolean
@@ -35,6 +37,8 @@ type DeltasPreferences = {
 }
 
 const defaults: DeltasPreferences = {
+  defaultFeatureGatesUpdateRevision: '',
+  featureGateUpdatesEnabled: true,
   showBlockedMessages: true,
   showHiddenList: true,
   showMdniBadge2: false,

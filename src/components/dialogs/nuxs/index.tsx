@@ -37,6 +37,9 @@ import {
   WitchskyUpdateAnnouncement,
 } from '#/components/dialogs/nuxs/WitchskyUpdateAnnouncement'
 import {useAnalytics} from '#/analytics'
+import {FeatureGateUpdateAnnouncement} from '#/deltas/components/FeatureGateUpdateAnnouncement'
+import {FEATURE_GATES_REVISION} from '#/deltas/defaultFeatureGates'
+import {useDeltasPreferences} from '#/deltas/preferences'
 import {useGeolocation} from '#/geolocation'
 import {type app} from '#/lexicons'
 
@@ -85,6 +88,22 @@ export function NuxDialogs() {
     staleTime: STALE.INFINITY, // createdAt isn't gonna change
   })
   const onboardingActive = useOnboardingState().isActive
+  const {featureGateUpdatesEnabled, defaultFeatureGatesUpdateRevision} =
+    useDeltasPreferences()
+  const [dismissedFeatureGateUpdate, setDismissedFeatureGateUpdate] =
+    useState(false)
+
+  if (
+    featureGateUpdatesEnabled &&
+    defaultFeatureGatesUpdateRevision !== FEATURE_GATES_REVISION &&
+    !dismissedFeatureGateUpdate
+  ) {
+    return (
+      <FeatureGateUpdateAnnouncement
+        onClose={() => setDismissedFeatureGateUpdate(true)}
+      />
+    )
+  }
 
   const isLoading =
     onboardingActive ||

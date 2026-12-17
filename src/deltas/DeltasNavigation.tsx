@@ -9,6 +9,7 @@ export type DeltasNavigatorParams = {
   EurodeltasPets: undefined
   EurodeltasEurosky: undefined
   DeltasSettings: undefined
+  DeltasFeatureGatesSettings: undefined
   DeltasDecorationsSettingsScreen: undefined
   DeltasBadgeSettingsScreen: undefined
   DeltasModerationSettingsScreen: undefined
@@ -28,6 +29,7 @@ export const DeltasRoutes: Record<
   EurodeltasPets: '/settings/deltas/eurodeltas/pets',
   EurodeltasEurosky: '/settings/deltas/eurodeltas/eurosky',
   DeltasSettings: '/settings/deltas',
+  DeltasFeatureGatesSettings: '/settings/deltas/feature-gates',
   DeltasBadgeSettingsScreen: '/settings/deltas/badge',
   DeltasModerationSettingsScreen: '/settings/deltas/moderation',
   AppQuirksSettingsScreen: '/settings/deltas/app',
@@ -39,6 +41,11 @@ export const DeltasRoutes: Record<
 const DeltasSettingsScreen = deltaDeferredNamedScreen(
   () => require('#/screens/Settings/Deltas'),
   'DeltasSettingsScreen',
+)
+
+const DeltasFeatureGatesSettingsScreen = deltaDeferredNamedScreen(
+  () => require('#/screens/Settings/Deltas/FeatureGatesSettings'),
+  'DeltasFeatureGatesSettingsScreen',
 )
 
 const DeltasBadgeSettingsScreen = deltaDeferredNamedScreen(
@@ -106,6 +113,11 @@ export function DeltasCommonStacks({
         name="DeltasSettings"
         getComponent={() => DeltasSettingsScreen}
         options={{ title: title(msg`Deltas`) }}
+      />
+      <Stack.Screen
+        name="DeltasFeatureGatesSettings"
+        getComponent={() => DeltasFeatureGatesSettingsScreen}
+        options={{title: title(msg`Feature gates`), requireAuth: true}}
       />
       <Stack.Screen
         name="DeltasBadgeSettingsScreen"

@@ -82,7 +82,6 @@ import {
   setupDeviceId,
 } from '#/analytics'
 import {getDeviceId} from '#/analytics/identifiers'
-import {applyDefaultFeatureGates} from '#/deltas/defaultFeatureGates'
 import {IS_ANDROID, IS_IOS} from '#/env'
 import {
   prefetchLiveEvents,
@@ -229,7 +228,7 @@ function App() {
 
   useEffect(() => {
     void Promise.all([
-      initPersistedState().then(applyDefaultFeatureGates),
+      initPersistedState(),
       Geo.resolve(),
       setupDeviceId,
     ]).then(() => setIsReady(true))
