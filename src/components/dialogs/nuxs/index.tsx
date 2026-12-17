@@ -38,10 +38,15 @@ import {
 } from '#/components/dialogs/nuxs/WitchskyUpdateAnnouncement'
 import {useAnalytics} from '#/analytics'
 import {FeatureGateUpdateAnnouncement} from '#/deltas/components/FeatureGateUpdateAnnouncement'
-import {FEATURE_GATES_REVISION} from '#/deltas/defaultFeatureGates'
+import {
+  applyDefaultFeatureGates,
+  defaultFeatureGates,
+  FEATURE_GATES_REVISION,
+} from '#/deltas/defaultFeatureGates'
 import {useDeltasPreferences} from '#/deltas/preferences'
 import {useGeolocation} from '#/geolocation'
 import {type app} from '#/lexicons'
+import {device, useStorage} from '#/storage'
 
 type Context = {
   activeNux: Nux | undefined
@@ -90,10 +95,28 @@ export function NuxDialogs() {
   const onboardingActive = useOnboardingState().isActive
   const {featureGateUpdatesEnabled, defaultFeatureGatesUpdateRevision} =
     useDeltasPreferences()
+  const [featureGateOverrides] = useStorage(device, ['featureGateOverrides'])
   const [dismissedFeatureGateUpdate, setDismissedFeatureGateUpdate] =
     useState(false)
+  const [initializingFeatureGates, setInitializingFeatureGates] = useState(false)
+  const shouldInitializeFeatureGates =
+    !!currentAccount &&
+    !defaultFeatureGatesUpdateRevision &&
+    !Object.values(featureGateOverrides ?? {}).some(value => value === true)
+
+  useEffect(() => {
+    if (shouldInitializeFeatureGates) {
+      setInitializingFeatureGates(true)
+      void applyDefaultFeatureGates(defaultFeatureGates).finally(() => {
+        setInitializingFeatureGates(false)
+      })
+    }
+  }, [shouldInitializeFeatureGates])
+
+  if (shouldInitializeFeatureGates || initializingFeatureGates) return null
 
   if (
+    currentAccount &&
     featureGateUpdatesEnabled &&
     defaultFeatureGatesUpdateRevision !== FEATURE_GATES_REVISION &&
     !dismissedFeatureGateUpdate

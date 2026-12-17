@@ -3,14 +3,14 @@ import {DEFAULT_FEATURE_VALUES} from '#/analytics/features'
 import {Features} from '#/analytics/features/types'
 import {device} from '#/storage'
 
-export const LAST_UPDATE_NOTE = `added feature gate update notice and shit..`
-export const FEATURE_GATES_REVISION = 'dec17-2026-1'
+export const LAST_UPDATE_NOTE = `disabled atmosphere screen as it doesnt work yet (kris.kralsei.stream)`
+export const FEATURE_GATES_REVISION = 'dec17-2026-2'
 
 export const defaultFeatureGates = {
   [Features.PostThreadKnownLikersEnable]: true,
   [Features.FollowSortEnable]: true,
   [Features.FollowingV2Enable]: true,
-  [Features.AtmosphereScreenEnable]: true,
+  [Features.AtmosphereScreenEnable]: false,
   [Features.ShareDestinationsEnable]: true,
   [Features.PostViewCountsEnable]: true,
   [Features.PostImageEnable]: true,
