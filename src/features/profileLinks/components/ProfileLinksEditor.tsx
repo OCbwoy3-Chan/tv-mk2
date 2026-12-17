@@ -8,6 +8,7 @@ import {useDialogControl} from '#/components/Dialog'
 import * as TextField from '#/components/forms/TextField'
 import {PlusSmall_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import * as Prompt from '#/components/Prompt'
+import {type SortableItem, SortablePills} from '#/components/SortablePills'
 import {
   PILL_DASHED_BORDER,
   PILL_LEFT,
@@ -19,7 +20,6 @@ import {buildProfileRow, reorderLinks} from '../row'
 import {MAX_PROFILE_LINKS, type ProfileLink} from '../types'
 import {LinkFormDialog} from './LinkFormDialog'
 import {linkLabel, type PillA11yActions, ProfileLinkPill} from './LinkPill'
-import {type SortableItem, SortablePills} from './SortablePills'
 
 /**
  * The Links section of Edit Profile: the links as a wrapping row of pills, an
