@@ -6,6 +6,8 @@ import {createVideoTelemetry} from '#/lib/media/video/telemetry'
 import {type ComposerOpts} from '#/state/shell/composer'
 import {type ComposerState} from '#/view/com/composer/state/composer'
 
+export const mediaUrlKeys = new Set(['uri', 'path', 'playlistUri'])
+
 export type Recovery = {
   version: 1
   opts: ComposerOpts
@@ -17,6 +19,7 @@ export function encodeRecovery(
   opts: ComposerOpts,
   state: ComposerState,
   serializeFile?: (file: File) => unknown,
+  serializeMediaUrl?: (url: string) => string,
 ) {
   return JSON.stringify(
     {
@@ -28,7 +31,10 @@ export function encodeRecovery(
       },
       state: {
         ...state,
-        loadedMediaMap: [...(state.loadedMediaMap ?? [])],
+        loadedMediaMap: Array.from(state.loadedMediaMap ?? [], ([key, url]) => [
+          key,
+          serializeMediaUrl?.(url) ?? url,
+        ]),
         originalLocalRefs: [...(state.originalLocalRefs ?? [])],
         thread: {
           ...state.thread,
@@ -46,6 +52,13 @@ export function encodeRecovery(
         key === 'moderation'
       ) {
         return undefined
+      }
+      if (
+        serializeMediaUrl &&
+        mediaUrlKeys.has(key) &&
+        typeof value === 'string'
+      ) {
+        return serializeMediaUrl(value)
       }
       const original = this[key]
       if (
