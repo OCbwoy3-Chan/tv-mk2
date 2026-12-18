@@ -86,6 +86,7 @@ export const SYNCED_PREFS_KEYS = [
   'showPostTags',
   'discoverContextEnabled',
   'compactPosts',
+  'compactAccountLabels',
   'enableSquareAvatars',
   'enableSquareButtons',
   ...PLATFORM_SYNCED_PREFS_KEYS,
