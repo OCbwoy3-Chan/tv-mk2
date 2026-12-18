@@ -14,6 +14,7 @@ import {useHideDisplayNames} from '#/state/preferences/hide-display-names'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {TimeElapsed} from '#/view/com/util/TimeElapsed'
 import {atoms as a, select, useTheme, web} from '#/alf'
+import {HoverTooltip} from '#/components/HoverTooltip'
 import {InlineLinkText} from '#/components/Link'
 import {ProfileBadges} from '#/components/ProfileBadges'
 import {ProfileHoverCard} from '#/components/ProfileHoverCard'
@@ -168,17 +169,18 @@ export function Timestamp({date}: {date: string}) {
   return (
     <TimeElapsed timestamp={date} timeToString={formatTimeNarrow}>
       {({timeElapsed}) => (
-        <Text
-          title={niceDate(i18n, date)}
-          numberOfLines={1}
-          style={[
-            a.text_sm,
-            a.text_center,
-            t.atoms.text_contrast_low,
-            {color},
-          ]}>
-          {timeElapsed}
-        </Text>
+        <HoverTooltip label={niceDate(i18n, date)}>
+          <Text
+            numberOfLines={1}
+            style={[
+              a.text_sm,
+              a.text_center,
+              t.atoms.text_contrast_low,
+              {color},
+            ]}>
+            {timeElapsed}
+          </Text>
+        </HoverTooltip>
       )}
     </TimeElapsed>
   )

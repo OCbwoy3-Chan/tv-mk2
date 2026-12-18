@@ -5,7 +5,7 @@ import {getShapeStyle} from '#/lib/shapes'
 import {useEnableSquareAvatars} from '#/state/preferences/enable-square-avatars'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
-import {atoms as a, useTheme, web} from '#/alf'
+import {atoms as a, useTheme} from '#/alf'
 import {BellRinging_Filled_Corner0_Rounded as BellRingingIcon} from '#/components/icons/BellRinging'
 import {sizes} from '#/components/icons/common'
 import {Contacts_Filled_Corner2_Rounded as ContactsIcon} from '#/components/icons/Contacts'
@@ -46,16 +46,9 @@ export const AVATAR_SIZE = 42
 
 /**
  * The left column's styles: as wide as an avatar, with everything centred
- * so that timestamps line up from row to row. It's lifted over the row's
- * content on web, where every View is a stacking context, as the content
- * would otherwise paint over the timestamp's hover tooltip.
+ * so that timestamps line up from row to row.
  */
-const COLUMN = [
-  a.align_center,
-  a.gap_xs,
-  {width: AVATAR_SIZE},
-  web({zIndex: 1}),
-]
+const COLUMN = [a.align_center, a.gap_xs, {width: AVATAR_SIZE}]
 
 /**
  * The author's avatar, for rows about one person's post, with the time
