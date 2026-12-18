@@ -48,7 +48,7 @@ import {scheduleOnUI} from 'react-native-worklets'
 import * as FileSystem from 'expo-file-system'
 import {EncodingType, readAsStringAsync} from 'expo-file-system/legacy'
 import {type ImagePickerAsset} from 'expo-image-picker'
-import {type AtpAgent} from '@atproto/api'
+import {AppBskyRichtextFacet, type AtpAgent} from '@atproto/api'
 import {type Client, type UriString} from '@atproto/lex'
 import {AtUri, type AtUriString} from '@atproto/syntax'
 import {BottomSheetPortalProvider} from '@bsky.app/bottom-sheet'
@@ -82,6 +82,7 @@ import {type NavigationProp} from '#/lib/routes/types'
 import {getShapeStyle} from '#/lib/shapes'
 import {cleanError} from '#/lib/strings/errors'
 import {isInvalidHandle} from '#/lib/strings/handles'
+import {parseMarkdownLinks} from '#/lib/strings/rich-text-manip'
 import {colors} from '#/lib/styles'
 import {userStyle} from '#/lib/userstyles'
 import {matchXrpcError} from '#/lib/xrpc-error'
@@ -2106,6 +2107,19 @@ export const ComposePost = ({
             canSaveDraft={allPostsWithinLimit}
             hasPoll={hasPoll}
             textLength={thread.posts[0].richtext.text.length}>
+            {thread.posts.some(post =>
+              parseMarkdownLinks(post.richtext.text).facets.some(facet =>
+                facet.features.some(AppBskyRichtextFacet.isMention),
+              ),
+            ) && (
+              <Admonition.Admonition
+                type="warning"
+                style={[a.mt_2xs, a.mb_sm, a.mx_lg]}>
+                <Trans>
+                  Masked mentions might not send push notifications or appear in the mentioned user's notifications.
+                </Trans>
+              </Admonition.Admonition>
+            )}
             {missingAltError && (
               <AltTextReminder
                 error={missingAltError}
