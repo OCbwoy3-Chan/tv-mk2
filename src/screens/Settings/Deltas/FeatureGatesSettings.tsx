@@ -17,6 +17,7 @@ import {
   useDeltasPreferences,
   useSetDeltasPreference,
 } from '#/deltas/preferences'
+import { Admonition } from '#/components/Admonition'
 
 export function DeltasFeatureGatesSettingsScreen() {
   const {t: l, i18n} = useLingui()
@@ -28,7 +29,12 @@ export function DeltasFeatureGatesSettingsScreen() {
     defaultFeatureGatesUpdateRevision !== FEATURE_GATES_REVISION
 
   return (
-    <RunesScreenLayout titleText={l`Feature gates`}>
+    <RunesScreenLayout titleText={l`Settings updater`}>
+      <View style={[a.px_lg, a.py_sm]}>
+        <Admonition>
+          This is a helper for enabling new features like post edits which Bluesky locks behind Growthbook feature gates.
+        </Admonition>
+      </View>
       <Toggle.Item
         name="featureGateUpdatesEnabled"
         label={l`Feature gate update prompts`}

@@ -36,7 +36,7 @@ export function FeatureGateChanges({
       {changes.length > 0 && (
         <SettingsList.Item>
           <Text style={t.atoms.text_contrast_medium}>
-            <Trans>Choose which changes to apply.</Trans>
+            <Trans>The currently selected changes will be applied when you press "Update".</Trans>
           </Text>
         </SettingsList.Item>
       )}

@@ -181,12 +181,12 @@ export function DeltasSettingsScreen({ }: Props) {
                     <Divider />
 
                     <Link
-                        label={l`Feature gates`}
-                        to="/settings/deltas/feature-gates"
+                        label={l`Settings updater`}
+                        to="/settings/deltas/updater"
                     >
                         {state => (
                             <DeltasSubItem
-                                title={l`Feature gates`}
+                                title={l`Settings updater`}
                                 icon={BeakerIcon}
                                 style={[
                                     (state.hovered || state.pressed) && [t.atoms.bg_contrast_50],

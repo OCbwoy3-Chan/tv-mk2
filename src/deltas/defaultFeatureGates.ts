@@ -3,7 +3,7 @@ import {DEFAULT_FEATURE_VALUES} from '#/analytics/features'
 import {Features} from '#/analytics/features/types'
 import {device} from '#/storage'
 
-export const LAST_UPDATE_NOTE = 'man vnk vajadzētu aizpisties nahuj'
+export const LAST_UPDATE_NOTE = 'disabled "known likers" + other shit. i\'m sorry.'
 export const FEATURE_GATES_REVISION = 'dec18-2026-1'
 
 export const defaultFeatureGates = {
@@ -11,8 +11,8 @@ export const defaultFeatureGates = {
   [Features.PostThreadKnownLikersEnable]: false,
   [Features.PostFeedKnownLikersEnable]: false,
   [Features.AtmosphereScreenEnable]: false,
-  [Features.PostViewCountsEnable]: false, // <-- not taking chances
-
+  
+  [Features.PostViewCountsEnable]: true,
   [Features.PostEditingEnable]: true,
   [Features.PostEditingNuxEnable]: true,
   [Features.ShareDestinationsEnable]: true,

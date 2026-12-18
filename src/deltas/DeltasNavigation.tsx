@@ -29,7 +29,7 @@ export const DeltasRoutes: Record<
   EurodeltasPets: '/settings/deltas/eurodeltas/pets',
   EurodeltasEurosky: '/settings/deltas/eurodeltas/eurosky',
   DeltasSettings: '/settings/deltas',
-  DeltasFeatureGatesSettings: '/settings/deltas/feature-gates',
+  DeltasFeatureGatesSettings: '/settings/deltas/updater',
   DeltasBadgeSettingsScreen: '/settings/deltas/badge',
   DeltasModerationSettingsScreen: '/settings/deltas/moderation',
   AppQuirksSettingsScreen: '/settings/deltas/app',
@@ -117,7 +117,7 @@ export function DeltasCommonStacks({
       <Stack.Screen
         name="DeltasFeatureGatesSettings"
         getComponent={() => DeltasFeatureGatesSettingsScreen}
-        options={{title: title(msg`Feature gates`), requireAuth: true}}
+        options={{title: title(msg`Settings updater`), requireAuth: true}}
       />
       <Stack.Screen
         name="DeltasBadgeSettingsScreen"
