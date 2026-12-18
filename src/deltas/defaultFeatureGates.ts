@@ -3,21 +3,21 @@ import {DEFAULT_FEATURE_VALUES} from '#/analytics/features'
 import {Features} from '#/analytics/features/types'
 import {device} from '#/storage'
 
-export const LAST_UPDATE_NOTE = `disabled atmosphere screen as it doesnt work yet (kris.kralsei.stream)`
-export const FEATURE_GATES_REVISION = 'dec17-2026-2'
+export const LAST_UPDATE_NOTE = `sorry the feature gates suck`
+export const FEATURE_GATES_REVISION = 'dec18-2026-1'
 
 export const defaultFeatureGates = {
-  [Features.PostThreadKnownLikersEnable]: true,
-  [Features.FollowSortEnable]: true,
-  [Features.FollowingV2Enable]: true,
+  [Features.PostThreadKnownLikersEnable]: false,
+  [Features.PostFeedKnownLikersEnable]: false,
   [Features.AtmosphereScreenEnable]: false,
-  [Features.ShareDestinationsEnable]: true,
-  [Features.PostViewCountsEnable]: true,
-  [Features.PostImageEnable]: true,
+  [Features.PostViewCountsEnable]: false,
+
+  // [Features.PostAtmosphereEmbedEnable]: true,
   [Features.PostEditingEnable]: true,
   [Features.PostEditingNuxEnable]: true,
+  [Features.ShareDestinationsEnable]: true,
+  [Features.PostImageEnable]: true,
   [Features.WebAppQrCardEnable]: true,
-  [Features.PostAtmosphereEmbedEnable]: true,
 } satisfies Partial<Record<Features, boolean>>
 
 export function getFeatureGateChanges(overrides?: Record<string, boolean>) {
@@ -34,7 +34,9 @@ export async function applyDefaultFeatureGates(
   changes: Record<string, boolean>,
 ) {
   const preferences = persisted.readLatest('deltasPreferences')
-  if (preferences?.defaultFeatureGatesUpdateRevision === FEATURE_GATES_REVISION) {
+  if (
+    preferences?.defaultFeatureGatesUpdateRevision === FEATURE_GATES_REVISION
+  ) {
     return
   }
 
