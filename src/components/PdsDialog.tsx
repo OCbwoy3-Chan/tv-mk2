@@ -2,13 +2,14 @@ import {type ReactNode, useState} from 'react'
 import {Image, View} from 'react-native'
 import Svg, {G, Path, Rect} from 'react-native-svg'
 import {Trans, useLingui} from '@lingui/react/macro'
+import {parsePhoneNumberFromString} from 'libphonenumber-js/max'
 
 import {
   getPdsFallbackFaviconUrls,
   isBridgedPdsUrl,
   isBskyPdsUrl,
 } from '#/state/queries/pds-label.util'
-import {useServiceQuery} from '#/state/queries/service'
+import {usePdsVersionQuery, useServiceQuery} from '#/state/queries/service'
 import {atoms as a, useBreakpoints, useTheme} from '#/alf'
 import * as Dialog from '#/components/Dialog'
 import {Database_Filled_Corner0_Rounded as DatabaseIcon} from '#/components/icons/Database'
@@ -99,9 +100,21 @@ export function PdsDialog({
   const description = useServiceQuery(descriptionUrl, {
     enabled: shouldLoadDescription,
   })
+  const {data: version} = usePdsVersionQuery(pdsUrl, shouldLoadDescription)
 
   const contactEmail = description.data?.contact?.email?.trim()
-  const contactSms = (description.data?.contact as any)?.sms?.trim()
+  const contact = description.data?.contact
+  const contactSms =
+    contact && 'sms' in contact && typeof contact.sms === 'string'
+      ? contact.sms.trim()
+      : undefined
+  const smsNumber = contactSms
+    ? parsePhoneNumberFromString(contactSms, {extract: false})
+    : undefined
+  const formattedSms =
+    smsNumber?.countryCallingCode === '1'
+      ? `+1 ${smsNumber.formatNational()}`
+      : smsNumber?.formatInternational() ?? contactSms
   const handleDomains = description.data?.availableUserDomains ?? []
   const inviteCodeRequired = description.data?.inviteCodeRequired
   const phoneRequired = description.data?.phoneVerificationRequired
@@ -209,9 +222,9 @@ export function PdsDialog({
                         </InlineLinkText>}
                         {contactSms && <InlineLinkText
                           to={`sms:${contactSms}`}
-                          label={contactSms}
+                          label={formattedSms ?? contactSms}
                           style={[a.text_md, a.font_semi_bold]}>
-                          {contactSms}
+                          {formattedSms}
                         </InlineLinkText>}
                       </View>
                     }
@@ -259,6 +272,10 @@ export function PdsDialog({
               <Trans>Couldn’t load extra details from this server.</Trans>
             </Text>
           )}
+
+          {shouldLoadDescription && version ? (
+            <DetailItem label={l`Version`} valueText={version} />
+          ) : null}
 
           {!isBridged && (
             <Text

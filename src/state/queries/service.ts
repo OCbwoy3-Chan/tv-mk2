@@ -1,6 +1,7 @@
 import {useQuery} from '@tanstack/react-query'
 
 import {createServiceClient} from '#/lib/lexClient'
+import {createQueryKey} from '#/state/queries/util'
 import {com} from '#/lexicons'
 
 const RQKEY_ROOT = 'service-describe'
@@ -21,6 +22,29 @@ export function useServiceQuery(
       return await client.call(com.atproto.server.describeServer)
     },
     enabled: isValidUrl(serviceUrl) && (opts?.enabled ?? true),
+  })
+}
+
+export function usePdsVersionQuery(serviceUrl: string, enabled: boolean) {
+  return useQuery({
+    queryKey: createQueryKey('pds-version', {serviceUrl}),
+    queryFn: async ({signal}) => {
+      const response = await fetch(new URL('/xrpc/_health', serviceUrl), {
+        signal,
+      })
+      if (!response.ok) return null
+      const data: unknown = await response.json()
+      if (
+        data &&
+        typeof data === 'object' &&
+        'version' in data &&
+        typeof data.version === 'string'
+      ) {
+        return data.version.trim()
+      }
+      return null
+    },
+    enabled: enabled && isValidUrl(serviceUrl),
   })
 }
 
