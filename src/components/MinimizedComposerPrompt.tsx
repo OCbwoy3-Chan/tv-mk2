@@ -305,7 +305,7 @@ function MoveChoice({
       </Prompt.Content>
       <Prompt.Actions>
         <Prompt.Action
-          cta={isReply ? l`Reply` : l`Quote`}
+          cta={l`Open composer`}
           color={choice === 'new' && !canSaveDraft ? 'negative' : 'primary'}
           onPress={
             choice === 'minimized'
