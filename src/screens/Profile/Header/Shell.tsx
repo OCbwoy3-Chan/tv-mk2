@@ -337,6 +337,7 @@ let ProfileHeaderShell = ({
                 size={live.isActive ? 88 : 90}
                 avatar={profile.avatar}
                 did={profile.did}
+                labels={profile.labels}
                 moderation={moderation.ui('avatar')}
                 decoration={decoration}
                 profileShape={profileShape}

@@ -321,6 +321,7 @@ function KnownFollowerAvatar({
         size={size}
         avatar={profile.avatar}
         did={profile.did}
+        labels={profile.labels}
         moderation={moderation.ui('avatar')}
         type={profile.associated?.labeler ? 'labeler' : 'user'}
         decoration={decoration}

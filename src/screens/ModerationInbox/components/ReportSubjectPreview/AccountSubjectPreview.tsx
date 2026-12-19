@@ -47,6 +47,7 @@ export function AccountSubjectPreview({
         size={40}
         avatar={profile.avatar}
         did={profile.did}
+        labels={profile.labels}
         moderation={moderation.ui('avatar')}
       />
     )

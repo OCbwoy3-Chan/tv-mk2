@@ -18,6 +18,7 @@ import {atoms as a, useBreakpoints, useTheme} from '#/alf'
 import * as ToggleButton from '#/components/forms/ToggleButton'
 import {InlineLinkText} from '#/components/Link'
 import {Text} from '#/components/Typography'
+import {ConfigureLabelerFeatures} from '#/deltas/feat/labelerFeatures/Configure'
 import {CircleInfo_Stroke2_Corner0_Rounded as CircleInfo} from '../icons/CircleInfo'
 
 export function Outer({children}: React.PropsWithChildren<{}>) {
@@ -237,7 +238,9 @@ export function LabelerLabelPreference({
 
   return (
     <Outer>
-      <Content name={labelStrings.name} description={labelStrings.description}>
+      <Content
+        name={labelStrings.name}
+        description={labelStrings.description}>
         {cantConfigure && (
           <View style={[a.flex_row, a.gap_xs, a.align_center, a.mt_xs]}>
             <CircleInfo size="sm" fill={t.atoms.text_contrast_high.color} />
@@ -267,6 +270,14 @@ export function LabelerLabelPreference({
         )}
       </Content>
 
+      {labelerDid && (
+        <ConfigureLabelerFeatures
+          did={labelerDid}
+          name={labelStrings.name}
+          definition={labelDefinition}
+          preference={pref}
+        />
+      )}
       {showConfig && (
         <>
           {cantConfigure ? (

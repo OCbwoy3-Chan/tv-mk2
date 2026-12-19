@@ -7,6 +7,8 @@ import {useHiddenPosts, useLabelDefinitions} from '#/state/preferences'
 import {useIgnoredAppLabelers} from '#/state/preferences/ignored-app-labelers'
 import {DEFAULT_LOGGED_OUT_LABEL_PREFERENCES} from '#/state/queries/preferences/const'
 import {useSession} from '#/state/session'
+import {applyLabelerFeatures} from '#/deltas/feat/labelerFeatures/moderation'
+import {useDeltasPreferences} from '#/deltas/preferences'
 import {usePreferencesQuery} from '../queries/preferences'
 
 export const moderationOptsContext = createContext<ModerationOpts | undefined>(
@@ -42,13 +44,14 @@ export function Provider({children}: PropsWithChildren<{}>) {
   const hiddenPosts = useHiddenPosts() // TODO move this into pds-stored prefs
   const ignoredAppLabelers = useIgnoredAppLabelers()
 
+  const {labelerFeatures} = useDeltasPreferences()
   const userDid = currentAccount?.did
   const moderationPrefs = prefs.data?.moderationPrefs
   const value = useMemo<ModerationOpts | undefined>(() => {
     if (!moderationPrefs) {
       return undefined
     }
-    return {
+    return applyLabelerFeatures({
       userDid,
       prefs: {
         ...moderationPrefs,
@@ -67,8 +70,8 @@ export function Provider({children}: PropsWithChildren<{}>) {
           []) as ModerationOpts['prefs']['hiddenPosts'],
       },
       labelDefs,
-    }
-  }, [userDid, labelDefs, moderationPrefs, hiddenPosts, ignoredAppLabelers])
+    }, labelerFeatures)
+  }, [userDid, labelDefs, moderationPrefs, hiddenPosts, ignoredAppLabelers, labelerFeatures])
 
   return (
     <moderationOptsContext.Provider value={value}>

@@ -1089,6 +1089,7 @@ function Overlay({
                       type="user"
                       avatar={post.author.avatar}
                       did={post.author.did}
+                      labels={post.author.labels}
                       size={32}
                     />
                     <View style={[a.flex_1]}>

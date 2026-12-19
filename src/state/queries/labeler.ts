@@ -183,6 +183,11 @@ export function useLabelerSubscriptionMutation() {
       await queryClient.invalidateQueries({
         queryKey: preferencesQueryKey,
       })
+      // Existing views need fresh labels from the newly configured AppView.
+      await queryClient.invalidateQueries({
+        predicate: query =>
+          ['profile', 'profiles', 'post', 'post-feed', 'post-thread-v2', 'search-posts'].includes(String(query.queryKey[0])),
+      })
     },
   })
 }

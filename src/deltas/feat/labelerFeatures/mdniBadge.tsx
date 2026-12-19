@@ -1,41 +1,26 @@
 import {Pressable, type StyleProp, View, type ViewStyle} from 'react-native'
 import {Image} from 'expo-image'
 import {Trans, useLingui} from '@lingui/react/macro'
-import {useQuery} from '@tanstack/react-query'
 
 import {atoms as a, web} from '#/alf'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {Text} from '#/components/Typography'
-import {fetchMdniLabel} from '#/deltas/feat/mdni/labeler'
-import {MdniAvatarLongPress} from '#/deltas/feat/mdni/MdniAvatarLongPress'
+import {MdniAvatarLongPress} from '#/deltas/feat/labelerFeatures/MdniAvatarLongPress'
 import {IS_WEB} from '#/env'
-import {STALE} from '#/state/queries'
-import {createQueryKey} from '#/state/queries/util'
 
 export function MdniBadge({
-  did,
   size,
   hasAlert,
   style,
   children,
 }: React.PropsWithChildren<{
-  did: string
   size: number
   hasAlert: boolean
   style: StyleProp<ViewStyle>
 }>) {
   const {t: l} = useLingui()
   const control = Dialog.useDialogControl()
-  const {data: expiresAt} = useQuery({
-    queryKey: createQueryKey('mdniLabel', {did}),
-    queryFn: () => fetchMdniLabel(did),
-    staleTime: STALE.MINUTES.FIVE,
-  })
-  const showBadge = !!expiresAt && expiresAt > Date.now()
-
-  if (!showBadge) return <View style={style}>{children}</View>
-
   const width = Math.min(32, Math.max(16, Math.round(size * 0.4)))
   const label = l`Minors do not interact`
   const hint = l`Show information about this badge`

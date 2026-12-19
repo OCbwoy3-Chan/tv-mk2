@@ -1178,6 +1178,7 @@ function StoryAvatar({
     <UserAvatar
       avatar={author.avatar}
       did={author.did}
+      labels={author.labels}
       type={author.associated?.labeler ? 'labeler' : 'user'}
       moderation={moderation?.ui('avatar')}
       size={size}

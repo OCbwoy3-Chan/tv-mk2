@@ -188,6 +188,7 @@ function ReactionRow({
         <UserAvatar
           avatar={profile.avatar}
           did={profile.did}
+          labels={profile.labels}
           size={42}
           type="user"
           hideLiveBadge

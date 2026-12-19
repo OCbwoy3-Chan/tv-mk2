@@ -1,5 +1,7 @@
 import {z} from 'zod'
 
+import {labelerFeaturesSchema} from '#/deltas/feat/labelerFeatures/config'
+
 export const deltasPreferencesZodSchema = z
   .object({
     // FEATURE GATES REVISION. DO NOT CHANGE. UPDATE defaultFeatureGates.ts instead
@@ -9,7 +11,7 @@ export const deltasPreferencesZodSchema = z
     showBlockedMessages: z.boolean().optional(),
     showHiddenList: z.boolean().optional(),
     hidePolitics: z.boolean().optional(),
-    showMdniBadge2: z.boolean().optional(),
+    labelerFeatures: labelerFeaturesSchema.optional(),
     showTealNowPlaying: z.boolean().optional(),
     showAddDazzleButton: z.boolean().optional(),
     evenMoreCustomizablePostTids: z.boolean().optional(),

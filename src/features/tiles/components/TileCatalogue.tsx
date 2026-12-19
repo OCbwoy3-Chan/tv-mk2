@@ -12,6 +12,7 @@ import {Check_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Che
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
 import {VerificationCheck} from '#/components/verification/VerificationCheck'
+import {useVerificationPresentation} from '#/deltas/feat/labelerFeatures/verification'
 import {useTileInstallToggle} from '../actions'
 import {type TileAuthor, useTileAuthor} from '../author'
 import {
@@ -99,6 +100,9 @@ function LoadError({message, onRetry}: {message: string; onRetry: () => void}) {
 function ByLine({author}: {author: TileAuthor | undefined}) {
   const t = useTheme()
   const profile = author?.profile
+  const presentation = useVerificationPresentation(profile && {...profile, verification: author?.verification ?? profile.verification})
+  const genuine = presentation.genuineProfile?.verification
+  const showTrusted = author?.trusted && (!presentation.removed || genuine?.verifiedStatus === 'valid' || genuine?.trustedVerifierStatus === 'valid')
   if (!profile) {
     // The line keeps its height while the profile loads, so nothing jumps.
     return <View style={{height: 17}} />
@@ -119,7 +123,7 @@ function ByLine({author}: {author: TileAuthor | undefined}) {
         ]}>
         {name}
       </Text>
-      {author.trusted && (
+      {(showTrusted || presentation.showLocal) && (
         <VerificationCheck
           width={11}
           fill={t.palette.primary_500}

@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import {type z} from 'zod'
 
 import * as persisted from '#/state/persisted'
+import {type LabelerFeatures} from '#/deltas/feat/labelerFeatures/config'
 import {type deltasPreferencesZodSchema} from '#/deltas/preferencesSchema'
 
 type DeltasPreferences = {
@@ -9,7 +10,7 @@ type DeltasPreferences = {
   featureGateUpdatesEnabled: boolean
   showBlockedMessages: boolean
   showHiddenList: boolean
-  showMdniBadge2: boolean
+  labelerFeatures: LabelerFeatures
   showTealNowPlaying: boolean
   showAddDazzleButton: boolean
   evenMoreCustomizablePostTids: boolean
@@ -41,7 +42,7 @@ const defaults: DeltasPreferences = {
   featureGateUpdatesEnabled: true,
   showBlockedMessages: true,
   showHiddenList: true,
-  showMdniBadge2: false,
+  labelerFeatures: {},
   showTealNowPlaying: true,
   showAddDazzleButton: false,
   evenMoreCustomizablePostTids: false,

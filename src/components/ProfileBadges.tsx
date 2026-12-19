@@ -24,13 +24,13 @@ import * as Dialog from '#/components/Dialog'
 import {PdsBadgeIcon, PdsDialog} from '#/components/PdsDialog'
 import {isPetAccount, PetBadge, PetBadgeButton} from '#/components/PetBadge'
 import {useSimpleVerificationState} from '#/components/verification'
-import {verificationBadges} from '#/components/verification/badges'
 import {VerificationCheck} from '#/components/verification/VerificationCheck'
 import {VerificationCheckButton} from '#/components/verification/VerificationCheckButton'
 import {verifierColor} from '#/components/verification/verifier-color'
 import {KinBadge} from '#/deltas/feat/badges/kin'
 import {hasPremiumBadge, VipBadge} from '#/deltas/feat/badges/vip'
 import {getKinBadge} from '#/deltas/feat/kinBadges'
+import {presentationBadges, useVerificationPresentation} from '#/deltas/feat/labelerFeatures/verification'
 import {IS_WEB} from '#/env'
 import type * as bsky from '#/types/bsky'
 import {BetaBadge, BetaBadgeButton} from './BetaBadge'
@@ -116,7 +116,9 @@ export function ProfileBadgesFromProfileShadow({
   const t = useTheme()
   const shadowed = useDeerVerificationProfileOverlay(profile)
   const {perVerifierBadges} = useDeerVerification()
-  const verification = useSimpleVerificationState({profile: shadowed})
+  const presentation = useVerificationPresentation(shadowed)
+  const genuineProfile = presentation.genuineProfile ?? shadowed
+  const verification = useSimpleVerificationState({profile: genuineProfile})
   const pdsLabelEnabled = usePdsLabelEnabled()
   const hideBskyPds = usePdsLabelHideBskyPds()
   const isBskyHandle =
@@ -151,7 +153,7 @@ export function ProfileBadgesFromProfileShadow({
   const cakeDayTick = useTickEveryMinute(isCakeDay(shadowed.createdAt))
   const showCake = cakeDayTick > 0 && isCakeDay(shadowed.createdAt, cakeDayTick)
   const badgeVisibility = [
-    verification.showBadge,
+    verification.showBadge || presentation.showLocal,
     isBetaBadgeVisible,
     isBotAccount(shadowed),
     isPetAccount(shadowed),
@@ -218,7 +220,10 @@ export function ProfileBadgesFromProfileShadow({
       {interactive ? (
         <>
           <VerificationCheckButton
-            profile={shadowed}
+            profile={genuineProfile}
+            localVerifications={presentation.localVerifications}
+            showLocal={presentation.showLocal}
+            revoked={presentation.removed}
             width={verificationIconWidth}
             hitSlop={hitSlops[0]}
           />
@@ -246,8 +251,7 @@ export function ProfileBadgesFromProfileShadow({
         </>
       ) : (
         <>
-          {verification.showBadge &&
-            verificationBadges(shadowed, !!perVerifierBadges).map(badge => (
+          {presentationBadges(genuineProfile, !!perVerifierBadges, verification.showBadge, presentation.localVerifications, presentation.showLocal).map(badge => (
               <VerificationCheck
                 key={
                   badge.kind === 'verifier'
@@ -266,7 +270,7 @@ export function ProfileBadgesFromProfileShadow({
                 }
                 width={verificationIconWidth}
               />
-            ))}
+          ))}
           {showBetaBadge ? (
             <BetaBadge
               profile={shadowed}

@@ -210,6 +210,7 @@ export function Avatar({
       size={size}
       avatar={profile.avatar}
       did={profile.did}
+      labels={profile.labels}
       type={profile.associated?.labeler ? 'labeler' : 'user'}
       moderation={moderation.ui('avatar')}
       live={liveOverride ?? live}

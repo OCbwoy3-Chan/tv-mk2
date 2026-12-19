@@ -184,6 +184,7 @@ export function ComposerPrompt() {
       <UserAvatar
         avatar={profile.avatar}
         did={profile.did}
+        labels={profile.labels}
         size={42}
         type={profile.associated?.labeler ? 'labeler' : 'user'}
       />

@@ -67,6 +67,7 @@ export function MessagesListInfoPanel({
         size={88}
         avatar={profile?.avatar}
         did={profile?.did}
+        labels={profile?.labels}
         decoration={decoration}
         profileShape={profileShape}
       />

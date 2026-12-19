@@ -70,13 +70,14 @@ import {
   useAvatarDecoration,
   useAvatarShape,
 } from '#/deltas/feat/avatarDecorations'
-import {MdniBadge} from '#/deltas/feat/mdni/mdniBadge'
-import {useDeltasPreferences} from '#/deltas/preferences'
+import {useMdniBadge} from '#/deltas/feat/labelerFeatures/hooks'
+import {MdniBadge} from '#/deltas/feat/labelerFeatures/mdniBadge'
 import {IS_ANDROID, IS_NATIVE, IS_WEB, IS_WEB_TOUCH_DEVICE} from '#/env'
 import {useActorStatus} from '#/features/liveNow'
 import {LiveIndicator} from '#/features/liveNow/components/LiveIndicator'
 import {LiveStatusDialog} from '#/features/liveNow/components/LiveStatusDialog'
 import {accentForeground} from '#/features/themes/accentForeground'
+import {type com} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
 
 export function getSquareAvatarRadius(
@@ -100,6 +101,7 @@ interface BaseUserAvatarProps {
 interface UserAvatarProps extends BaseUserAvatarProps {
   type: UserAvatarType
   did?: string
+  labels?: com.atproto.label.defs.Label[]
   moderation?: ModerationUI
   usePlainRNImage?: boolean
   noBorder?: boolean
@@ -301,7 +303,7 @@ let UserAvatar = ({
   shape: overrideShape,
   size,
   avatar,
-  did,
+  labels,
   moderation,
   usePlainRNImage = false,
   onLoad,
@@ -315,7 +317,7 @@ let UserAvatar = ({
 }: UserAvatarProps): React.ReactNode => {
   const t = useTheme()
 
-  const {showMdniBadge2} = useDeltasPreferences()
+  const showMdniBadge = useMdniBadge(labels)
   const enableSquareAvatars = useEnableSquareAvatars()
   const avishapeforce =
     enableSquareAvatars === 'sharp'
@@ -511,8 +513,8 @@ let UserAvatar = ({
     </>
   )
 
-  return showMdniBadge2 && did ? (
-    <MdniBadge did={did} size={size} hasAlert={!!alert} style={containerStyle}>
+  return showMdniBadge ? (
+    <MdniBadge size={size} hasAlert={!!alert} style={containerStyle}>
       {contents}
     </MdniBadge>
   ) : (
@@ -799,6 +801,7 @@ let PreviewableUserAvatar = ({
     <UserAvatar
       avatar={profile.avatar}
       did={profile.did}
+      labels={profile.labels}
       moderation={moderation}
       type={profile.associated?.labeler ? 'labeler' : 'user'}
       live={status.isActive || live}

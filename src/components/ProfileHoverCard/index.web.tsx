@@ -626,6 +626,7 @@ function Inner({
             size={64}
             avatar={profile.avatar}
             did={profile.did}
+            labels={profile.labels}
             type={isLabeler ? 'labeler' : 'user'}
             moderation={moderation.ui('avatar')}
             decoration={decoration}

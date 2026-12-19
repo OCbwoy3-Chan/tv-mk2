@@ -17,19 +17,23 @@ import {
   LabelsDialog,
   useLabelsDialogControl,
 } from '#/components/moderation/LabelsDialog'
+import {useLabelPresentation, usePostLabelContext} from '#/deltas/feat/labelerFeatures/hooks'
 import {type app, type com} from '#/lexicons'
 
 export function LabelsOnMe({
   type = 'account',
+  labelContext = 'account',
   labels,
   size,
   style,
 }: {
   type?: 'account' | 'content'
+  labelContext?: 'account' | 'feed' | 'thread'
   labels: com.atproto.label.defs.Label[] | undefined
   size?: ButtonSize
   style?: StyleProp<ViewStyle>
 }) {
+  const {visible} = useLabelPresentation(labelContext)
   const {_} = useLingui()
   const {currentAccount} = useSession()
   const control = useLabelsDialogControl()
@@ -37,7 +41,7 @@ export function LabelsOnMe({
   if (!labels || !currentAccount) {
     return null
   }
-  labels = filterUserFacingLabels(labels, currentAccount.did)
+  labels = filterUserFacingLabels(labels, currentAccount.did).filter(visible)
   if (!labels.length) {
     return null
   }
@@ -78,15 +82,18 @@ export function LabelsOnMe({
 export function LabelsOnMyPost({
   post,
   style,
+  labelContext,
 }: {
+  labelContext?: 'feed' | 'thread'
   post: app.bsky.feed.defs.PostView
   style?: StyleProp<ViewStyle>
 }) {
+  const postContext = usePostLabelContext()
   const {currentAccount} = useSession()
   if (post.author.did !== currentAccount?.did) {
     return null
   }
   return (
-    <LabelsOnMe type="content" labels={post.labels} size="tiny" style={style} />
+    <LabelsOnMe labelContext={labelContext ?? postContext} type="content" labels={post.labels} size="tiny" style={style} />
   )
 }

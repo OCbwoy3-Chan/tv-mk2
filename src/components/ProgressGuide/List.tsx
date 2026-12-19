@@ -174,6 +174,7 @@ function StackedAvatars({follows}: {follows?: bsky.profile.AnyProfileView[]}) {
                 size={avatarSize - 2}
                 avatar={follow.avatar}
                 did={follow.did}
+                labels={follow.labels}
                 noBorder
               />
             </View>

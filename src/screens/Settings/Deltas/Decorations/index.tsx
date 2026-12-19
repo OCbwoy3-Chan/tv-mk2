@@ -115,6 +115,7 @@ function DecorationsSettings() {
           size={80}
           avatar={profile?.avatar}
           did={profile?.did}
+          labels={profile?.labels}
           decoration={DECORATION_FRAMES.find(f => f.id === selected.avatar)}
           profileShape={selected.avatarShape}
         />

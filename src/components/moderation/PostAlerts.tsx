@@ -16,12 +16,14 @@ import {
 } from '#/components/moderation/LabelsDialog'
 import {ModerationLabels} from '#/components/moderation/ModerationLabels'
 import * as Pills from '#/components/Pills'
+import {useLabelPresentation, usePostLabelContext} from '#/deltas/feat/labelerFeatures/hooks'
 import {type app, type com} from '#/lexicons'
 
 export function PostAlerts({
   post,
   modui,
   view = 'compact',
+  labelContext,
   style,
   additionalCauses,
 }: {
@@ -33,16 +35,20 @@ export function PostAlerts({
    * keep the alerts minimal.
    */
   view?: 'expanded' | 'compact'
+  labelContext?: 'feed' | 'thread'
   includeMute?: boolean
   style?: StyleProp<ViewStyle>
   additionalCauses?: ModerationCause[] | Pills.AppModerationCause[]
 }) {
+  const postContext = usePostLabelContext()
+  const context = labelContext ?? postContext
+  const {visible, visibleCause} = useLabelPresentation(context)
   const {currentAccount} = useSession()
   const size: Pills.CommonProps['size'] = view === 'expanded' ? 'lg' : 'sm'
 
   // Align the first small pill's icon with the post text.
   const pillInset = size === 'sm' ? 3 : 0
-  const causes = [...modui.alerts, ...modui.informs].filter(unique)
+  const causes = [...modui.alerts, ...modui.informs].filter(unique).filter(visibleCause)
   /*
    * The "+n" pill surfaces labels for the author to review and appeal, so it
    * only applies when the viewer is the author, and only in expanded views.
@@ -71,7 +77,7 @@ export function PostAlerts({
   const additionalLabels = filterUserFacingLabels(
     allLabels,
     currentAccount?.did,
-  ).filter(label =>
+  ).filter(visible).filter(label =>
     shownCauses.every(
       cause =>
         cause.type !== 'label' ||
@@ -82,8 +88,7 @@ export function PostAlerts({
   )
 
   if (
-    !modui.alert &&
-    !modui.inform &&
+    !causes.length &&
     !additionalCauses?.length &&
     !additionalLabels.length
   ) {
@@ -93,7 +98,7 @@ export function PostAlerts({
   return (
     <Pills.Row size={size} style={[{marginLeft: -pillInset}, style]}>
       {causes.length > 0 && (
-        <ModerationLabels causes={causes} size={size} postInset={pillInset} />
+        <ModerationLabels labelContext={context} causes={causes} size={size} postInset={pillInset} />
       )}
       {additionalCauses?.map(cause => (
         <Pills.Label

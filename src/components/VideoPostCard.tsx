@@ -95,6 +95,7 @@ export function VideoPostCard({
             size={20}
             avatar={post.author.avatar}
             did={post.author.did}
+            labels={post.author.labels}
           />
           <MediaInsetBorder />
         </View>
@@ -308,6 +309,7 @@ export function VideoPostCardTextPlaceholder({
                 size={20}
                 avatar={author.avatar}
                 did={author.did}
+                labels={author.labels}
               />
               <MediaInsetBorder />
             </View>
@@ -499,6 +501,7 @@ export function CompactVideoPostCard({
                     size={24}
                     avatar={post.author.avatar}
                   did={post.author.did}
+                  labels={post.author.labels}
                   />
                   <MediaInsetBorder />
                 </View>

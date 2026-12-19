@@ -21,6 +21,7 @@ import {ListFooter} from '#/components/Lists'
 import {Loader} from '#/components/Loader'
 import {LabelerLabelPreference} from '#/components/moderation/LabelPreference'
 import {Text} from '#/components/Typography'
+import {ConfigureLabelerFeatures} from '#/deltas/feat/labelerFeatures/Configure'
 import {IS_NATIVE} from '#/env'
 import {type app} from '#/lexicons'
 import {ErrorState} from '../ErrorState'
@@ -202,6 +203,12 @@ export function LabelerListHeader({
           warn, and categorize the network.
         </Trans>
       </Text>
+      <View style={[a.mt_sm, a.flex_row, a.align_center]}>
+        <ConfigureLabelerFeatures
+          did={labelerInfo.creator.did}
+          name={labelerInfo.creator.displayName || labelerInfo.creator.handle}
+        />
+      </View>
       {labelerInfo?.creator.viewer?.blocking ? (
         <View style={[a.flex_row, a.gap_sm, a.align_center, a.mt_md]}>
           <CircleInfo size="sm" fill={t.atoms.text_contrast_medium.color} />

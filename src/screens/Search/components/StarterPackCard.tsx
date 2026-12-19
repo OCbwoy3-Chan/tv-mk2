@@ -218,6 +218,7 @@ export function AvatarStack({
                   size={size}
                   avatar={item.profile.avatar}
                   did={item.profile.did}
+                  labels={item.profile.labels}
                   type={item.profile.associated?.labeler ? 'labeler' : 'user'}
                   moderation={item.moderation.ui('avatar')}
                   style={[a.absolute, a.inset_0]}
