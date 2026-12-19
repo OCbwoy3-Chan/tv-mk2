@@ -6,7 +6,12 @@ import {pollHasContent} from '#/lib/api/poll'
 import {logger} from '#/logger'
 import {type ComposerOpts} from '#/state/shell/composer'
 import {type ComposerState} from '#/view/com/composer/state/composer'
-import {decodeRecovery, encodeRecovery, type Recovery} from './codec'
+import {
+  decodeRecovery,
+  encodeRecovery,
+  mediaUrlKeys,
+  type Recovery,
+} from './codec'
 
 const STORAGE_KEY = 'composerRecovery'
 const mediaStore = createStore('bsky-composer-recovery', 'media')
@@ -14,10 +19,10 @@ type Snapshot = {id: string; raw: string}
 type Media = Record<string, Blob>
 let recovery: Recovery | undefined
 let snapshot: Snapshot | undefined
-const mediaCopies = new Map<string, Promise<void>>()
+const mediaCopies = new Set<string>()
+let mediaKeys = new Map<string, string>()
 let fileUrls = new WeakMap<File, string>()
 const ownedUrls = new Set<string>()
-const mediaUrlKeys = new Set(['uri', 'path', 'playlistUri'])
 
 export function readRecovery(
   did: string,
@@ -67,33 +72,54 @@ export function saveRecovery(
     state,
   }
   try {
+    /*
+     * The web picker and clipboard supply data URLs. Even a few images can
+     * fill sessionStorage, blocking every later edit (including alt text).
+     * Keep only this snapshot's URLs alive and reuse their IndexedDB keys.
+     */
+    const nextKeys = new Map<string, string>()
+    function serializeMediaUrl(url: string) {
+      if (!url.startsWith('data:') && !url.startsWith('blob:')) return url
+      const key =
+        nextKeys.get(url) ??
+        mediaKeys.get(url) ??
+        (url.startsWith('data:') ? `blob:recovery-${nanoid()}` : url)
+      nextKeys.set(url, key)
+      return key
+    }
     const saved = {
       id: snapshot?.id ?? readSnapshot()?.id ?? nanoid(),
-      raw: encodeRecovery(opts, state, file => {
-        let uri = fileUrls.get(file)
-        if (!uri) {
-          uri = URL.createObjectURL(file)
-          fileUrls.set(file, uri)
-          ownedUrls.add(uri)
-        }
-        return {
-          $type: 'witchsky.composer.file',
-          uri,
-          name: file.name,
-          type: file.type,
-          lastModified: file.lastModified,
-        }
-      }),
+      raw: encodeRecovery(
+        opts,
+        state,
+        file => {
+          let uri = fileUrls.get(file)
+          if (!uri) {
+            uri = URL.createObjectURL(file)
+            fileUrls.set(file, uri)
+            ownedUrls.add(uri)
+          }
+          return {
+            $type: 'witchsky.composer.file',
+            uri,
+            name: file.name,
+            type: file.type,
+            lastModified: file.lastModified,
+          }
+        },
+        serializeMediaUrl,
+      ),
     }
+    mediaKeys = nextKeys
     snapshot = saved
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
-    for (const url of blobUrls(saved.raw)) {
-      if (mediaCopies.has(url)) continue
-      const copy = cacheMedia(saved.id, url).catch(error => {
-        mediaCopies.delete(url)
+    for (const [url, key] of nextKeys) {
+      if (mediaCopies.has(key)) continue
+      mediaCopies.add(key)
+      void cacheMedia(saved.id, url, key).catch(error => {
+        mediaCopies.delete(key)
         logger.error('Failed to cache composer media', {safeMessage: error})
       })
-      mediaCopies.set(url, copy)
     }
   } catch (error) {
     logger.error('Failed to cache composer', {safeMessage: error})
@@ -117,6 +143,7 @@ export function clearRecovery(_did: string): void {
   const saved = snapshot ?? readSnapshot()
   snapshot = undefined
   mediaCopies.clear()
+  mediaKeys.clear()
   for (const url of ownedUrls) URL.revokeObjectURL(url)
   ownedUrls.clear()
   fileUrls = new WeakMap()
@@ -164,15 +191,15 @@ function blobUrls(raw: string) {
   return urls
 }
 
-async function cacheMedia(id: string, url: string) {
+async function cacheMedia(id: string, url: string, key: string) {
   const response = await fetch(url)
   if (!response.ok) throw new Error('Failed to read composer media')
   const blob = await response.blob()
-  if (snapshot?.id !== id || !blobUrls(snapshot.raw).has(url)) {
-    mediaCopies.delete(url)
+  if (snapshot?.id !== id || mediaKeys.get(url) !== key) {
+    mediaCopies.delete(key)
     return
   }
-  await update<Media>(id, previous => ({...previous, [url]: blob}), mediaStore)
+  await update<Media>(id, previous => ({...previous, [key]: blob}), mediaStore)
 }
 
 async function restoreMedia(saved: Snapshot): Promise<Recovery | undefined> {
@@ -185,6 +212,10 @@ async function restoreMedia(saved: Snapshot): Promise<Recovery | undefined> {
       if (media?.[url]) {
         const restoredUrl = URL.createObjectURL(media[url])
         ownedUrls.add(restoredUrl)
+        // A remount saves immediately. Keep the durable key rather than
+        // pointing the snapshot at a new blob that still needs copying.
+        mediaKeys.set(restoredUrl, url)
+        mediaCopies.add(url)
         urls.set(url, restoredUrl)
         files.set(restoredUrl, media[url])
       }

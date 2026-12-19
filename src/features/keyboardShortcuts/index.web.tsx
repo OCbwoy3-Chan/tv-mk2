@@ -114,6 +114,7 @@ export function KeyboardShortcuts() {
     element: HTMLElement
     key: string | undefined
     path: string
+    resume?: IntersectionObserver
   }>(undefined)
   const feedReturnTargetsRef = useRef<FeedReturnTarget[]>([])
   const [announcement, setAnnouncement] = useState('')
@@ -128,6 +129,10 @@ export function KeyboardShortcuts() {
   }
 
   const clearSelection = useNonReactiveCallback((updateAnnouncement = true) => {
+    if (lastTargetRef.current?.resume) {
+      lastTargetRef.current.resume.disconnect()
+      lastTargetRef.current = undefined
+    }
     const selected = selectedPostRef.current
     if (!selected) return false
 
@@ -205,15 +210,22 @@ export function KeyboardShortcuts() {
   const moveSelection = useNonReactiveCallback((direction: 1 | -1) => {
     const posts = getNavigablePosts()
     if (posts.length === 0) return false
+    if (lastTargetRef.current?.resume) {
+      const last = findLastTarget(posts)
+      if (last) {
+        selectPost(last, false)
+        return true
+      }
+      clearSelection()
+    }
     syncCurrentPost()
 
     let selected = selectedPostRef.current
     let currentIndex = selected ? posts.indexOf(selected) : -1
     if (!selected || !isPostVisible(selected) || currentIndex < 0) {
       /*
-       * Carry on from the last selected item while it's still in view, e.g.
-       * after escape or when the list re-rendered it, rather than starting
-       * over from what happens to be in view mid-scroll
+       * If the list replaced the selected element, continue from its
+       * replacement rather than starting over mid-scroll.
        */
       const last = findLastTarget(posts)
       if (last) {
@@ -690,7 +702,18 @@ export function KeyboardShortcuts() {
       }
 
       if (key === 'Escape') {
-        if (clearSelection()) consume(event)
+        if (!selectedPostRef.current) return
+        clearSelection()
+        consume(event)
+        const last = lastTargetRef.current
+        if (!last) return
+
+        // Forget the post even if it scrolls back into view before the next j/k.
+        last.resume = new IntersectionObserver(entries => {
+          if (lastTargetRef.current !== last) return
+          if (entries.some(entry => !entry.isIntersecting)) clearSelection()
+        })
+        last.resume.observe(last.element)
         return
       }
 

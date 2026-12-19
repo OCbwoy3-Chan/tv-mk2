@@ -11,9 +11,10 @@ import {
 import {useSession} from '#/state/session'
 import {atoms as a} from '#/alf'
 import {
-  LabelsOnMeDialog,
-  useLabelsOnMeDialogControl,
-} from '#/components/moderation/LabelsOnMeDialog'
+  LabelsDialog,
+  useLabelsDialogControl,
+} from '#/components/moderation/LabelsDialog'
+import {ModerationLabels} from '#/components/moderation/ModerationLabels'
 import * as Pills from '#/components/Pills'
 import {type app, type com} from '#/lexicons'
 
@@ -39,8 +40,9 @@ export function PostAlerts({
   const {currentAccount} = useSession()
   const size: Pills.CommonProps['size'] = view === 'expanded' ? 'lg' : 'sm'
 
-  const alerts = modui.alerts.filter(unique)
-  const informs = modui.informs.filter(unique)
+  // Align the first small pill's icon with the post text.
+  const pillInset = size === 'sm' ? 3 : 0
+  const causes = [...modui.alerts, ...modui.informs].filter(unique)
   /*
    * The "+n" pill surfaces labels for the author to review and appeal, so it
    * only applies when the viewer is the author, and only in expanded views.
@@ -65,7 +67,7 @@ export function PostAlerts({
    * whether as an alert, an inform, or a blur handled by ContentHider - should
    * not be repeated in the "+n" pill.
    */
-  const shownCauses = [...alerts, ...informs, ...modui.blurs]
+  const shownCauses = [...causes, ...modui.blurs]
   const additionalLabels = filterUserFacingLabels(
     allLabels,
     currentAccount?.did,
@@ -89,23 +91,10 @@ export function PostAlerts({
   }
 
   return (
-    <Pills.Row size={size} style={[size === 'sm' && {marginLeft: -3}, style]}>
-      {alerts.map(cause => (
-        <Pills.Label
-          key={getModerationCauseKey(cause)}
-          cause={cause}
-          size={size}
-          noBg={size === 'sm'}
-        />
-      ))}
-      {informs.map(cause => (
-        <Pills.Label
-          key={getModerationCauseKey(cause)}
-          cause={cause}
-          size={size}
-          noBg={size === 'sm'}
-        />
-      ))}
+    <Pills.Row size={size} style={[{marginLeft: -pillInset}, style]}>
+      {causes.length > 0 && (
+        <ModerationLabels causes={causes} size={size} postInset={pillInset} />
+      )}
       {additionalCauses?.map(cause => (
         <Pills.Label
           key={getModerationCauseKey(cause)}
@@ -119,9 +108,7 @@ export function PostAlerts({
           labels={additionalLabels}
           size={size}
           hasPrecedingPills={
-            alerts.length > 0 ||
-            informs.length > 0 ||
-            (additionalCauses?.length ?? 0) > 0
+            causes.length > 0 || (additionalCauses?.length ?? 0) > 0
           }
         />
       ) : null}
@@ -143,11 +130,11 @@ function AdditionalLabels({
   hasPrecedingPills: boolean
 }) {
   const {t: l} = useLingui()
-  const control = useLabelsOnMeDialogControl()
+  const control = useLabelsDialogControl()
 
   return (
     <View style={[a.flex_row]}>
-      <LabelsOnMeDialog control={control} labels={labels} type="content" />
+      <LabelsDialog control={control} labels={labels} type="content" />
 
       <Pills.LabelBase
         label={l`${plural(labels.length, {

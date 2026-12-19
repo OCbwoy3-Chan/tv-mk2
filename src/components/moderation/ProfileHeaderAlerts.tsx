@@ -1,7 +1,8 @@
 import {type StyleProp, type ViewStyle} from 'react-native'
 import {type ModerationDecision} from '@bsky/sdk/moderation'
 
-import {getModerationCauseKey, unique} from '#/lib/moderation'
+import {unique} from '#/lib/moderation'
+import {ModerationLabels} from '#/components/moderation/ModerationLabels'
 import * as Pills from '#/components/Pills'
 import type * as bsky from '#/types/bsky'
 
@@ -23,20 +24,12 @@ export function ProfileHeaderAlerts({
 
   return (
     <Pills.Row size="lg" style={style}>
-      {modui.alerts.filter(unique).map(cause => (
-        <Pills.Label
+      {(modui.alert || modui.inform) && (
+        <ModerationLabels
+          causes={[...modui.alerts, ...modui.informs].filter(unique)}
           size="lg"
-          key={getModerationCauseKey(cause)}
-          cause={cause}
         />
-      ))}
-      {modui.informs.filter(unique).map(cause => (
-        <Pills.Label
-          size="lg"
-          key={getModerationCauseKey(cause)}
-          cause={cause}
-        />
-      ))}
+      )}
       {mutedOnlyReposts && <Pills.MutedOnlyReposts size="lg" />}
     </Pills.Row>
   )

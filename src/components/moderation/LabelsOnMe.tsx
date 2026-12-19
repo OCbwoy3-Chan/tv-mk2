@@ -14,9 +14,9 @@ import {
 } from '#/components/Button'
 import {CircleInfo_Stroke2_Corner0_Rounded as CircleInfo} from '#/components/icons/CircleInfo'
 import {
-  LabelsOnMeDialog,
-  useLabelsOnMeDialogControl,
-} from '#/components/moderation/LabelsOnMeDialog'
+  LabelsDialog,
+  useLabelsDialogControl,
+} from '#/components/moderation/LabelsDialog'
 import {type app, type com} from '#/lexicons'
 
 export function LabelsOnMe({
@@ -32,7 +32,7 @@ export function LabelsOnMe({
 }) {
   const {_} = useLingui()
   const {currentAccount} = useSession()
-  const control = useLabelsOnMeDialogControl()
+  const control = useLabelsDialogControl()
 
   if (!labels || !currentAccount) {
     return null
@@ -44,7 +44,7 @@ export function LabelsOnMe({
 
   return (
     <View style={[a.flex_row, style]}>
-      <LabelsOnMeDialog control={control} labels={labels} type={type} />
+      <LabelsDialog control={control} labels={labels} type={type} />
 
       <Button
         variant="solid"

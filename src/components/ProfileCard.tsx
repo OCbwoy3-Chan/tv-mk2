@@ -10,7 +10,6 @@ import {moderateProfile, type ModerationOpts} from '@bsky/sdk/moderation'
 import {RichText as RichTextApi} from '@bsky/sdk/richtext'
 import {useLingui} from '@lingui/react/macro'
 
-import {getModerationCauseKey} from '#/lib/moderation'
 import {makeProfileLink} from '#/lib/routes/links'
 import {forceLTR} from '#/lib/strings/bidi'
 import {NON_BREAKING_SPACE} from '#/lib/strings/constants'
@@ -45,6 +44,7 @@ import {
 } from '#/components/icons/Check'
 import {PlusLarge_Stroke2_Corner0_Rounded as Plus} from '#/components/icons/Plus'
 import {Link as InternalLink, type LinkProps} from '#/components/Link'
+import {ModerationLabels} from '#/components/moderation/ModerationLabels'
 import * as Pills from '#/components/Pills'
 import {ProfileBadges} from '#/components/ProfileBadges'
 import * as Prompt from '#/components/Prompt'
@@ -762,12 +762,9 @@ export function Labels({
   return (
     <Pills.Row style={[a.pt_xs]}>
       {followedBy && showFollowsYouBadge && <Pills.FollowsYou />}
-      {modui.alerts.map(alert => (
-        <Pills.Label key={getModerationCauseKey(alert)} cause={alert} />
-      ))}
-      {modui.informs.map(inform => (
-        <Pills.Label key={getModerationCauseKey(inform)} cause={inform} />
-      ))}
+      {(modui.alert || modui.inform) && (
+        <ModerationLabels causes={[...modui.alerts, ...modui.informs]} />
+      )}
       {mutedOnlyReposts && <Pills.MutedOnlyReposts />}
     </Pills.Row>
   )

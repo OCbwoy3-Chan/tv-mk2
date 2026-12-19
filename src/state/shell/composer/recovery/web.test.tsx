@@ -403,6 +403,62 @@ it('restores cached image bytes with fresh blob URLs before reopening', async ()
   expect(mockMediaStorage.size).toBe(0)
 })
 
+it('keeps gallery images and later alt edits across reloads with limited session storage', async () => {
+  jest.spyOn(sessionStorage, 'setItem').mockImplementation((key, value) => {
+    if (value.length > 5000) throw new Error('quota exceeded')
+    mockSessionStorage.set(key, value)
+  })
+  let nextUrl = 0
+  jest
+    .spyOn(URL, 'createObjectURL')
+    .mockImplementation(() => `blob:restored-${nextUrl++}`)
+  const state = composition('gallery')
+  const images = Array.from({length: 7}, (_, i) => ({
+    alt: '',
+    source: {
+      id: String(i),
+      path: `data:image/png;base64,${'AAAA'.repeat(400)}AAA${i}`,
+      width: 100,
+      height: 100,
+      mime: 'image/png',
+    },
+  }))
+  state.thread.posts[0].embed.media = {
+    type: 'images',
+    images: images.slice(0, 2),
+  }
+  saveRecovery('alice', {}, state)
+  state.thread.posts[0].embed.media = {type: 'gallery', images}
+  saveRecovery('alice', {}, state)
+  images.forEach((image, i) => {
+    image.alt = `description ${i}`
+  })
+  saveRecovery('alice', {}, state)
+  expect(mockSessionStorage.get('composerRecovery')).not.toContain(
+    'data:image/',
+  )
+  await waitFor(() =>
+    expect(Object.keys([...mockMediaStorage.values()][0] ?? {})).toHaveLength(
+      7,
+    ),
+  )
+
+  const tab = reloadedTab()
+  const restored = (await tab.readRecovery('alice'))!
+  tab.saveRecovery('alice', {}, restored.state)
+  const again = await reloadedTab().readRecovery('alice')
+  const media = again?.state.thread.posts[0].embed.media
+  if (media?.type !== 'gallery') throw new Error('missing gallery')
+  expect(media.images.map(image => image.alt)).toEqual(
+    images.map(image => image.alt),
+  )
+  expect(new Set(media.images.map(image => image.source.path)).size).toBe(7)
+  expect(
+    media.images.every(image => image.source.path.startsWith('blob:restored-')),
+  ).toBe(true)
+  expect(fetch).toHaveBeenCalledTimes(7)
+})
+
 it('does not replace a new composition with a delayed recovery', async () => {
   let finish: (
     recovery: Awaited<ReturnType<typeof readRecovery>>,
