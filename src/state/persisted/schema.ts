@@ -532,8 +532,6 @@ export const defaults: Schema = {
   enableSquareAvatars: false,
   enableSquareButtons: false,
   compactAccountLabels: true,
-  enableSquareAvatars: true,
-  enableSquareButtons: true,
   emojiFont: 'system',
   useCompactAccountSwitcher: false,
   autoCompactAccountSwitcher: true,
