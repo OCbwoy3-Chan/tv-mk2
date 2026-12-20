@@ -33,7 +33,7 @@ export const labelerFeaturesSchema = z.record(z.string(), z.object({
 }))
 export type LabelerFeatures = z.infer<typeof labelerFeaturesSchema>
 
-export const UNLABELED = 'did:plc:4wll7wiqvamwv2p52ywlrtub'
+export const UNLABELED = 'did:plc:dummydidplsreplacelater' // DO NOT !!!!!
 export const defaults = {
   enabled: false,
   show: true,
