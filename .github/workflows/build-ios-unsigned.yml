@@ -6,9 +6,8 @@ on:
 jobs:
   build:
     runs-on: macos-latest # or macos-26-xlarge if Xcode 26 needed
-    concurrency: unsigned-ios
     env:
-      BSKY_IOS_BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
+      R2_BUCKET: ${{ vars.R2_BUCKET || 'shit' }}
     steps:
       - name: ⬇️ Checkout
         uses: actions/checkout@v5
@@ -48,6 +47,23 @@ jobs:
           echo "EXPO_PUBLIC_RELEASE_VERSION=$(jq -r '.version' package.json)" >> .env
           echo "EXPO_PUBLIC_BUNDLE_IDENTIFIER=$(git rev-parse HEAD)" >> .env
           echo "EXPO_PUBLIC_BUNDLE_DATE=$(date -u +"%y%m%d%H")" >> .env
+
+      - name: Setup distribution tooling
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install distribution dependencies
+        run: python -m pip install boto3==1.45.5
+
+      - name: Reserve iOS build number
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          build_number=$(python .github/scripts/ios-distribution.py --config .github/scripts/distribution-config.json reserve)
+          echo "BSKY_IOS_BUILD_NUMBER=$build_number" >> "$GITHUB_ENV"
+          echo "Reserved iOS build $build_number"
 
       # This generates the ios/ native project without building or signing
       - name: 🏗️ Prebuild (generate native iOS project via Expo)
@@ -105,26 +121,13 @@ jobs:
           name: tennaparty-ios.ipa
           path: ${{ runner.temp }}/LOL/tennaparty.ipa
 
-      - name: ⬆️ Push IPA to R2
+      - name: Publish IPA and shared AltStore source
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          pnpm dlx wrangler r2 object put shit/tennaparty.ipa \
-            --file="${{ runner.temp }}/LOL/tennaparty.ipa" \
-            --remote \
-            --jurisdiction eu
-
-      - name: Publish AltStore Classic source
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          ipa="$RUNNER_TEMP/LOL/tennaparty.ipa"
-          node scripts/generate-altstore.ts "$ipa" https://depot.tenna.party/tennaparty.ipa > "$RUNNER_TEMP/altstore.json"
-          pnpm dlx wrangler r2 object put shit/altstore.json \
-            --file="$RUNNER_TEMP/altstore.json" --content-type=application/json \
-            --cache-control=no-cache --remote --jurisdiction eu
+          python .github/scripts/ios-distribution.py --config .github/scripts/distribution-config.json \
+            publish "$RUNNER_TEMP/LOL/tennaparty.ipa" "$BSKY_IOS_BUILD_NUMBER"
           echo 'AltStore Classic source: https://depot.tenna.party/altstore.json' >> "$GITHUB_STEP_SUMMARY"
 
       - name: 💬 Send Discord notification
