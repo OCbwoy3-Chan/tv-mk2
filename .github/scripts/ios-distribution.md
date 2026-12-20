@@ -10,7 +10,9 @@ documented by Cloudflare; neither credential is printed.
 The reserve command fetches the public build state with a cache-busting URL,
 checks it against the R2 origin, and uses an ETag-conditional write to allocate
 the next number. Reservations are independent and are never undone on build
-failure. Release compilation takes place outside the publication lock.
+failure. If Cloudflare denies access to the public depot (HTTP 403), CI reads
+the same object through the authenticated R2 origin. Errors from that origin
+abort the operation. Release compilation takes place outside the publication lock.
 
 Each publisher verifies the finished IPA, acquires
 `softwaredistribution/publication.lock` with a conditional write, and fetches

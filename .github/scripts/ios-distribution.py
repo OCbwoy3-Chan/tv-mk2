@@ -38,6 +38,10 @@ class Conflict(DistributionError):
     pass
 
 
+class DepotAccessDenied(DistributionError):
+    pass
+
+
 def json_bytes(value):
     return (json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False) + "\n").encode()
 
@@ -60,16 +64,28 @@ def decode_json(data):
 
 def public_object(key):
     url = f"{DEPOT}/{quote(key)}?ci={uuid.uuid4().hex}"
-    request = Request(url, headers={"Cache-Control": "no-cache, no-store", "Pragma": "no-cache"})
-    try:
-        with urlopen(request, timeout=30) as response:
-            return response.read()
-    except HTTPError as error:
-        if error.code == 404:
+    # Use curl, as the depot may deny Python urllib's default user agent.
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "depot-object"
+        response = subprocess.run(
+            [
+                "curl", "--silent", "--show-error", "--location", "--max-time", "30",
+                "--header", "Cache-Control: no-cache, no-store",
+                "--header", "Pragma: no-cache",
+                "--output", str(path), "--write-out", "%{http_code}", url,
+            ],
+            capture_output=True, check=False,
+        )
+        if response.returncode:
+            raise DistributionError(f"Depot GET {key} failed (curl exit {response.returncode})")
+        status = response.stdout.decode("ascii")
+        if status == "404":
             return None
-        raise DistributionError(f"Depot GET {key} failed (HTTP {error.code})") from None
-    except (URLError, TimeoutError, OSError):
-        raise DistributionError(f"Depot GET {key} failed") from None
+        if status == "403":
+            raise DepotAccessDenied(f"Depot GET {key} failed (HTTP 403)")
+        if status != "200":
+            raise DistributionError(f"Depot GET {key} failed (HTTP {status})")
+        return path.read_bytes()
 
 
 def token_id(account, token):
@@ -158,7 +174,14 @@ def fresh_object(r2, key):
     # The public custom domain is the requested source; verify it against the
     # strongly consistent R2 origin before using its contents or ETag.
     for _ in range(8):
-        public = public_object(key)
+        try:
+            public = public_object(key)
+        except DepotAccessDenied:
+            # Cloudflare may deny requests to the public custom domain from
+            # hosted CI runners. Read the same object directly with the
+            # authenticated R2 client. A failed origin read still aborts.
+            print(f"Depot denied access to {key}; using authenticated R2 origin", file=sys.stderr)
+            return r2.get(key)
         origin, etag = r2.get(key)
         if public == origin:
             return public, etag
