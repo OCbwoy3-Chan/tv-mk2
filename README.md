@@ -45,6 +45,9 @@ App quirk options:
 
 ### TODO: Kris
 
+Eurodeltas:
+- [ ] Eurosky larp mode
+
 Deltas:
 - [ ] Mod self-labels
 
