@@ -16,7 +16,7 @@ alt="Get it on Obtainium" height="54" /></a> -->
 Fixes and changes:
 - More descriptive PDS dialogs
 - 200 max labelers
-- Custom emoji & mention masking e.g. `[Kris](@kris.kralsei.stream)`, `[Ralsei](:ralsei:)`
+- Custom emoji, mention and tag masking e.g. `[Kris](@kris.kralsei.stream)`, `[Susie](#susierulez)`, `[Ralsei](:ralsei:)`
 - Custom emojis in DMs
 - [Parfait](https://parfait.social) and [pckt](https://pckt.blog) rich text support (from [purrsky](https://github.com/uwx/purrsky))
 

@@ -1,5 +1,7 @@
 import Svg, {Path, type PathProps, type SvgProps} from 'react-native-svg'
 
+import {Logo} from '#/view/icons/Logo'
+import {useLogoVariant} from '#/view/icons/useLogoVariant'
 import {useTheme} from '#/alf'
 
 const ratio = 17 / 64
@@ -10,6 +12,9 @@ export function LogomarkWithType({
 }: {fill?: PathProps['fill']} & SvgProps) {
   const t = useTheme()
   const size = parseInt(`${rest.width || 32}`)
+  const logoVariant = useLogoVariant(false)
+
+  if (logoVariant === 'mu') return <Logo fill={fill} {...rest} />
 
   return (
     <Svg

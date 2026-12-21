@@ -1,18 +1,27 @@
-import {Trans, useLingui} from '@lingui/react/macro'
+import { Trans, useLingui } from '@lingui/react/macro'
 
-import {DeltasSettingItem} from '#/screens/Settings/Deltas/components/DeltasSettingItem'
-import {RunesScreenLayout} from '#/screens/Settings/RunesSettings/components/RunesScreenLayout'
-import {EuroskyIcon} from '#/components/icons/services/Eurosky'
-import {ShieldCheck_Stroke2_Corner0_Rounded as ShieldCheckIcon} from '#/components/icons/Shield'
-import {Star_Stroke2_Corner0_Rounded as StarIcon} from '#/components/icons/Star'
-import {TILES_AVAILABLE} from '#/features/tiles/availability'
+import { DeltasSettingItem } from '#/screens/Settings/Deltas/components/DeltasSettingItem'
+import { RunesScreenLayout } from '#/screens/Settings/RunesSettings/components/RunesScreenLayout'
+import { EuroskyIcon } from '#/components/icons/services/Eurosky'
+import { ShieldCheck_Stroke2_Corner0_Rounded as ShieldCheckIcon } from '#/components/icons/Shield'
+import { Star_Stroke2_Corner0_Rounded as StarIcon } from '#/components/icons/Star'
+import { TILES_AVAILABLE } from '#/features/tiles/availability'
 import { Text } from '#/components/Typography'
 import { View } from 'react-native'
 import { atoms as a, useTheme } from '#/alf'
+import { useDeltasPreferences } from '#/deltas/preferences'
+import { useDeltasEntitlementQuery } from '#/deltas/lib/deltasEntitlement'
+import { useSession } from '#/state/session'
 
 export function EuroskySettingsScreen() {
-  const {t: l} = useLingui()
+  const { t: l } = useLingui()
   const t = useTheme();
+  const user = useSession()
+
+  const { data: canLarp } = useDeltasEntitlementQuery(
+    'at://did:web:vessel.darkworld.download/party.tenna.entitlement.list/euroskylarp',
+    user.currentAccount?.did,
+  )
 
   return (
     <RunesScreenLayout titleText={l`Eurosky`}>
@@ -33,6 +42,14 @@ export function EuroskySettingsScreen() {
           icon: ShieldCheckIcon,
         }}
       />
+      {canLarp && <DeltasSettingItem
+        setting={{
+          type: 'toggle',
+          value: 'euroskyLarpMode',
+          label: l`Eurosky Larp Mode`,
+          icon: EuroskyIcon,
+        }}
+      />}
       {TILES_AVAILABLE && (
         <>
           <DeltasSettingItem

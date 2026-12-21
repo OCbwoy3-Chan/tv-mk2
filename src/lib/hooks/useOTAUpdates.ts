@@ -22,6 +22,7 @@ import {
 import {parseLinkingUrl} from '#/lib/parseLinkingUrl'
 import {isNetworkError} from '#/lib/strings/errors'
 import {logger} from '#/logger'
+import * as persisted from '#/state/persisted'
 import {useTheme} from '#/alf'
 import {APP_VERSION, IS_IOS, IS_TESTFLIGHT} from '#/env'
 import {device} from '#/storage'
@@ -513,16 +514,19 @@ export function useOTAUpdates() {
  * Splash screen for while the app is updating
  */
 export const splash = (scheme: 'light' | 'dark') => {
+  const larp = persisted.get('deltasPreferences')?.euroskyLarpMode
   const source =
-    scheme === 'light'
-      ? require('../../../assets/splash/splash.png')
-      : require('../../../assets/splash/splash-dark.png')
+    larp
+      ? require('../../../assets/app-icons/mu/ios_icon_default_next.png')
+      : scheme === 'light'
+        ? require('../../../assets/splash/splash.png')
+        : require('../../../assets/splash/splash-dark.png')
 
   return {
     image: RNImage.resolveAssetSource(source)!.uri,
-    imageFullScreen: true,
-    imageResizeMode: 'cover',
-    backgroundColor: scheme === 'light' ? '#006AFF' : '#002861',
+    imageFullScreen: !larp,
+    imageResizeMode: larp ? 'contain' : 'cover',
+    backgroundColor: larp ? '#db4aa6' : scheme === 'light' ? '#006AFF' : '#002861',
     spinner: {
       enabled: true,
       color: '#ffffff',

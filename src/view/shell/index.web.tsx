@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useLayoutEffect, useState} from 'react'
 import {StyleSheet, TouchableWithoutFeedback, View} from 'react-native'
+import {Asset} from 'expo-asset'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 import {StackActions, useNavigation} from '@react-navigation/native'
@@ -13,6 +14,7 @@ import {useSession} from '#/state/session'
 import {useIsDrawerOpen, useSetDrawerOpen} from '#/state/shell'
 import {useCloseAllActiveElements} from '#/state/util'
 import {ErrorBoundary} from '#/view/com/util/ErrorBoundary'
+import {MU_LOGO_PATH, MU_LOGO_VIEW_BOX} from '#/view/icons/muLogo'
 import {TENNA_LOGO_SVG} from '#/view/icons/tennaLogo'
 import {Deactivated} from '#/screens/Deactivated'
 import {TakendownNavigator} from '#/screens/TakendownNavigator'
@@ -36,6 +38,7 @@ import {WelcomeModal} from '#/components/WelcomeModal'
 import {RedirectOverlay} from '#/ageAssurance/components/RedirectOverlay'
 import {PassiveAnalytics} from '#/analytics/PassiveAnalytics'
 import {PetCompanion} from '#/deltas/eurodeltas/PetCompanion'
+import {useDeltasPreferences} from '#/deltas/preferences'
 import {useReactionNotifications} from '#/features/bluemoji/reactions/notifications'
 import {SixSevenOutlet} from '#/features/sixSeven'
 import {FlatNavigator, RoutesContainer} from '#/Navigation'
@@ -95,17 +98,22 @@ function upsertHeadLink({
   type?: string
   sizes?: string
 }) {
-  let link = document.head.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`)
+  const links = Array.from(
+    document.head.querySelectorAll<HTMLLinkElement>(`link[rel="${rel}"]`),
+  )
 
-  if (!link) {
-    link = document.createElement('link')
+  if (!links.length) {
+    const link = document.createElement('link')
     link.rel = rel
     document.head.appendChild(link)
+    links.push(link)
   }
 
-  if (type) link.type = type
-  if (sizes) link.sizes = sizes
-  link.href = href
+  for (const link of links) {
+    if (type) link.type = type
+    if (sizes) link.sizes = sizes
+    link.href = href
+  }
 }
 
 function ShellInner() {
@@ -181,22 +189,6 @@ function ShellInner() {
       }
     `
   }, [t.palette.primary_500])
-
-  useLayoutEffect(() => {
-    const faviconHref = createFaviconDataUrl()
-
-    upsertHeadLink({
-      rel: 'icon',
-      href: faviconHref,
-      type: 'image/svg+xml',
-      sizes: 'any',
-    })
-    upsertHeadLink({
-      rel: 'shortcut icon',
-      href: faviconHref,
-      type: 'image/svg+xml',
-    })
-  }, [t.palette.contrast_1000, t.palette.primary_500])
 
   useEffect(() => {
     const unsubscribe = navigator.addListener('state', () => {
@@ -329,6 +321,45 @@ function DrawerLayout({children}: {children: React.ReactNode}) {
 export function Shell() {
   const t = useTheme()
   const {currentAccount} = useSession()
+  const {euroskyLarpMode} = useDeltasPreferences()
+
+  useLayoutEffect(() => {
+    const href = euroskyLarpMode
+      ? Asset.fromModule(require('../../../assets/app-icons/mu/favicon.png')).uri
+      : createFaviconDataUrl()
+    const type = euroskyLarpMode ? 'image/png' : 'image/svg+xml'
+    const sizes = euroskyLarpMode ? '48x48' : 'any'
+
+    upsertHeadLink({rel: 'icon', href, type, sizes})
+    upsertHeadLink({rel: 'shortcut icon', href, type, sizes})
+    upsertHeadLink({
+      rel: 'apple-touch-icon',
+      href: euroskyLarpMode
+        ? Asset.fromModule(
+            require('../../../assets/app-icons/mu/apple-touch-icon.png'),
+          ).uri
+        : '/pwa/icon-180.png',
+      type: 'image/png',
+      sizes: '180x180',
+    })
+
+    const mask = document.head.querySelector<HTMLLinkElement>(
+      'link[rel="mask-icon"]',
+    )
+    if (euroskyLarpMode && mask) {
+      const originalHref = mask.href
+      const originalColor = mask.getAttribute('color')
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MU_LOGO_VIEW_BOX}"><path d="${MU_LOGO_PATH}"/></svg>`
+      mask.href = `data:image/svg+xml,${encodeURIComponent(svg)}`
+      mask.setAttribute('color', '#db4aa6')
+      return () => {
+        mask.href = originalHref
+        if (originalColor !== null) mask.setAttribute('color', originalColor)
+        else mask.removeAttribute('color')
+      }
+    }
+  }, [euroskyLarpMode])
+
   return (
     <View style={[a.util_screen_outer, t.atoms.bg]}>
       {currentAccount?.status === 'takendown' ? (

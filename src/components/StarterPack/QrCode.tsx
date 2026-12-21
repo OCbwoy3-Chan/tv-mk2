@@ -10,6 +10,7 @@ import {Logotype} from '#/view/icons/Logotype'
 import {atoms as a, useTheme} from '#/alf'
 import {LinearGradientBackground} from '#/components/LinearGradientBackground'
 import {Text} from '#/components/Typography'
+import {useDeltasPreferences} from '#/deltas/preferences'
 import {IS_WEB} from '#/env'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
@@ -93,6 +94,7 @@ export function QrCode({
 
 export function QrCodeInner({link}: {link: string}) {
   const t = useTheme()
+  const {euroskyLarpMode} = useDeltasPreferences()
   const [logoArea, setLogoArea] = useState<{
     x: number
     y: number
@@ -153,7 +155,9 @@ export function QrCodeInner({link}: {link: string}) {
         }}
         innerEyesOptions={{borderRadius: 3}}
         logo={{
-          href: require('../../../assets/logo.png'),
+          href: euroskyLarpMode
+            ? require('../../../assets/app-icons/mu/favicon.png')
+            : require('../../../assets/logo.png'),
           ...(IS_WEB && {
             onChange: onLogoAreaChange,
             padding: 28,

@@ -24,6 +24,7 @@ export const deltasPreferencesZodSchema = z
     euroskyMigrationMode: z.boolean().optional(),
     euroskyDefaultVerifiers: z.boolean().optional(),
     euroskyNotifWorkaround: z.boolean().optional(),
+    euroskyLarpMode: z.boolean().optional(),
 
     muffin: z.boolean().optional(),
 

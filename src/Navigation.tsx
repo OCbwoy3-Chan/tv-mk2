@@ -145,14 +145,15 @@ import {
 import {EphemeralLoginHost} from '#/components/EphemeralLoginHost'
 import {useAnalytics} from '#/analytics'
 import {setNavigationMetadata} from '#/analytics/metadata'
+import {useDeltasPreferences} from '#/deltas/preferences'
 import {IS_ANDROID, IS_LIQUID_GLASS, IS_NATIVE, IS_WEB} from '#/env'
 import {useLogAppQrOpen} from '#/features/appQrCard/useLogAppQrOpen'
 import {HomeScreen} from '#/features/followingV2/home'
+import {PostImageScreen} from '#/features/postImage'
 import {TILES_AVAILABLE} from '#/features/tiles/availability'
 import {AppsScreen} from '#/features/tiles/screens/AppsScreen'
 import {TileAppScreen} from '#/features/tiles/screens/TileAppScreen'
 import {TileWebOnlyScreen} from '#/features/tiles/screens/TileWebOnlyScreen'
-import {PostImageScreen} from '#/features/postImage'
 import {router} from '#/routes'
 import {DeltasCommonStacks} from './deltas/DeltasNavigation'
 
@@ -1375,6 +1376,7 @@ function RoutesContainer({
   // eslint-disable-next-line react-compiler/react-compiler
   const notyLogger = ax.logger.useChild(ax.logger.Context.Notifications)
   const theme = useColorSchemeStyle(DefaultTheme, DarkTheme)
+  const {euroskyLarpMode} = useDeltasPreferences()
   const {currentAccount, accounts} = useSession()
   const {onPressSwitchAccount} = useAccountSwitcher()
   const {setShowLoggedOut} = useLoggedOutViewControls()
@@ -1568,6 +1570,14 @@ function RoutesContainer({
       linking={restricted ? undefined : LINKING}
       theme={theme}
       initialState={initialState}
+      documentTitle={{
+        formatter: (options, route) => {
+          const title: string = options?.title ?? route?.name ?? 'tenna.party'
+          return euroskyLarpMode
+            ? title.replace(/(^| — )tenna\.party$/, '$1mu')
+            : title
+        },
+      }}
       onStateChange={() => {
         const currentScreen = getCurrentRouteName()
         // do this before metric

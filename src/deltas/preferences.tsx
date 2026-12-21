@@ -22,6 +22,7 @@ type DeltasPreferences = {
   euroskyMigrationMode: boolean
   euroskyDefaultVerifiers: boolean
   euroskyNotifWorkaround: boolean
+  euroskyLarpMode: boolean
 
   muffin: boolean,
 
@@ -53,6 +54,7 @@ const defaults: DeltasPreferences = {
   euroskyMigrationMode: false,
   euroskyDefaultVerifiers: false,
   euroskyNotifWorkaround: false,
+  euroskyLarpMode: false,
 
   muffin: false,
 

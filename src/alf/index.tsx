@@ -44,6 +44,8 @@ import {
   lighten,
   rgbToHex,
 } from '#/alf/util/colorGeneration'
+import {MU_ACTIVE_THEME} from '#/deltas/eurodeltas/muTheme'
+import {useDeltasPreferences} from '#/deltas/preferences'
 import {IS_WEB} from '#/env'
 import {DEFAULT_ACTIVE_THEME} from '#/features/themes/catalog'
 import {resolveMaterialYouRecord} from '#/features/themes/materialYou'
@@ -190,9 +192,11 @@ export function hueShifter(scheme: SchemeType, hueShift: number): SchemeType {
 
 export function useScheme(): SchemeType {
   const {hue, colorScheme, activeTheme, material3Accent} = useThemePrefs()
+  const {euroskyLarpMode} = useDeltasPreferences()
   const palette = useMaterialYouPalette()
 
   return useMemo(() => {
+    if (euroskyLarpMode) return activeThemeToScheme(MU_ACTIVE_THEME)!
     const recordScheme =
       activeTheme &&
       isSupportedTheme(activeTheme.light.record) &&
@@ -260,7 +264,7 @@ export function useScheme(): SchemeType {
     }
 
     return hueShifter(currentScheme, hue)
-  }, [activeTheme, colorScheme, hue, palette, material3Accent])
+  }, [activeTheme, colorScheme, hue, palette, material3Accent, euroskyLarpMode])
 }
 
 function ThemeProviderInner({

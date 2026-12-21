@@ -10,6 +10,7 @@ import {Logo} from '#/view/icons/Logo'
 import {atoms as a, useTheme} from '#/alf'
 import {hexToRgb, rgbToHex} from '#/alf/util/colorGeneration'
 import {Text} from '#/components/Typography'
+import {useDeltasPreferences} from '#/deltas/preferences'
 import {type InviteThemeVariant} from '../themes'
 
 const LazyViewShot = lazy(() => import('react-native-view-shot'))
@@ -37,6 +38,7 @@ export function ThemedQrCard({
   captureRef: React.Ref<ViewShotRef>
 }) {
   const t = useTheme()
+  const {euroskyLarpMode} = useDeltasPreferences()
   return (
     <LazyViewShot ref={captureRef}>
       <View
@@ -139,7 +141,9 @@ export function ThemedQrCard({
                 scale: 0.95,
                 href: avatarUri
                   ? {uri: avatarUri}
-                  : require('../../../../assets/logo.png'),
+                  : euroskyLarpMode
+                    ? require('../../../../assets/app-icons/mu/favicon.png')
+                    : require('../../../../assets/logo.png'),
               }}
             />
             <View

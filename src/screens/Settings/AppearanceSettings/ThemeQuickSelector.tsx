@@ -12,6 +12,8 @@ import {useMaterialYouPalette} from '#/alf/util/materialYou'
 import {ChevronRight_Stroke2_Corner0_Rounded as ChevronIcon} from '#/components/icons/Chevron'
 import * as Tooltip from '#/components/Tooltip'
 import {Text} from '#/components/Typography'
+import {MU_ACTIVE_THEME} from '#/deltas/eurodeltas/muTheme'
+import {useDeltasPreferences} from '#/deltas/preferences'
 import {IS_WEB} from '#/env'
 import {DEFAULT_ACTIVE_THEME} from '#/features/themes/catalog'
 import {resolveHueRecord} from '#/features/themes/hue'
@@ -31,6 +33,7 @@ export function ThemeQuickSelector() {
   const {gtMobile} = useBreakpoints()
   const navigation = useNavigation<NavigationProp>()
   const {activeTheme: storedTheme, colorMode, material3Accent} = useThemePrefs()
+  const {euroskyLarpMode} = useDeltasPreferences()
   const {setActiveTheme, setColorMode} = useSetThemePrefs()
   const supportedStoredTheme =
     storedTheme &&
@@ -38,7 +41,9 @@ export function ThemeQuickSelector() {
     isSupportedTheme(storedTheme.dark.record)
       ? storedTheme
       : undefined
-  const activeTheme = supportedStoredTheme ?? DEFAULT_ACTIVE_THEME
+  const activeTheme = euroskyLarpMode
+    ? MU_ACTIVE_THEME
+    : (supportedStoredTheme ?? DEFAULT_ACTIVE_THEME)
   const palette = useMaterialYouPalette()
   const light = getColorSet(
     resolveHueRecord(
@@ -137,7 +142,7 @@ export function ThemeQuickSelector() {
                 label={item.label}
                 selected={colorMode === item.mode}
                 onPress={() => {
-                  if (!supportedStoredTheme)
+                  if (!euroskyLarpMode && !supportedStoredTheme)
                     setActiveTheme(DEFAULT_ACTIVE_THEME)
                   setColorMode(item.mode)
                 }}

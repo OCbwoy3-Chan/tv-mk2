@@ -82,6 +82,7 @@ import {
   setupDeviceId,
 } from '#/analytics'
 import {getDeviceId} from '#/analytics/identifiers'
+import {useEuroskyLarpAppIcon} from '#/deltas/eurodeltas/useEuroskyLarpAppIcon'
 import {IS_ANDROID, IS_IOS} from '#/env'
 import {
   prefetchLiveEvents,
@@ -118,6 +119,7 @@ function InnerApp() {
   const {currentAccount} = useSession()
   const {resumeSession} = useSessionApi()
   const theme = useColorModeTheme()
+  useEuroskyLarpAppIcon()
   const {t: l} = useLingui()
   const hasCheckedLanding = useLandingEntry()
 

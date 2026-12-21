@@ -122,6 +122,9 @@ These marks belong to other companies. We include them to identify their service
 - `assets/icons/community/Pckt.svg` and `assets/icons/community/PcktFull.svg` — **pckt**
 - `assets/icons/community/StandardSite.svg` — **Standard.site**
 - `assets/icons/community/germ_logo.webp` — **Germ Network**
+- `assets/app-icons/mu/favicon.png` — **Mu** ([Eurosky social app](https://github.com/eurosky-social/eurosky-social-app/blob/8f18a36058293ce6eb4017b91446528e83ae330e/bskyweb/static/favicon.png))
+- `assets/app-icons/mu/apple-touch-icon.png` — **Mu** ([Eurosky social app](https://github.com/eurosky-social/eurosky-social-app/blob/8f18a36058293ce6eb4017b91446528e83ae330e/bskyweb/static/apple-touch-icon.png))
+- `src/view/icons/muLogo.ts` and the inline Mu splash screen marks — **Mu** ([source](https://github.com/eurosky-social/eurosky-social-app/blob/8f18a36058293ce6eb4017b91446528e83ae330e/src/config/brand-logo.generated.json))
 
 The share sheet's app row uses these:
 

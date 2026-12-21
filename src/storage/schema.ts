@@ -23,6 +23,7 @@ export type Device = {
   fontFamily: 'system' | 'theme' | 'material'
   /** Extra letter spacing on the system font. Defaults to on. */
   fontLetterSpacing?: boolean
+  euroskyLarpPreviousAppIcon?: string
   lastNuxDialog: string | undefined
 
   /**

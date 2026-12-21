@@ -3,9 +3,10 @@ import {type TextProps} from 'react-native'
 import Svg, {G, Path, type PathProps, type SvgProps} from 'react-native-svg'
 import {Image, ImageProps} from 'expo-image'
 
+import {MU_LOGO_PATH, MU_LOGO_RATIO, MU_LOGO_VIEW_BOX} from '#/view/icons/muLogo'
 import {TENNA_LOGO_PATHS} from '#/view/icons/tennaLogo'
 import {useLogoVariant} from '#/view/icons/useLogoVariant'
-import {flatten} from '#/alf'
+import {flatten, useTheme} from '#/alf'
 
 const ratio = 441 / 500
 const KAWAII_LOGO_RATIO = 1920 / 1080
@@ -22,12 +23,31 @@ type Props = {
 } & Omit<SvgProps, 'style'>
 
 export const Logo = forwardRef(function LogoImpl(props: Props, ref) {
+  const t = useTheme()
   const {allowVariants = true, fill: _fill, ...rest} = props
   const styles = flatten(props.style)
   // @ts-expect-error it's fiiiiine
   const size = parseInt(rest.width || 32, 10)
 
   const logoVariant = useLogoVariant(allowVariants)
+
+  if (logoVariant === 'mu') {
+    return (
+      <Svg
+        // @ts-expect-error it's fiiiiine
+        ref={ref}
+        {...rest}
+        accessibilityLabel="mu"
+        accessibilityHint=""
+        viewBox={MU_LOGO_VIEW_BOX}
+        style={[{width: size, height: size * MU_LOGO_RATIO}, styles]}>
+        <Path
+          d={MU_LOGO_PATH}
+          fill={_fill && _fill !== 'sky' ? _fill : t.palette.contrast_1000}
+        />
+      </Svg>
+    )
+  }
 
   if (!!props.source || logoVariant === 'kawaii') {
     const useLargeKawaiiLogo = size > 100

@@ -1,5 +1,7 @@
 import Svg, {Path} from 'react-native-svg'
 
+import {Logo} from '#/view/icons/Logo'
+import {useLogoVariant} from '#/view/icons/useLogoVariant'
 import {type Props, useCommonSVGProps} from './common'
 import {createSinglePathSVG} from './TEMPLATE'
 
@@ -15,6 +17,11 @@ export function Full(
 ) {
   const {fill, width, height, viewBox, style, gradient, ...rest} =
     useCommonSVGProps(props, '0 0 641 123')
+  const logoVariant = useLogoVariant(false)
+
+  if (logoVariant === 'mu') {
+    return <Logo width={width} fill={props.textFill ?? fill} />
+  }
 
   return (
     <Svg
