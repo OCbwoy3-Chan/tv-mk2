@@ -263,8 +263,6 @@ function RecentChatItem({
       ) : (
         <UserAvatar
           avatar={primaryProfile.avatar}
-          did={primaryProfile.did}
-          labels={primaryProfile.labels}
           decoration={decoration}
           profileShape={profileShape}
           size={AVATAR_SIZE}

@@ -187,8 +187,6 @@ function ReactionRow({
       <View style={[a.flex_row, a.align_center, a.gap_sm]}>
         <UserAvatar
           avatar={profile.avatar}
-          did={profile.did}
-          labels={profile.labels}
           size={42}
           type="user"
           hideLiveBadge

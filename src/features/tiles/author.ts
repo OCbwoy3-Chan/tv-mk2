@@ -18,7 +18,6 @@ export function tileAuthorActor(tile: TileRef | string): string | undefined {
 
 export type TileAuthor = {
   profile: app.bsky.actor.defs.ProfileViewDetailed
-  verification?: app.bsky.actor.defs.VerificationState
   /**
    * Verified, or a trusted verifier, by the viewer's verification settings.
    * Undefined while that is still being looked up, so the card never claims
@@ -45,5 +44,5 @@ export function useTileAuthor(tile: TileRef | string): TileAuthor | undefined {
   })
   if (!profile) return undefined
   const trusted = isVerifiedTileAuthor(state)
-  return {profile, verification: state, trusted: trusted || !isPending ? trusted : undefined}
+  return {profile, trusted: trusted || !isPending ? trusted : undefined}
 }

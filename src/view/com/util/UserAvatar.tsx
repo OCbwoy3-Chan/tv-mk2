@@ -70,14 +70,11 @@ import {
   useAvatarDecoration,
   useAvatarShape,
 } from '#/deltas/feat/avatarDecorations'
-import {useMdniBadge} from '#/deltas/feat/labelerFeatures/hooks'
-import {MdniBadge} from '#/deltas/feat/labelerFeatures/mdniBadge'
 import {IS_ANDROID, IS_NATIVE, IS_WEB, IS_WEB_TOUCH_DEVICE} from '#/env'
 import {useActorStatus} from '#/features/liveNow'
 import {LiveIndicator} from '#/features/liveNow/components/LiveIndicator'
 import {LiveStatusDialog} from '#/features/liveNow/components/LiveStatusDialog'
 import {accentForeground} from '#/features/themes/accentForeground'
-import {type com} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
 
 export function getSquareAvatarRadius(
@@ -100,8 +97,6 @@ interface BaseUserAvatarProps {
 
 interface UserAvatarProps extends BaseUserAvatarProps {
   type: UserAvatarType
-  did?: string
-  labels?: com.atproto.label.defs.Label[]
   moderation?: ModerationUI
   usePlainRNImage?: boolean
   noBorder?: boolean
@@ -303,7 +298,6 @@ let UserAvatar = ({
   shape: overrideShape,
   size,
   avatar,
-  labels,
   moderation,
   usePlainRNImage = false,
   onLoad,
@@ -317,7 +311,6 @@ let UserAvatar = ({
 }: UserAvatarProps): React.ReactNode => {
   const t = useTheme()
 
-  const showMdniBadge = useMdniBadge(labels)
   const enableSquareAvatars = useEnableSquareAvatars()
   const avishapeforce =
     enableSquareAvatars === 'sharp'
@@ -513,13 +506,7 @@ let UserAvatar = ({
     </>
   )
 
-  return showMdniBadge ? (
-    <MdniBadge size={size} hasAlert={!!alert} style={containerStyle}>
-      {contents}
-    </MdniBadge>
-  ) : (
-    <View style={containerStyle}>{contents}</View>
-  )
+  return <View style={containerStyle}>{contents}</View>
 }
 UserAvatar = memo(UserAvatar)
 export {UserAvatar}
@@ -800,8 +787,6 @@ let PreviewableUserAvatar = ({
   const avatarEl = (
     <UserAvatar
       avatar={profile.avatar}
-      did={profile.did}
-      labels={profile.labels}
       moderation={moderation}
       type={profile.associated?.labeler ? 'labeler' : 'user'}
       live={status.isActive || live}

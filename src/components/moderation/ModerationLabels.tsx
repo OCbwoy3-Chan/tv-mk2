@@ -17,7 +17,6 @@ import {AvatarStack} from '#/components/AvatarStack'
 import {Button} from '#/components/Button'
 import * as Pills from '#/components/Pills'
 import {Text} from '#/components/Typography'
-import {useLabelPresentation} from '#/deltas/feat/labelerFeatures/hooks'
 import {IS_WEB} from '#/env'
 import {
   accountLabelLayout,
@@ -35,17 +34,14 @@ export function ModerationLabels({
   causes,
   size = 'sm',
   postInset = 0,
-  labelContext = 'account',
-}: {causes: ModerationCause[]; postInset?: number; labelContext?: 'account' | 'feed' | 'thread'} & Pills.CommonProps) {
-  const {visible, visibleCause} = useLabelPresentation(labelContext)
+}: {causes: ModerationCause[]; postInset?: number} & Pills.CommonProps) {
   const compact = useCompactAccountLabels()
   const accounts: LabelCause[] = []
   const other: ModerationCause[] = []
-  for (const cause of causes.filter(visibleCause)) {
+  for (const cause of causes) {
     if (
       compact &&
       cause.type === 'label' &&
-      visible(cause.label) &&
       cause.target !== 'content' &&
       cause.source.type === 'labeler' &&
       (cause.labelDef.severity === 'inform' ||

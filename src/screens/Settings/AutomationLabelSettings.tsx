@@ -19,9 +19,7 @@ import * as Toggle from '#/components/forms/Toggle'
 import {Bot_Filled_Corner0_Rounded as RobotIcon} from '#/components/icons/Bot'
 import * as Layout from '#/components/Layout'
 import {Text} from '#/components/Typography'
-import {useSimpleVerificationState} from '#/components/verification'
-import {useMaybeDeerVerificationProfileOverlay} from '#/state/queries/deer-verification'
-import {useVerificationPresentation} from '#/deltas/feat/labelerFeatures/verification'
+import {useSimpleVerificationStateWithDeer} from '#/components/verification'
 import {VerificationCheck} from '#/components/verification/VerificationCheck'
 import {useAnalytics} from '#/analytics'
 import {com} from '#/lexicons'
@@ -39,9 +37,7 @@ export function AutomationLabelSettingsScreen({}: Props) {
   const {currentAccount} = useSession()
   const {data: profile} = useProfileQuery({did: currentAccount?.did})
   const updateProfile = useProfileUpdateMutation()
-  const genuineProfile = useMaybeDeerVerificationProfileOverlay(profile)
-  const presentation = useVerificationPresentation(genuineProfile)
-  const verification = useSimpleVerificationState({profile: presentation.genuineProfile})
+  const verification = useSimpleVerificationStateWithDeer({profile})
 
   const isBotLabeled =
     profile?.labels?.some(l => l.val === 'bot' && l.src === profile.did) ??
@@ -133,8 +129,6 @@ export function AutomationLabelSettingsScreen({}: Props) {
               <UserAvatar
                 size={42}
                 avatar={profile.avatar}
-                did={profile.did}
-                labels={profile.labels}
                 type={profile.associated?.labeler ? 'labeler' : 'user'}
               />
               <View>
@@ -151,9 +145,9 @@ export function AutomationLabelSettingsScreen({}: Props) {
                       numberOfLines={1}>
                       {profile.displayName || profile.handle}
                     </Text>
-                    {(verification.isVerified || presentation.showLocal) && (
+                    {verification.isVerified && (
                       <VerificationCheck
-                        verifier={verification.isVerified && verification.role === 'verifier'}
+                        verifier={verification.role === 'verifier'}
                         size="sm"
                       />
                     )}

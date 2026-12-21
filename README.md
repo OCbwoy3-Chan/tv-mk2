@@ -30,7 +30,6 @@ Stolen from Eurosky:
 Moderation options:
 - Show blocked messages in group chats
 - Show hidden lists (like ones hidden by Bluesky Moderation)
-- MDNI badges shown on 18+ accounts if they don't have it in their name
 
 App quirk options:
 - More customizable & vanity post TIDs/rkeys (e.g. `deltarunetmrw`)
@@ -54,13 +53,6 @@ Deltas:
   - [x] Feed settings
   - [x] Opt-outs & show MDNI post options
   - [x] Hide MDNI posts by default
-
-- [ ] Labeler integrations (labeler.tenna.party):
-  - [ ] Opt-in option to client-side negate false or unfaithfully added labels
-
-- [ ] Labeler integrations (labeler.unlabeled.fyi):
-  - [x] Apply the 🔞 badge on MDNI users (if they don't have 🔞 in their display name)
-  - [ ] Tennalings/Krislings: Use MDNI labels instead of matching text on profile
 
 ## Development Resources
 

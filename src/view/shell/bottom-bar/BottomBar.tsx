@@ -378,8 +378,6 @@ export function BottomBar({navigation}: BottomTabBarProps) {
                     ]}>
                     <UserAvatar
                       avatar={demoMode ? BOTTOM_BAR_AVI : profile?.avatar}
-                      did={demoMode ? undefined : profile?.did}
-                      labels={demoMode ? undefined : profile?.labels}
                       size={iconWidth - (isAtMyProfile ? 3 : 2)}
                       // See https://github.com/bluesky-social/social-app/pull/1801:
                       usePlainRNImage={true}

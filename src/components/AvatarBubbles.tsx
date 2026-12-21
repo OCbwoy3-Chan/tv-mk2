@@ -162,8 +162,6 @@ function AvatarBubble({
       {profile && moderationOpts ? (
         <UserAvatar
           avatar={profile.avatar}
-          did={profile.did}
-          labels={profile.labels}
           size={size}
           type="user"
           hideLiveBadge

@@ -23,7 +23,6 @@ export function DeltasModerationSettingsScreen() {
       info: l`Show lists hidden by Bluesky Moderation or subscribed labelers.`,
       icon: ListIcon,
     },
-
   ]
 
   return (

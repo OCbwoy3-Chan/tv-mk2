@@ -13,8 +13,7 @@ import {VerificationsDialog} from '#/components/verification/VerificationsDialog
 import {VerifierDialog} from '#/components/verification/VerifierDialog'
 import {useAnalytics} from '#/analytics'
 import type * as bsky from '#/types/bsky'
-import {type LocalVerification, presentationBadges} from '#/deltas/feat/labelerFeatures/verification'
-import {type VerificationBadge} from './badges'
+import {type VerificationBadge, verificationBadges} from './badges'
 import {verifierColor} from './verifier-color'
 
 export function shouldShowVerificationCheckButton(
@@ -56,14 +55,8 @@ export function VerificationCheckButton({
   profile,
   width,
   hitSlop,
-  localVerifications,
-  showLocal,
-  revoked,
 }: {
   profile: Shadow<bsky.profile.AnyProfileView>
-  localVerifications: LocalVerification[]
-  showLocal: boolean
-  revoked: boolean
   width: number
   hitSlop: Insets
 }) {
@@ -72,11 +65,12 @@ export function VerificationCheckButton({
   })
 
   const {perVerifierBadges} = useDeerVerification()
-  const showGenuine = shouldShowVerificationCheckButton(state)
-  if (!showGenuine && !showLocal) return null
-  const badges = presentationBadges(profile, !!perVerifierBadges, showGenuine && state.profile.showBadge, localVerifications, showLocal)
-  // Keep the existing access to invalid/hidden genuine verifications for their owner.
-  if (!badges.length && !revoked && showGenuine) badges.push({kind: 'verification'})
+  if (!shouldShowVerificationCheckButton(state)) return null
+  const badges = state.profile.showBadge
+    ? verificationBadges(profile, !!perVerifierBadges)
+    : []
+  // Keep the existing access to invalid/hidden verifications for their owner.
+  if (!badges.length) badges.push({kind: 'verification'})
   return (
     <View style={[a.flex_row, a.align_center, a.gap_2xs]}>
       {badges.map((badge, index) => (
@@ -84,12 +78,10 @@ export function VerificationCheckButton({
           key={
             badge.kind === 'verifier'
               ? 'verifier'
-              : badge.kind + ':' + (badge.issuer ?? 'verification')
+              : (badge.issuer ?? 'verification')
           }
           badge={badge}
           profile={profile}
-          localVerifications={localVerifications}
-          showLocal={showLocal}
           verificationState={state}
           width={width}
           hitSlop={{
@@ -107,15 +99,11 @@ function Badge({
   badge,
   profile,
   verificationState: state,
-  localVerifications,
-  showLocal,
   width,
   hitSlop,
 }: {
   profile: Shadow<bsky.profile.AnyProfileView>
   badge: VerificationBadge
-  localVerifications: LocalVerification[]
-  showLocal: boolean
   verificationState: FullVerificationState
   width: number
   hitSlop: Insets
@@ -128,11 +116,8 @@ function Badge({
   const verifierDialogControl = useDialogControl()
 
   const isVerifier = badge.kind === 'verifier'
-  const issuer = badge.kind !== 'verifier' ? badge.issuer : undefined
-  const hasLocal = showLocal && !isVerifier && localVerifications.some(
-    entry => !issuer || entry.issuer === issuer,
-  )
-  const verifiedByHidden = !state.profile.showBadge && state.profile.isViewer && !hasLocal
+  const issuer = badge.kind === 'verification' ? badge.issuer : undefined
+  const verifiedByHidden = !state.profile.showBadge && state.profile.isViewer
 
   return (
     <>
@@ -141,9 +126,7 @@ function Badge({
           isVerifier
             ? l`View trusted verifier status`
             : issuer
-              ? hasLocal
-                ? l`View local verification associated with ${issuer}`
-                : l`View verification from ${issuer}`
+              ? l`View verification from ${issuer}`
               : state.profile.isViewer
                 ? l`View your verifications`
                 : l`View this user's verifications`
@@ -183,7 +166,7 @@ function Badge({
                     : t.palette.primary_500
                   : verifiedByHidden
                     ? t.atoms.bg_contrast_100.backgroundColor
-                    : state.profile.isVerified || hasLocal
+                    : state.profile.isVerified
                       ? perVerifierBadges
                         ? verifierColor(issuer ?? profile.did, t)
                         : t.palette.primary_500
@@ -202,7 +185,6 @@ function Badge({
         />
       ) : (
         <VerificationsDialog
-          localVerifications={localVerifications}
           issuer={issuer}
           control={verificationsDialogControl}
           profile={profile}

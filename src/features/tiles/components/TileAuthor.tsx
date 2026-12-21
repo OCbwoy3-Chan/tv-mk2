@@ -17,7 +17,6 @@ import {ProfileBadges} from '#/components/ProfileBadges'
 import {ProfileHoverCard} from '#/components/ProfileHoverCard'
 import {Text} from '#/components/Typography'
 import {VerificationCheck} from '#/components/verification/VerificationCheck'
-import {useVerificationPresentation} from '#/deltas/feat/labelerFeatures/verification'
 import {IS_NATIVE} from '#/env'
 import {type TileAuthor} from '../author'
 
@@ -37,9 +36,6 @@ export function TileAuthorLine({
   const t = useTheme()
   const {t: l} = useLingui()
   const profile = useProfileShadow(author.profile)
-  const presentation = useVerificationPresentation({...profile, verification: author.verification ?? profile.verification})
-  const genuine = presentation.genuineProfile?.verification
-  const showTrusted = author.trusted && (!presentation.removed || genuine?.verifiedStatus === 'valid' || genuine?.trustedVerifierStatus === 'valid')
   const moderationOpts = useModerationOpts()
   const moderation = moderationOpts
     ? moderateProfile(profile, moderationOpts)
@@ -75,7 +71,7 @@ export function TileAuthorLine({
           ]}>
           {name}
         </Text>
-        {(showTrusted || presentation.showLocal) && (
+        {author.trusted && (
           <VerificationCheck
             width={12}
             fill={t.palette.primary_500}

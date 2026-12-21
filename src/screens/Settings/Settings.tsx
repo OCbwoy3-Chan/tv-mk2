@@ -608,8 +608,6 @@ function ProfilePreview({
       <UserAvatar
         size={80}
         avatar={shadow.avatar}
-        did={shadow.did}
-        labels={shadow.labels}
         moderation={moderation.ui('avatar')}
         type={shadow.associated?.labeler ? 'labeler' : 'user'}
         live={live}
@@ -954,8 +952,6 @@ function AccountRow({
           <UserAvatar
             size={28}
             avatar={profile.avatar}
-            did={profile.did}
-            labels={profile.labels}
             moderation={moderateProfile(profile, moderationOpts).ui('avatar')}
             type={profile.associated?.labeler ? 'labeler' : 'user'}
             live={live}

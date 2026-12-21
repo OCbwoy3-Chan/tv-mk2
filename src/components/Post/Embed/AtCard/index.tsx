@@ -160,8 +160,6 @@ export function AtCard({
               ]}>
               <UserAvatar
                 avatar={displayedProfile?.avatar}
-                did={displayedProfile?.did}
-                labels={displayedProfile?.labels}
                 size={32}
                 type="user"
               />

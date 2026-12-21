@@ -159,8 +159,6 @@ let DrawerProfileCard = ({
       <UserAvatar
         size={52}
         avatar={profile?.avatar}
-        did={profile?.did}
-        labels={profile?.labels}
         // See https://github.com/bluesky-social/social-app/pull/1801:
         usePlainRNImage={true}
         type={profile?.associated?.labeler ? 'labeler' : 'user'}

@@ -19,9 +19,7 @@ import {Pet_Filled as PetIcon} from '#/components/icons/Pet'
 import * as Layout from '#/components/Layout'
 import {PetBadge} from '#/components/PetBadge'
 import {Text} from '#/components/Typography'
-import {useSimpleVerificationState} from '#/components/verification'
-import {useMaybeDeerVerificationProfileOverlay} from '#/state/queries/deer-verification'
-import {useVerificationPresentation} from '#/deltas/feat/labelerFeatures/verification'
+import {useSimpleVerificationStateWithDeer} from '#/components/verification'
 import {VerificationCheck} from '#/components/verification/VerificationCheck'
 import {useAnalytics} from '#/analytics'
 import {com} from '#/lexicons'
@@ -36,9 +34,7 @@ export function PetLabelSettingsScreen({}: Props) {
   const {currentAccount} = useSession()
   const {data: profile} = useProfileQuery({did: currentAccount?.did})
   const updateProfile = useProfileUpdateMutation()
-  const genuineProfile = useMaybeDeerVerificationProfileOverlay(profile)
-  const presentation = useVerificationPresentation(genuineProfile)
-  const verification = useSimpleVerificationState({profile: presentation.genuineProfile})
+  const verification = useSimpleVerificationStateWithDeer({profile})
 
   const isPetLabeled =
     profile?.labels?.some(l => l.val === 'pet' && l.src === profile.did) ??
@@ -126,8 +122,6 @@ export function PetLabelSettingsScreen({}: Props) {
               <UserAvatar
                 size={42}
                 avatar={profile.avatar}
-                did={profile.did}
-                labels={profile.labels}
                 type="user"
               />
               <View>
@@ -144,9 +138,9 @@ export function PetLabelSettingsScreen({}: Props) {
                       numberOfLines={1}>
                       {profile.displayName || profile.handle}
                     </Text>
-                    {(verification.isVerified || presentation.showLocal) && (
+                    {verification.isVerified && (
                       <VerificationCheck
-                        verifier={verification.isVerified && verification.role === 'verifier'}
+                        verifier={verification.role === 'verifier'}
                         size="sm"
                       />
                     )}

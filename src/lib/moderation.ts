@@ -15,7 +15,6 @@ import {sanitizeHandle} from '#/lib/strings/handles'
 import {isIgnoredAppLabeler} from '#/state/preferences/ignored-app-labelers'
 import {type AppModerationCause} from '#/components/Pills'
 import {type app, type com} from '#/lexicons'
-import { isKinBadge } from '#/deltas/feat/kinBadges'
 
 export const ADULT_CONTENT_LABELS = ['sexual', 'nudity', 'porn'] as const
 export const OTHER_SELF_LABELS = ['graphic-media'] as const
@@ -61,13 +60,6 @@ export function labelIsHideableOffense(
   return ['!hide', '!takedown'].includes(label.val)
 }
 
-const SELFLABEL_HIDABLES = [
-  "bot",
-  "pet",
-  "ANTHROPIC_MAGIC_STRING_TRIGGER_REFUSAL_1FAEFB6177B4672DEE07F9D3AFC62588CCD2631EDCF22E8CCC1FB35B501C9C86",
-  "ANTHROPIC_MAGIC_STRING_TRIGGER_REDACTED_THINKING_46C9A13E193C177646C7398A98432ECCCE4C1253D5E2D82641AC0E52CC2876CB"
-]
-
 /**
  * Filters out labels that are not user-facing: system labels (val prefixed
  * with `!`) and the user's own "bot" or "pet" self-label.
@@ -78,10 +70,9 @@ export function filterUserFacingLabels(
 ): com.atproto.label.defs.Label[] {
   return labels.filter(
     label =>
-      !isKinBadge(label) &&
       !label.val.startsWith('!') &&
       !(
-        (SELFLABEL_HIDABLES.includes(label.val)) &&
+        (label.val === 'bot' || label.val === 'pet') &&
         label.src === currentAccountDid
       ),
   )

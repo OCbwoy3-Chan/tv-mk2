@@ -21,8 +21,6 @@ import {Text} from '#/components/Typography'
 import {type FullVerificationState} from '#/components/verification'
 import {VerificationRemovePrompt} from '#/components/verification/VerificationRemovePrompt'
 import {useAnalytics} from '#/analytics'
-import {type LocalVerification} from '#/deltas/feat/labelerFeatures/verification'
-import {LocalVerificationEntries} from '#/deltas/feat/labelerFeatures/VerificationPresentation'
 import {type app} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
 
@@ -33,20 +31,17 @@ export function VerificationsDialog({
   profile,
   verificationState,
   issuer,
-  localVerifications = [],
 }: {
   control: Dialog.DialogControlProps
   profile: bsky.profile.AnyProfileView
   verificationState: FullVerificationState
   issuer?: string
-  localVerifications?: LocalVerification[]
 }) {
   return (
     <Dialog.Outer control={control} nativeOptions={{preventExpansion: true}}>
       <Dialog.Handle />
       <Inner
         issuer={issuer}
-        localVerifications={localVerifications}
         control={control}
         profile={profile}
         verificationState={verificationState}
@@ -60,20 +55,17 @@ function Inner({
   control,
   verificationState: state,
   issuer,
-  localVerifications,
 }: {
   control: Dialog.DialogControlProps
   profile: bsky.profile.AnyProfileView
   verificationState: FullVerificationState
   issuer?: string
-  localVerifications: LocalVerification[]
 }) {
   const t = useTheme()
   const ax = useAnalytics()
   const {_} = useLingui()
   const {gtMobile} = useBreakpoints()
 
-  const localEntries = localVerifications.filter(v => !issuer || v.issuer === issuer)
   const isVerified = profile.verification?.verifiedStatus === 'valid'
   const verifications =
     profile.verification?.verifications.filter(
@@ -92,12 +84,11 @@ function Inner({
     }
   }
   const userName = getUserDisplayName(profile)
-  const localOnly = localEntries.length > 0 && !verifications.some(v => v.isValid) && (!isVerified || !!issuer)
   const label = state.profile.isViewer
-    ? isVerified && !localOnly
+    ? isVerified
       ? _(msg`You are verified`)
       : _(msg`Your verifications`)
-    : isVerified && !localOnly
+    : isVerified
       ? _(msg`${userName} is verified`)
       : _(
           msg({
@@ -117,7 +108,7 @@ function Inner({
         <Text style={[a.text_2xl, a.font_semi_bold, a.pr_4xl, a.leading_tight]}>
           {label}
         </Text>
-        {!localOnly && <Text style={[a.text_md, a.leading_snug]}>
+        <Text style={[a.text_md, a.leading_snug]}>
           {isVerified ? (
             <Trans>
               This account has a checkmark because it's been verified by trusted
@@ -129,10 +120,10 @@ function Inner({
               not currently verified.
             </Trans>
           )}
-        </Text>}
+        </Text>
       </View>
 
-      {profile.verification || localEntries.length ? (
+      {profile.verification ? (
         <View style={[a.pb_xl, a.gap_md]}>
           <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
             <Trans>Verified by:</Trans>
@@ -147,7 +138,6 @@ function Inner({
                 outerDialogControl={control}
               />
             ))}
-            <LocalVerificationEntries entries={localEntries} />
           </View>
 
           {verifications.some(v => !v.isValid) && state.profile.isViewer && (

@@ -210,8 +210,6 @@ function AccountItem({
           ]}>
           <UserAvatar
             avatar={profile?.avatar}
-            did={profile?.did}
-            labels={profile?.labels}
             size={useCompactSwitcher ? 36 : 48}
             type={profile?.associated?.labeler ? 'labeler' : 'user'}
             live={live}
