@@ -103,12 +103,16 @@ export async function downloadVideoWeb({
   uri: string
   downloadName?: string
 }) {
-  // download the file to cache
-  const downloadResponse = await fetch(uri)
-    .then(res => res.blob())
-    .catch(() => null)
-  if (downloadResponse == null) return false
-  const extension = mimeToExt(downloadResponse.type)
+  let downloadResponse: Blob
+  let extension: string
+  try {
+    const response = await fetch(uri)
+    if (!response.ok) return false
+    downloadResponse = await response.blob()
+    extension = mimeToExt(downloadResponse.type)
+  } catch {
+    return false
+  }
 
   const blobUrl = URL.createObjectURL(downloadResponse)
   try {

@@ -13,11 +13,11 @@ export function useVideoDownload({
 }: {
   did: string | undefined
   post?: {uri: string; author: {handle: string}}
-  cid: string
+  cid: string | undefined
 }) {
   const {t: l} = useLingui()
 
-  if (!did || !isDid(did)) return undefined
+  if (!did || !isDid(did) || !cid) return undefined
 
   return () => {
     void (async () => {
@@ -25,9 +25,12 @@ export function useVideoDownload({
 
       try {
         const pdsUrl = await resolvePdsServiceUrl(did)
-        const uri = `${pdsUrl}/xrpc/com.atproto.sync.getBlob?did=${did}&cid=${cid}`
+        if (!pdsUrl) throw new Error('Video owner has no PDS endpoint')
+        const uri = new URL('/xrpc/com.atproto.sync.getBlob', pdsUrl)
+        uri.searchParams.set('did', did)
+        uri.searchParams.set('cid', cid)
         const success = await saveVideoToDevice({
-          uri,
+          uri: uri.toString(),
           downloadName: getPostMediaDownloadName(post),
         })
 

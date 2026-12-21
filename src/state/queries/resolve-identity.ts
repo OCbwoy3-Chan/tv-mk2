@@ -77,7 +77,10 @@ export function findService(doc: DidDocument, id: string, type?: string) {
   // probably not defensive enough, but we don't have atproto/did as a dep...
   if (!Array.isArray(doc?.service)) return
   return doc.service.find(
-    s => s?.serviceEndpoint && s?.id === id && (!type || s?.type === type),
+    s =>
+      s?.serviceEndpoint &&
+      (s.id === id || (doc.id && s.id === `${doc.id}${id}`)) &&
+      (!type || s.type === type),
   )
 }
 

@@ -12,7 +12,6 @@ import {
   type AppBskyEmbedRecordWithMedia,
   type AppBskyEmbedVideo,
   AppBskyFeedPost,
-  isDid,
 } from '@atproto/api'
 import {AtUri} from '@atproto/syntax'
 import {type RichText as RichTextAPI} from '@bsky/sdk/richtext'
@@ -109,11 +108,12 @@ import {
   ReportDialog,
   useReportDialogControl,
 } from '#/components/moderation/ReportDialog'
+import {useVideoDownload} from '#/components/Post/Embed/VideoEmbed/useVideoDownload'
 import * as Prompt from '#/components/Prompt'
 import * as Toast from '#/components/Toast'
 import {useAnalytics} from '#/analytics'
-import {type BluemojiRef} from '#/features/bluemoji/util'
 import {IS_INTERNAL, IS_NATIVE} from '#/env'
+import {type BluemojiRef} from '#/features/bluemoji/util'
 import {
   EditPostIcon,
   EditPostMenuItemText,
@@ -682,28 +682,11 @@ let PostMenuItems = ({
     return undefined
   }, [post])
 
-  const onPressDownloadVideo = async () => {
-    if (!videoEmbed) return
-    const did = post.author.did
-    const cid = videoEmbed.cid
-    if (!isDid(did)) return
-    const pdsUrl = await resolvePdsServiceUrl(did)
-    const uri = `${pdsUrl}/xrpc/com.atproto.sync.getBlob?did=${did}&cid=${cid}`
-
-    Toast.show(l({message: 'Downloading video...', context: 'toast'}))
-
-    const success = await saveVideoToDevice({
-      uri,
-      downloadName: getPostMediaDownloadName(post),
-    })
-
-    Toast.show(
-      success
-        ? l({message: 'Video downloaded', context: 'toast'})
-        : l({message: 'Failed to download video', context: 'toast'}),
-      {type: success ? 'success' : 'error'},
-    )
-  }
+  const onPressDownloadVideo = useVideoDownload({
+    did: post.author.did,
+    cid: videoEmbed?.cid,
+    post,
+  })
 
   const onPressDownloadGif = async () => {
     if (!gifEmbed) return
@@ -887,13 +870,13 @@ let PostMenuItems = ({
           </>
         )}
 
-        {videoEmbed && (
+        {onPressDownloadVideo && (
           <>
             <Menu.Group>
               <Menu.Item
                 testID="postDropdownDownloadVideoBtn"
                 label={l`Download video`}
-                onPress={() => void onPressDownloadVideo()}>
+                onPress={onPressDownloadVideo}>
                 <Menu.ItemText>{l`Download video`}</Menu.ItemText>
                 <Menu.ItemIcon icon={Download} position="right" />
               </Menu.Item>
