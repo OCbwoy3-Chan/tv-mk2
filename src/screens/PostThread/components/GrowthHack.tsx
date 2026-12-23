@@ -1,14 +1,13 @@
 import {useState} from 'react'
-import {View} from 'react-native'
+import {Image, View} from 'react-native'
 import {PrivacySensitive} from 'expo-privacy-sensitive'
 
 import {useAppState} from '#/lib/appState'
 import {atoms as a, useTheme} from '#/alf'
-import {Mark as Logo} from '#/components/icons/brands/Mark'
-import {sizes as iconSizes} from '#/components/icons/common'
 import {IS_IOS} from '#/env'
 
-const ICON_SIZE = 'xl' as const
+const LOGO_WIDTH = 56
+const LOGO_HEIGHT = 48
 
 export function GrowthHack({
   children,
@@ -33,7 +32,7 @@ export function GrowthHack({
         a.relative,
         a.justify_center,
         align === 'right' ? a.align_end : a.align_start,
-        {minWidth: width ?? iconSizes[ICON_SIZE]},
+        {minWidth: width ?? LOGO_WIDTH},
       ]}>
       <PrivacySensitive
         style={[
@@ -53,14 +52,21 @@ export function GrowthHack({
         <View
           onLayout={evt => setWidth(evt.nativeEvent.layout.width)}
           style={[
+            a.justify_center,
             t.atoms.bg,
             // make sure it covers the icon! children might be undefined
-            {minWidth: iconSizes[ICON_SIZE], minHeight: iconSizes[ICON_SIZE]},
+            {minWidth: LOGO_WIDTH, minHeight: LOGO_HEIGHT},
           ]}>
           {children}
         </View>
       </PrivacySensitive>
-      <Logo size={ICON_SIZE} />
+      <Image
+        source={require('#/../assets/kris_overworld_splat.png')}
+        accessible={false}
+        accessibilityIgnoresInvertColors
+        resizeMode="contain"
+        style={{width: LOGO_WIDTH, height: LOGO_HEIGHT}}
+      />
     </View>
   )
 }
