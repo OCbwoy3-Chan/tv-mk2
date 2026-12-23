@@ -109,6 +109,7 @@ export function useRecentChats({
 export function RecentChats({
   onSelectChat: onSelectChatProp,
   layout = 'row',
+  showSkeletons = false,
 }: {
   /**
    * Runs once the sheet has closed, with the chat's position among those
@@ -116,6 +117,8 @@ export function RecentChats({
    */
   onSelectChat: (conversation: string, position: number) => void
   layout?: 'row' | 'grid'
+  /** Keep expensive profile components unmounted during sheet presentation. */
+  showSkeletons?: boolean
 }) {
   const control = useDialogContext()
   const isGrid = layout === 'grid'
@@ -132,7 +135,7 @@ export function RecentChats({
   if (!moderationOpts) return null
 
   const items =
-    convos && convos.length > 0
+    !showSkeletons && convos && convos.length > 0
       ? convos.map(({convo, primaryMember}, position) => (
           <RecentChatItem
             key={convo.view.id}
@@ -143,9 +146,15 @@ export function RecentChats({
             isGrid={isGrid}
           />
         ))
-      : Array.from({length: isGrid ? GRID_COLUMNS * 3 : 5}, (_, i) => (
-          <ConvoSkeleton key={i} isGrid={isGrid} />
-        ))
+      : Array.from(
+          {
+            length: Math.min(
+              convos?.length || Infinity,
+              isGrid ? GRID_COLUMNS * 3 : 5,
+            ),
+          },
+          (_, i) => <ConvoSkeleton key={i} isGrid={isGrid} />,
+        )
 
   if (isGrid) {
     // The share sheet hides the chat section instead of showing an empty grid

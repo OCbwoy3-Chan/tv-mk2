@@ -43,6 +43,9 @@ export type OuterProps = React.PropsWithChildren<
      * popover on iPhone, or 'never' to use a sheet. Ignored on Android and web.
      */
     popover?: BottomSheetPopoverMode
+    onNativeStateChange?: NonNullable<
+      Dialog.DialogOuterProps['nativeOptions']
+    >['onStateChange']
     onCloseAutoFocus?: (event: Event) => void
   }
 >

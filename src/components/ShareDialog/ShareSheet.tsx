@@ -87,6 +87,7 @@ export function ShareSheetOuter({
   const navigation = useNavigation<NavigationProp>()
   const sendViaChatControl = useDialogControl()
   const aa = useAgeAssurance()
+  const [hasOpened, setHasOpened] = useState(false)
 
   const {uri, authorDid, type: subjectType} = subject
   const showChats = hasSession && aa.state.access === aa.Access.Full
@@ -191,9 +192,16 @@ export function ShareSheetOuter({
   ]
 
   return (
-    <Menu.Outer>
+    <Menu.Outer
+      onNativeStateChange={event => {
+        if (!IS_IOS) return
+        // UIKit waits for the initial content layout before presenting the sheet.
+        if (event.nativeEvent.state === 'open') setHasOpened(true)
+        if (event.nativeEvent.state === 'closed') setHasOpened(false)
+      }}>
       <ShareSheetBody
         showChats={showChats}
+        showChatSkeletons={IS_IOS && !hasOpened}
         onOpenDmSearch={onOpenDmSearch}
         onSelectRecentChat={onSelectRecentChat}
         actions={allActions}
@@ -218,6 +226,7 @@ export function ShareSheetOuter({
  */
 function ShareSheetBody({
   showChats,
+  showChatSkeletons,
   onOpenDmSearch,
   onSelectRecentChat,
   actions,
@@ -228,6 +237,7 @@ function ShareSheetBody({
 }: {
   /** Shows the chat search, and the grid of recent chats if there are any. */
   showChats: boolean
+  showChatSkeletons: boolean
   onOpenDmSearch: () => void
   onSelectRecentChat: (conversation: string, position: number) => void
   actions: ShareAction[]
@@ -246,7 +256,11 @@ function ShareSheetBody({
         <View style={[a.gap_xl]}>
           <SearchChatsButton onPress={onOpenDmSearch} />
           {showChatGrid && (
-            <RecentChats layout="grid" onSelectChat={onSelectRecentChat} />
+            <RecentChats
+              layout="grid"
+              showSkeletons={showChatSkeletons}
+              onSelectChat={onSelectRecentChat}
+            />
           )}
         </View>
       )}

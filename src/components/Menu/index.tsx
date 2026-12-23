@@ -156,6 +156,7 @@ export function Outer({
   children,
   showCancel,
   popover = 'adaptive',
+  onNativeStateChange,
 }: OuterProps) {
   const context = useMenuContext()
   const {t: l} = useLingui()
@@ -168,6 +169,7 @@ export function Outer({
         popover: IS_IOS ? popover : 'never',
         preventExpansion: true,
         minHeight: IS_IOS ? IOS_MENU_MIN_HEIGHT : undefined,
+        onStateChange: onNativeStateChange,
         ...(IS_IPAD && IS_LIQUID_GLASS ? {backgroundColor: 'transparent'} : {}),
       }}>
       <Dialog.Handle />
