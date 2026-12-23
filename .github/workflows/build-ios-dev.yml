@@ -1,0 +1,136 @@
+name: Build iOS development client
+
+on:
+  workflow_dispatch:
+
+env:
+  WITCHSKY_BUNDLE_ID: party.tenna.dev
+  DISTRIBUTION_CONFIG: .github/scripts/distribution-config-dev.json
+  DISABLE_UPDATES: "1"
+
+jobs:
+  build:
+    runs-on: macos-latest # or macos-26-xlarge if Xcode 26 needed
+    env:
+      R2_BUCKET: ${{ vars.R2_BUCKET || 'shit' }}
+    steps:
+      - name: ⬇️ Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 5
+
+      - uses: pnpm/action-setup@v6
+
+      - name: 🔧 Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: 🪛 Setup jq
+        uses: dcarbone/install-jq-action@v2
+
+      - name: ⚙️ Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "latest-stable" # use whatever matches the repo's requirements
+
+      - name: 💎 Setup Ruby and CocoaPods
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - name: 🔤 Compile translations
+        run: pnpm intl:build
+
+      - name: ✏️ Write environment variables
+        run: |
+          # Minimal .env — omit secrets that aren't needed for a local build
+          echo "EXPO_PUBLIC_RELEASE_VERSION=$(jq -r '.version' package.json)" >> .env
+          echo "EXPO_PUBLIC_BUNDLE_IDENTIFIER=$(git rev-parse HEAD)" >> .env
+          echo "EXPO_PUBLIC_BUNDLE_DATE=$(date -u +"%y%m%d%H")" >> .env
+
+      - name: Setup distribution tooling
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install distribution dependencies
+        run: python -m pip install boto3==1.45.5
+
+      - name: Reserve iOS build number
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          build_number=$(python .github/scripts/ios-distribution.py --config "$DISTRIBUTION_CONFIG" reserve)
+          echo "BSKY_IOS_BUILD_NUMBER=$build_number" >> "$GITHUB_ENV"
+          echo "Reserved iOS build $build_number"
+
+      # This generates the ios/ native project without building or signing
+      - name: 🏗️ Prebuild (generate native iOS project via Expo)
+        run: npx expo prebuild --platform ios
+
+      - name: 🔧 Copy assets into generated iOS directory
+        run: cp -R assets/. ios/tennaparty/
+
+      - name: 📦 Install Pods
+        run: |
+          set -o pipefail
+          cd ios
+          bundle exec pod install --repo-update --verbose
+
+      - name: 🔍 Debug - list ios directory
+        run: ls -la ios/
+
+      - name: 🔨 Archive (no code signing)
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -workspace ios/tennaparty.xcworkspace \
+            -scheme tennaparty \
+            -archivePath $RUNNER_TEMP/tennaparty.xcarchive \
+            -sdk iphoneos \
+            -arch arm64 \
+            -configuration Debug \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_ALLOWED=NO
+
+      # - name: 📦 Upload RUNNER_TEMP for inspection
+      #   if: always()
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: runner-temp-debug
+      #     path: ${{ runner.temp }}/
+
+      - name: 🔍 Debug - list xcarchive contents
+        run: find $RUNNER_TEMP/tennaparty.xcarchive -type d
+
+      - name: 📦 Package unsigned IPA
+        run: |
+          mkdir -p $RUNNER_TEMP/Payload
+          cp -r "$RUNNER_TEMP/tennaparty.xcarchive/Products/Applications/tennaparty.app" \
+            $RUNNER_TEMP/Payload/
+          cd $RUNNER_TEMP
+          zip -r tennaparty.ipa Payload/
+          mkdir -p $RUNNER_TEMP/LOL
+          mv tennaparty.ipa $RUNNER_TEMP/LOL
+
+      - name: ⬆️ Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tennaparty-ios-dev.ipa
+          path: ${{ runner.temp }}/LOL/tennaparty.ipa
+
+      - name: Publish IPA and shared AltStore source
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python .github/scripts/ios-distribution.py --config "$DISTRIBUTION_CONFIG" \
+            publish "$RUNNER_TEMP/LOL/tennaparty.ipa" "$BSKY_IOS_BUILD_NUMBER"
+          echo 'AltStore Classic source: https://depot.tenna.party/altstore.json' >> "$GITHUB_STEP_SUMMARY"

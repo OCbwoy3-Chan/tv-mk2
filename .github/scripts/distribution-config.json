@@ -1,15 +1,20 @@
 {
   "stateKey": "softwaredistribution/tennaparty.buildstate",
   "ipaKey": "tennaparty.ipa",
+  "_atstore": {
+    "record": "at://did:web:vessel.darkworld.download/fyi.atstore.listing.detail/3n3jvlaq6bcbp",
+    "mappings": {
+      "description": "localizedDescription"
+    }
+  },
   "app": {
     "name": "tenna.party",
     "bundleIdentifier": "party.tenna",
     "developerName": "Kris",
-    "localizedDescription": "A Witchsky fork by @kris.kralsei.stream with niche features. (main)",
+    "localizedDescription": "IF YOU SEE THIS, THE CI IS BROKEN! FUCK GITHUB!",
     "iconURL": "https://tenna.party/pwa/icon-180.png",
     "screenshots": [
       "https://depot.tenna.party/softwaredistribution/tennaparty/screenshot1.png",
-      "https://depot.tenna.party/softwaredistribution/tennaparty/screenshot2.png",
       "https://depot.tenna.party/softwaredistribution/tennaparty/screenshot3.png",
       "https://depot.tenna.party/softwaredistribution/tennaparty/screenshot4.png"
     ]

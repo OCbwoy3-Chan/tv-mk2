@@ -16,7 +16,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote
+from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile
 
@@ -293,7 +293,60 @@ def extract_metadata(path, config, allocated):
     }
 
 
-def update_source(data, config, metadata, *, recovering=False):
+def atstore_json(url):
+    # The record PDS may deny Python urllib's default user agent.
+    response = subprocess.run(
+        ["curl", "--fail", "--silent", "--show-error", "--location", "--max-time", "30", url],
+        capture_output=True, check=False,
+    )
+    if response.returncode:
+        raise DistributionError(f"AtStore GET failed (curl exit {response.returncode}): {url}")
+    return decode_json(response.stdout)
+
+
+def atstore_fields(config):
+    if "_atstore" not in config:
+        return {}
+    settings = config["_atstore"]
+    uri = settings["record"]
+    match = re.fullmatch(r"at://(did:[^/]+)/fyi\.atstore\.listing\.detail/([^/?#]+)", uri)
+    if not match:
+        raise DistributionError("_atstore.record must an AT URI")
+    did, rkey = match.groups()
+    if re.fullmatch(r"did:plc:[a-z2-7]{24}", did):
+        document_url = f"https://plc.directory/{did}"
+    elif re.fullmatch(r"did:web:[a-zA-Z0-9.-]+", did):
+        document_url = f"https://{did.removeprefix('did:web:')}/.well-known/did.json"
+    else:
+        raise DistributionError(f"Unsupported did: {did}")
+
+    document = atstore_json(document_url)
+    if document.get("id") != did:
+        raise DistributionError("DID doc does not match the record DID")
+    endpoint = next((
+        service["serviceEndpoint"] for service in document.get("service", [])
+        if service.get("id") in ("#atproto_pds", did + "#atproto_pds")
+        and service.get("type") == "AtprotoPersonalDataServer"
+    ), "")
+    parsed = urlsplit(endpoint)
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.path not in ("", "/") or parsed.query or parsed.fragment:
+        raise DistributionError("Invalid record PDS endpoint")
+    params = urlencode({"repo": did, "collection": "fyi.atstore.listing.detail", "rkey": rkey})
+    record = atstore_json(f"{endpoint.rstrip('/')}/xrpc/com.atproto.repo.getRecord?{params}")
+    if record.get("uri") != uri or record["value"].get("$type") != "fyi.atstore.listing.detail":
+        raise DistributionError("Unexpected record response")
+
+    fields = {}
+    for source, target in settings["mappings"].items():
+        if not isinstance(target, str) or not target or target in {"bundleIdentifier", "versions", "appPermissions", "versionDate", "date", "version", "buildVersion", "minOSVersion", "size", "sha256", "downloadURL"}:
+            raise DistributionError(f"Invalid at-store mapping target: {target}")
+        if source not in record["value"]:
+            raise DistributionError(f"at-store record is missing mapped field: {source}")
+        fields[target] = record["value"][source]
+    return fields
+
+
+def update_source(data, config, metadata, *, recovering=False, mapped_fields=None):
     if data is None:
         raise DistributionError("Canonical altstore.json is missing")
     try:
@@ -328,6 +381,8 @@ def update_source(data, config, metadata, *, recovering=False):
         app = dict(config["app"])
         apps.append(app)
 
+    if mapped_fields:
+        app.update(mapped_fields)
     app["versions"] = [version]
     permissions = app.setdefault("appPermissions", {})
     if not isinstance(permissions, dict):
@@ -386,8 +441,9 @@ def publish_locked(r2, config, path, owner, lock_etag, *, recovering=False):
     # successful publication can release its lock.
     safe_to_release = not recovering
     try:
+        mapped_fields = atstore_fields(config)
         data, source_etag = fresh_object(r2, SOURCE_KEY)
-        updated = update_source(data, config, metadata, recovering=recovering)
+        updated = update_source(data, config, metadata, recovering=recovering, mapped_fields=mapped_fields)
         previous = r2.head(config["ipaKey"])
         already_uploaded = recovering and matches_ipa(previous, version)
         if previous and not already_uploaded:
@@ -426,7 +482,7 @@ def publish_locked(r2, config, path, owner, lock_etag, *, recovering=False):
                 data, source_etag = fresh_object(r2, SOURCE_KEY)
                 if data == updated:
                     break
-                updated = update_source(data, config, metadata, recovering=True)
+                updated = update_source(data, config, metadata, recovering=True, mapped_fields=mapped_fields)
         else:
             raise DistributionError("Source update failed after repeated attempts; publication requires recovery")
         safe_to_release = True
