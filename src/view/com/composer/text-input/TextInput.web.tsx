@@ -48,6 +48,7 @@ import {
 import {textInputWebEmitter} from '#/view/com/composer/text-input/textInputWebEmitter'
 import {atoms as a, useAlf} from '#/alf'
 import {normalizeTextStyles} from '#/alf/typography'
+import {useResolvedMentionHandles} from '#/components/Composer/useResolvedMentionHandles'
 import {type Emoji} from '#/components/EmojiPicker'
 import {Portal} from '#/components/Portal'
 import {Text} from '#/components/Typography'
@@ -56,7 +57,7 @@ import * as bsky from '#/types/bsky'
 import {type TextInputProps} from './TextInput.types'
 import {getThreadShortcut} from './thread-shortcuts'
 import {type AutocompleteRef, createSuggestion} from './web/Autocomplete'
-import {LinkDecorator} from './web/LinkDecorator'
+import {LinkDecorator, linkDecoratorKey} from './web/LinkDecorator'
 import {TagDecorator} from './web/TagDecorator'
 
 export function TextInput({
@@ -449,6 +450,16 @@ export function TextInput({
     editor.view.dispatch(editor.state.tr.setMeta('addToHistory', false))
   }, [editor, placeholder])
 
+  const resolvedHandles = useResolvedMentionHandles(richtext)
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return
+    editor.view.dispatch(
+      editor.state.tr
+        .setMeta(linkDecoratorKey, resolvedHandles)
+        .setMeta('addToHistory', false),
+    )
+  }, [editor, resolvedHandles])
+
   const onEmojiInserted = useCallback(
     (emoji: Emoji) => {
       editor?.chain().focus().insertContent(emoji.native).run()
@@ -543,14 +554,6 @@ export function TextInput({
   )
 }
 
-/**
- * Helper function to initialise the editor with RichText, which expects HTML
- *
- * All the extensions are able to initialise themselves from plain text, *except*
- * for the Mention extension - we need to manually convert it into a `<span>` element
- *
- * It also escapes HTML characters
- */
 /*
  * Equivalent of @tiptap/html's generateJSON, but using the browser's native
  * DOMParser. The @tiptap/html version supports SSR via zeed-dom, which pulls
@@ -572,15 +575,9 @@ function richTextToEditorJson(
 }
 
 function richTextToHTML(richtext: RichText): string {
-  let html = ''
-
-  for (const segment of richtext.segments()) {
-    if (segment.mention) {
-      html += `<span data-type="mention" data-id="${escapeHTML(segment.mention.did)}"></span>`
-    } else {
-      html += escapeHTML(segment.text)
-    }
-  }
+  // Draft mention facets can contain unverified handles. Restore as text so
+  // they go through the same resolution and decoration as typed mentions.
+  const html = escapeHTML(richtext.text)
 
   // the body wrapper preserves leading whitespace, which the parser
   // otherwise strips

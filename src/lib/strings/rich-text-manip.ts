@@ -289,6 +289,11 @@ export function applyFacetSyntax(
 
 /** UTF-16 positions of escape backslashes and angle delimiters removed on posting. */
 export function getFacetSyntaxRemovalIndices(rt: RichText): Set<number> {
+  return getFacetSyntaxPreview(rt).indices
+}
+
+/** Preview detected facets and hidden syntax without changing editor offsets. */
+export function getFacetSyntaxPreview(rt: RichText) {
   const preview = rt.clone()
   applyMarkdownLinkFacets(preview)
   const indices = new Set(collectFacetSyntax(preview))
@@ -299,7 +304,7 @@ export function getFacetSyntaxRemovalIndices(rt: RichText): Set<number> {
       indices.add(destinationStart + escape.index)
     }
   }
-  return indices
+  return {preview, indices}
 }
 
 /** Split editor text at removed syntax without changing its text or offsets. */

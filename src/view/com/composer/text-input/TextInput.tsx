@@ -35,6 +35,7 @@ import {
 import {atoms as a, useAlf, utils} from '#/alf'
 import {normalizeTextStyles} from '#/alf/typography'
 import {SyntaxText} from '#/components/Composer/SyntaxText'
+import {useResolvedMentionHandles} from '#/components/Composer/useResolvedMentionHandles'
 import {IS_ANDROID} from '#/env'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
@@ -253,10 +254,18 @@ export function TextInput({
     return style
   }, [t, fonts])
 
+  const resolvedHandles = useResolvedMentionHandles(richtext)
   const textDecorated = useMemo(() => {
     const removalIndices = getFacetSyntaxRemovalIndices(richtext)
     let start = 0
     return Array.from(richtext.segments()).map((segment, i) => {
+      const handle = segment.mention?.did
+      const linked =
+        segment.facet &&
+        (!handle ||
+          handle.startsWith('did:') ||
+          resolvedHandles.includes(handle.toLowerCase()))
+      const color = linked ? t.atoms.text_link.color : t.atoms.text.color
       const segmentStart = start
       start += segment.text.length
       return (
@@ -265,9 +274,7 @@ export function TextInput({
           style={[
             inputTextStyle,
             {
-              color: segment.facet
-                ? t.atoms.text_link.color
-                : t.atoms.text.color,
+              color,
               marginTop: -1,
             },
           ]}>
@@ -275,12 +282,12 @@ export function TextInput({
             text={segment.text}
             start={segmentStart}
             removalIndices={removalIndices}
-            color={segment.facet ? t.atoms.text_link.color : t.atoms.text.color}
+            color={color}
           />
         </RNText>
       )
     })
-  }, [t, richtext, inputTextStyle])
+  }, [t, richtext, inputTextStyle, resolvedHandles])
 
   return (
     <View style={[a.flex_1, a.pl_md, hasRightPadding && a.pr_4xl]}>

@@ -22,11 +22,12 @@ import {Decoration, DecorationSet} from '@tiptap/pm/view'
 
 import {
   getMarkdownLinkHighlightRanges,
+  getMarkdownMentionDestination,
   MARKDOWN_LINK_PATTERN,
 } from '#/lib/strings/markdown-links'
 import {
   getEnclosedFacet,
-  getFacetSyntaxRemovalIndices,
+  getFacetSyntaxPreview,
   isEscapedFacetSyntax,
   isInsideEscapedFacetSyntax,
 } from '#/lib/strings/rich-text-manip'
@@ -45,7 +46,10 @@ export const LinkDecorator = Mark.create({
 })
 
 /** Link highlights and dimmed syntax in the web post editor. */
-export function getLinkDecorations(doc: ProsemirrorNode) {
+export function getLinkDecorations(
+  doc: ProsemirrorNode,
+  resolvedHandles: readonly string[] = [],
+) {
   const decorations: Decoration[] = []
 
   doc.descendants((node, pos) => {
@@ -54,7 +58,8 @@ export function getLinkDecorations(doc: ProsemirrorNode) {
       const maskedRanges: {from: number; to: number}[] = []
       const richtext = new RichText({text: textContent})
       richtext.detectFacetsWithoutResolution()
-      for (const index of getFacetSyntaxRemovalIndices(richtext)) {
+      const {preview, indices} = getFacetSyntaxPreview(richtext)
+      for (const index of indices) {
         decorations.push(
           Decoration.inline(
             pos + index,
@@ -74,6 +79,13 @@ export function getLinkDecorations(doc: ProsemirrorNode) {
           from: markdownMatch.index,
           to: markdownMatch.index + markdownMatch[0].length,
         })
+        const handle = getMarkdownMentionDestination(markdownMatch[1])
+        if (
+          handle &&
+          !handle.startsWith('did:') &&
+          !resolvedHandles.includes(handle)
+        )
+          continue
         for (const range of getMarkdownLinkHighlightRanges(
           markdownMatch[0],
           markdownMatch[1],
@@ -103,7 +115,8 @@ export function getLinkDecorations(doc: ProsemirrorNode) {
         const content = match[1]
         const trimmed = content.trim()
         const facet = getEnclosedFacet(trimmed)
-        if (!facet) continue
+        // Mention segments below are gated on handle resolution.
+        if (!facet || trimmed.startsWith('@')) continue
 
         const contentStart = match.index + 1 + content.indexOf(trimmed)
         const unicode = new UnicodeString(trimmed)
@@ -115,6 +128,24 @@ export function getLinkDecorations(doc: ProsemirrorNode) {
             class: 'autolink',
           }),
         )
+      }
+
+      // Typed mentions are plain text in TipTap unless chosen from typeahead.
+      if (textContent.includes('@')) {
+        let from = 0
+        for (const segment of preview.segments()) {
+          const to = from + segment.text.length
+          if (
+            segment.mention &&
+            resolvedHandles.includes(segment.mention.did.toLowerCase()) &&
+            !maskedRanges.some(range => from < range.to && to > range.from)
+          ) {
+            decorations.push(
+              Decoration.inline(pos + from, pos + to, {class: 'mention'}),
+            )
+          }
+          from = to
+        }
       }
 
       // regular links
@@ -139,27 +170,37 @@ export function getLinkDecorations(doc: ProsemirrorNode) {
   return DecorationSet.create(doc, decorations)
 }
 
-function linkDecorator() {
-  const linkDecoratorPlugin: Plugin = new Plugin({
-    key: new PluginKey('link-decorator'),
+type LinkDecoratorState = {
+  handles: readonly string[]
+  decorations: DecorationSet
+}
 
+export const linkDecoratorKey = new PluginKey<LinkDecoratorState>(
+  'link-decorator',
+)
+
+function linkDecorator() {
+  return new Plugin<LinkDecoratorState>({
+    key: linkDecoratorKey,
     state: {
-      init: (_, {doc}) => getLinkDecorations(doc),
-      apply: (transaction, decorationSet) => {
-        if (transaction.docChanged) {
-          return getLinkDecorations(transaction.doc)
+      init: (_, {doc}) => ({handles: [], decorations: getLinkDecorations(doc)}),
+      apply: (transaction, previous) => {
+        const updated = transaction.getMeta(linkDecoratorKey) as
+          readonly string[] | undefined
+        if (!transaction.docChanged && !updated) return previous
+        const handles = updated ?? previous.handles
+        return {
+          handles,
+          decorations: getLinkDecorations(transaction.doc, handles),
         }
-        return decorationSet.map(transaction.mapping, transaction.doc)
       },
     },
-
     props: {
       decorations(state) {
-        return linkDecoratorPlugin.getState(state)
+        return linkDecoratorKey.getState(state)?.decorations
       },
     },
   })
-  return linkDecoratorPlugin
 }
 
 function iterateUris(str: string, cb: (from: number, to: number) => void) {

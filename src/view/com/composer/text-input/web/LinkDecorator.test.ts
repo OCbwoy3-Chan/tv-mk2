@@ -7,6 +7,39 @@ const schema = new Schema({
 })
 
 describe('post editor link highlighting', () => {
+  it('keeps unresolved mentions plain, including after editing a resolved handle', () => {
+    const text =
+      '@jolly.you @jolly.your.com <@unknown.org> [hello](@unknown.org)'
+    const doc = schema.node('doc', null, schema.text(text))
+    for (const handles of [[], ['jolly.you']]) {
+      const links = getLinkDecorations(doc, handles)
+        .find()
+        .filter(
+          range => !(range.spec as {removedSyntax?: boolean}).removedSyntax,
+        )
+      expect(links.map(range => text.slice(range.from, range.to))).toEqual(
+        handles.map(handle => '@' + handle),
+      )
+    }
+  })
+
+  it('highlights typed mentions without a typeahead selection', () => {
+    const text =
+      'but then: @jolly.you 🌐 @atmospheregroups.org-based! \\@escaped.org'
+    const doc = schema.node('doc', null, schema.text(text))
+    const links = getLinkDecorations(doc, [
+      'jolly.you',
+      'atmospheregroups.org',
+      'escaped.org',
+    ])
+      .find()
+      .filter(range => !(range.spec as {removedSyntax?: boolean}).removedSyntax)
+    expect(links.map(range => text.slice(range.from, range.to))).toEqual([
+      '@jolly.you',
+      '@atmospheregroups.org',
+    ])
+  })
+
   it.each(
     ['like.so', 'like.so/path', 'https://example.com/path'].flatMap(uri =>
       ['!', '?', '?!', '.)*', '!)*', ', next'].map(suffix => [uri, suffix]),
