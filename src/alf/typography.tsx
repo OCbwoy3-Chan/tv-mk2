@@ -3,6 +3,7 @@ import {
   type StyleProp,
   type TextProps as RNTextProps,
   type TextStyle,
+  type ViewProps,
 } from 'react-native'
 import createEmojiRegex from 'emoji-regex'
 
@@ -54,7 +55,7 @@ export function normalizeTextStyles(
 }
 
 export type StringChild = string | (string | null)[]
-export type TextProps = RNTextProps & {
+export type TextProps = RNTextProps & Pick<ViewProps, 'onTouchStart'> & {
   /** Paint the text with a horizontal gradient. */
   gradient?: {colors: string[]; segmented?: boolean}
   /**

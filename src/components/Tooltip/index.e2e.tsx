@@ -6,7 +6,12 @@ export function Outer({children}: {children: React.ReactNode}) {
   return children
 }
 
-export function Target({children}: {children: React.ReactNode}) {
+export function Target({
+  children,
+}: {
+  children?: React.ReactNode
+  point?: {x: number; y: number}
+}) {
   return children
 }
 

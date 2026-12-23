@@ -19,6 +19,17 @@ let mockEmojiCalls: {
   interactive: boolean
 }[] = []
 
+let mockShowToneIndicators = true
+
+jest.mock('#/deltas/preferences', () => ({
+  useDeltasPreferences: () => ({showToneIndicators: mockShowToneIndicators}),
+}))
+jest.mock('#/components/Tooltip', () => ({
+  Outer: ({children}: {children: React.ReactNode}) => children,
+  Target: ({children}: {children: React.ReactNode}) => children,
+  BubbleText: () => null,
+}))
+
 jest.mock('#/alf', () => ({
   atoms: {
     text_sm: {fontSize: 14},
@@ -51,6 +62,7 @@ jest.mock('#/alf', () => ({
       ).filter(Boolean),
     ),
   android: () => ({}),
+  native: () => ({}),
   web: (props: object) => props,
 }))
 jest.mock('#/alf/util/dimensions', () => ({
@@ -159,6 +171,7 @@ function richTextWithLink(uri: string) {
 }
 
 beforeEach(() => {
+  mockShowToneIndicators = true
   mockLinkTargets = []
   mockTagTargets = []
   mockEmojiCalls = []
@@ -793,4 +806,59 @@ it('keeps a whole fenced spoiler hidden while highlighting a separate block', ()
     stopPropagation: jest.fn(),
   })
   expect(screen.getByText(hidden)).toBeTruthy()
+})
+
+it('renders recognized tone indicators only in enabled post text', () => {
+  const value = 'Hello /SRS! /j /unknown /s/path and /s.rs'
+  const view = render(
+    <I18nProvider i18n={i18n}>
+      <RichText value={value} enableToneIndicators selectable />
+    </I18nProvider>,
+  )
+  expect(view.getByTestId('toneIndicator-srs').props.selectable).toBe(true)
+  expect(view.getByTestId('toneIndicator-j')).toBeTruthy()
+  fireEvent.press(view.getByTestId('toneIndicator-j'), {
+    preventDefault: jest.fn(),
+    stopPropagation: jest.fn(),
+  })
+  expect(
+    view.getByTestId('toneIndicator-j').props.accessibilityState,
+  ).toEqual({expanded: true})
+  expect(view.queryByTestId('toneIndicator-s')).toBeNull()
+  expect(view.queryByTestId('toneIndicator-unknown')).toBeNull()
+  mockShowToneIndicators = false
+  view.rerender(
+    <I18nProvider i18n={i18n}>
+      <RichText value={value} enableToneIndicators selectable />
+    </I18nProvider>,
+  )
+  expect(view.queryByTestId('toneIndicator-srs')).toBeNull()
+  mockShowToneIndicators = true
+  view.rerender(
+    <I18nProvider i18n={i18n}>
+      <RichText value={value} />
+    </I18nProvider>,
+  )
+  expect(view.queryByTestId('toneIndicator-srs')).toBeNull()
+})
+
+it('keeps links and code literal while rendering tone indicators in post text', () => {
+  const value = withFacets('😀 /j /s /srs', [
+    {
+      start: 3,
+      end: 5,
+      features: [
+        {$type: 'app.bsky.richtext.facet#link', uri: 'https://example.com'},
+      ],
+    },
+    {start: 6, end: 8, features: [featureOf('code')]},
+  ])
+  const view = render(
+    <I18nProvider i18n={i18n}>
+      <RichText value={value} enableToneIndicators />
+    </I18nProvider>,
+  )
+  expect(view.queryByTestId('toneIndicator-j')).toBeNull()
+  expect(view.queryByTestId('toneIndicator-s')).toBeNull()
+  expect(view.getByTestId('toneIndicator-srs')).toBeTruthy()
 })

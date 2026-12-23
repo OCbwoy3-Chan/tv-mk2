@@ -380,6 +380,7 @@ const ThreadItemTreePostInner = memo(function ThreadItemTreePostInner({
                   {htmlSegments?.length || richText?.text ? (
                     <View style={[a.mb_2xs, userStyle('wsky-post__text')]}>
                       <RichText
+                        enableToneIndicators
                         enableTags
                         value={richText}
                         htmlSegments={htmlSegments}

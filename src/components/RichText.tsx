@@ -1,4 +1,4 @@
-import {useMemo, useState} from 'react'
+import {useMemo, useRef, useState} from 'react'
 import {type StyleProp, Text as NativeText, type TextStyle, View} from 'react-native'
 import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {useLingui} from '@lingui/react/macro'
@@ -29,7 +29,10 @@ import {InlineLinkText, type LinkProps} from '#/components/Link'
 import {ProfileHoverCard} from '#/components/ProfileHoverCard'
 import {RichTextTag} from '#/components/RichTextTag'
 import {Text, type TextProps} from '#/components/Typography'
-import {IS_ANDROID, IS_NATIVE} from '#/env'
+import {ToneIndicator} from '#/deltas/feat/ToneIndicator'
+import {TONE_INDICATORS} from '#/deltas/feat/toneIndicators'
+import {useDeltasPreferences} from '#/deltas/preferences'
+import {IS_ANDROID, IS_IOS, IS_NATIVE} from '#/env'
 import {InlineBluemoji} from '#/features/bluemoji/InlineBluemoji'
 import {isOnlyEmojiRichText} from '#/features/bluemoji/richText'
 import {getBluemojiFacet} from '#/features/bluemoji/util'
@@ -52,6 +55,8 @@ export type RichTextProps = TextStyleProp &
     /** Enable emoji details on the focused native post. */
     enableEmojiDetails?: boolean
     enableTags?: boolean
+    /** Render recognized tone indicators in post text when enabled in preferences. */
+    enableToneIndicators?: boolean
     authorHandle?: string
     onLinkPress?: LinkProps['onPress']
     interactiveStyle?: StyleProp<TextStyle>
@@ -101,6 +106,7 @@ export function RichText({
   enableEmojiDetails = false,
   selectable,
   enableTags = false,
+  enableToneIndicators = false,
   authorHandle,
   onLinkPress,
   interactiveStyle,
@@ -140,6 +146,7 @@ export function RichText({
   }, [value, pollParts])
 
   const t = useTheme()
+  const {showToneIndicators} = useDeltasPreferences()
   const {fonts} = useAlf()
   const nativeFontScale = useNativeFontScale()
   const [nativeEmojiMeasurement, setNativeEmojiMeasurement] = useState<{
@@ -159,6 +166,71 @@ export function RichText({
     emojiOnly ? {fontSize} : null,
     IS_NATIVE && isRTLText(text) ? {textAlign: 'right'} : null,
   ]
+  const lastTouch = useRef<{x: number; y: number; time: number} | undefined>(
+    undefined,
+  )
+  // Match against the whole text so facet boundaries cannot turn part of a word into an indicator.
+  const toneIndicators =
+    enableToneIndicators && showToneIndicators
+      ? [
+          ...text.matchAll(
+            /(?<=^|[\s([*_~])\/([a-z]+)(?=$|\s|[.,!?;:)\]*_~]+(?=\s|$))/gi,
+          ),
+        ]
+      : []
+
+  // The selectable iOS text view emits fragment presses without touch coordinates.
+  const onTouchStart: TextProps['onTouchStart'] =
+    IS_IOS && selectable && toneIndicators.length
+      ? event => {
+          const {pageX, pageY} = event.nativeEvent
+          if (Number.isFinite(pageX) && Number.isFinite(pageY)) {
+            lastTouch.current = {x: pageX, y: pageY, time: Date.now()}
+          }
+        }
+      : undefined
+  function getTouchPoint() {
+    const touch = lastTouch.current
+    lastTouch.current = undefined
+    if (touch && Date.now() - touch.time < 1000)
+      return {x: touch.x, y: touch.y}
+  }
+
+  function renderToneIndicators(
+    value: string,
+    start: number,
+    textStyle: StyleProp<TextStyle>,
+  ): React.ReactNode {
+    const children: React.ReactNode[] = []
+    let offset = 0
+    for (const match of toneIndicators) {
+      const index = match.index - start
+      const end = index + match[0].length
+      const indicator = match[1].toLowerCase()
+      if (
+        index < 0 ||
+        end > value.length ||
+        !Object.hasOwn(TONE_INDICATORS, indicator)
+      )
+        continue
+      children.push(value.slice(offset, index))
+      children.push(
+        <ToneIndicator
+          key={match.index}
+          indicator={indicator as keyof typeof TONE_INDICATORS}
+          text={match[0]}
+          style={textStyle}
+          selectable={selectable}
+          getTouchPoint={getTouchPoint}
+        />,
+      )
+      offset = end
+    }
+    if (!children.length) return value
+    children.push(value.slice(offset))
+    return children
+  }
+
   const suffixStyles =
     suffix && suffixOffset
       ? android({paddingBottom: suffixOffset, marginBottom: -suffixOffset})
@@ -182,8 +254,9 @@ export function RichText({
         numberOfLines={emojiOnly ? undefined : numberOfLines}
         onLayout={onLayout}
         onTextLayout={onTextLayout}
+        onTouchStart={onTouchStart}
         dataSet={WORD_WRAP}>
-        {text}
+        {renderToneIndicators(text, 0, plainStyles)}
         {suffix ? ' ' : null}
         {suffix}
       </Text>
@@ -203,9 +276,14 @@ export function RichText({
         mentionDids.set(segment.text, segment.mention.did)
       }
     }
+    let offset = 0
     for (const segment of htmlSegments) {
+      const start = offset
+      offset += segment.text.length
       const did =
         segment.mention && (segment.did ?? mentionDids.get(segment.text))
+      const canShowTone =
+        !segment.code && !segment.link && !segment.mention && !segment.tag
       if (!disableLinks && did) {
         els.push(
           <ProfileHoverCard key={key} did={did}>
@@ -255,27 +333,30 @@ export function RichText({
         segment.code ||
         segment.quote
       ) {
+        const segmentStyle: StyleProp<TextStyle> = [
+          plainStyles,
+          segment.bold && a.font_bold,
+          segment.italic && a.italic,
+          segment.underline && a.underline,
+          segment.strike && a.strike_through,
+          segment.quote && t.atoms.text_contrast_medium,
+          segment.code && {
+            fontFamily: IS_ANDROID ? 'monospace' : 'Courier New',
+          },
+        ]
         els.push(
-          <Text
-            key={key}
-            emoji
-            selectable={selectable}
-            style={[
-              plainStyles,
-              segment.bold && a.font_bold,
-              segment.italic && a.italic,
-              segment.underline && a.underline,
-              segment.strike && a.strike_through,
-              segment.quote && t.atoms.text_contrast_medium,
-              segment.code && {
-                fontFamily: IS_ANDROID ? 'monospace' : 'Courier New',
-              },
-            ]}>
-            {segment.text}
+          <Text key={key} emoji selectable={selectable} style={segmentStyle}>
+            {canShowTone
+              ? renderToneIndicators(segment.text, start, segmentStyle)
+              : segment.text}
           </Text>,
         )
       } else {
-        els.push(segment.text)
+        els.push(
+          canShowTone
+            ? renderToneIndicators(segment.text, start, plainStyles)
+            : segment.text,
+        )
       }
       key++
     }
@@ -338,6 +419,7 @@ export function RichText({
                 selectable={selectable}
                 style={[plainStyles, index === groups.length - 1 && suffixStyles]}
                 onTextLayout={onTextLayout}
+                onTouchStart={onTouchStart}
                 dataSet={WORD_WRAP}>
                 {group.children}
                 {index === groups.length - 1 && suffix ? ' ' : null}
@@ -362,7 +444,8 @@ export function RichText({
     for (let i = 0; i < pieces.length; i++) {
       const original = pieces[i]
       let text = original.text
-      if (pieces[i - 1]?.block) text = text.replace(/^\n/, '')
+      const leadingNewline = pieces[i - 1]?.block && text.startsWith('\n')
+      if (leadingNewline) text = text.slice(1)
       if (pieces[i + 1]?.block) text = text.replace(/\n$/, '')
       const segment = text === original.text ? original : {...original, text}
       if (!segment.text && !segment.block) continue
@@ -530,6 +613,14 @@ export function RichText({
           />,
         )
       } else {
+        const content =
+          segment.kinds.includes('code') || mention || link || tag || bluemoji
+            ? segment.text
+            : renderToneIndicators(
+                segment.text,
+                segment.start + (leadingNewline ? 1 : 0),
+                [plainStyles, formatting],
+              )
         els.push(
           segment.kinds.length ? (
             <Text
@@ -537,10 +628,10 @@ export function RichText({
               emoji
               selectable={selectable}
               style={[plainStyles, formatting]}>
-              {segment.text}
+              {content}
             </Text>
           ) : (
-            segment.text
+            content
           ),
         )
       }
@@ -593,6 +684,7 @@ export function RichText({
             selectable={selectable}
             style={plainStyles}
             onTextLayout={onTextLayout}
+            onTouchStart={onTouchStart}
             dataSet={WORD_WRAP}>
             {group.children}
             {index === groups.length - 1 && suffix ? ' ' : null}
@@ -615,6 +707,7 @@ export function RichText({
       numberOfLines={emojiOnly ? undefined : numberOfLines}
       onLayout={onLayout}
       onTextLayout={onTextLayout}
+      onTouchStart={onTouchStart}
       dataSet={WORD_WRAP}>
       {els}
       {suffix ? ' ' : null}

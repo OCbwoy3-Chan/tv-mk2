@@ -6,15 +6,29 @@ import { type DeltasSetting } from '#/screens/Settings/Deltas/components/types'
 import { RunesScreenLayout } from '#/screens/Settings/RunesSettings/components/RunesScreenLayout'
 import { BellRinging_Stroke2_Corner0_Rounded as BellIcon } from '#/components/icons/Bell'
 import { Hashtag_Stroke2_Corner0_Rounded as HashtagIcon } from '#/components/icons/Hashtag'
+import { Message_Stroke2_Corner0_Rounded as MessageIcon } from '#/components/icons/Message'
 import { Window_Stroke2_Corner2_Rounded as WindowIcon } from '#/components/icons/Window'
 import { InlineLinkText } from '#/components/Link'
 import { MuffinIcon } from '#/components/icons/Muffin'
 import { TILES_AVAILABLE } from '#/features/tiles/availability'
 import { Camera_Stroke2_Corner0_Rounded as CameraIcon } from '#/components/icons/Camera'
+import { ToneIndicator } from '#/deltas/feat/ToneIndicator'
 
 export function DeltasAppQuirksSettingsScreen() {
   const { t: l } = useLingui()
   const settings: DeltasSetting[] = [
+    {
+      type: 'toggle',
+      label: l`Show tone indicators`,
+      value: 'showToneIndicators',
+      icon: MessageIcon,
+      info: (
+        <Trans>
+          Show tooltips for tone indicators like{' '}
+          <ToneIndicator indicator="srs" text="/srs" /> in posts.
+        </Trans>
+      ),
+    },
     {
       type: 'toggle',
       label: l`Even more customizable post TIDs`,

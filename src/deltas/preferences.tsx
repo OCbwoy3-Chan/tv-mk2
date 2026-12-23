@@ -10,6 +10,7 @@ type DeltasPreferences = {
   showBlockedMessages: boolean
   showHiddenList: boolean
   showTealNowPlaying: boolean
+  showToneIndicators: boolean
   showAddDazzleButton: boolean
   evenMoreCustomizablePostTids: boolean
   atprotoRkeyV2GenerationDefault: 'tid' | 'prefix' | 'suffix'
@@ -42,6 +43,7 @@ const defaults: DeltasPreferences = {
   showBlockedMessages: true,
   showHiddenList: true,
   showTealNowPlaying: true,
+  showToneIndicators: true,
   showAddDazzleButton: false,
   evenMoreCustomizablePostTids: false,
   atprotoRkeyV2GenerationDefault: 'tid',

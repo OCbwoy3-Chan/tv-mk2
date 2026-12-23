@@ -213,6 +213,7 @@ function PostVersion({
             {richText?.text ? (
               <View style={userStyle('wsky-post__text')}>
                 <RichText
+                  enableToneIndicators
                   enableTags
                   value={richText}
                   style={[a.flex_1, a.text_md]}

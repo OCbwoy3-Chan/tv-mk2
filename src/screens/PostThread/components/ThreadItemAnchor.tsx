@@ -498,6 +498,7 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
                 />
                 {htmlSegments?.length || richText?.text ? (
                   <RichText
+                    enableToneIndicators
                     enableEmojiDetails
                     enableTags
                     selectable

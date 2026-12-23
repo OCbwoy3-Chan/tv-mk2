@@ -357,6 +357,7 @@ function ReaderTextRun({
                 dataSet: keyboardNavigationData(part, showFocus, focusedUri),
               }}>
               <RichText
+                enableToneIndicators
                 enableTags
                 selectable
                 value={richTexts[i]}
@@ -525,6 +526,7 @@ function ReaderPartInner({
               <View style={[a.mb_2xs, userStyle('wsky-post__text')]}>
                 {/* Not line-limited: reader view is for uninterrupted reading */}
                 <RichText
+                  enableToneIndicators
                   enableTags
                   selectable
                   value={richText}
