@@ -444,6 +444,24 @@ describe('facet syntax', () => {
     expect(facetTexts(rt)).toEqual(['example.com'])
   })
 
+  it('resolves a mention before a hyphenated suffix without shortening real handles', async () => {
+    const text =
+      '🌐 @atmospheregroups.org-based @my-site.org, @xan.lol-based.net!'
+    const rt = prepare(text)
+    expect(facetTexts(rt)).toEqual([
+      '@atmospheregroups.org',
+      '@my-site.org',
+      '@xan.lol-based.net',
+    ])
+    const call = jest.fn().mockResolvedValue({did: 'did:plc:group'})
+    await resolveSyntaxMentions(rt, {call} as unknown as Client)
+    expect(call).toHaveBeenCalledWith(expect.anything(), {
+      handle: 'atmospheregroups.org',
+    })
+    expect(rt.facets?.[0].features[0]).toMatchObject({did: 'did:plc:group'})
+    expect(rt.text).toBe(text)
+  })
+
   it('resolves an angle-enclosed handle before posting', async () => {
     const rt = prepare('<@person.test>')
     const client = {

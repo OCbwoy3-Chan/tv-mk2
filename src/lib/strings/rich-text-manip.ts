@@ -1,7 +1,12 @@
 import {AppBskyRichtextFacet} from '@atproto/api'
 import {type Client} from '@atproto/lex'
 import {type HandleString} from '@atproto/syntax'
-import {RichText, UnicodeString} from '@bsky/sdk/richtext'
+import {
+  type Facet,
+  MENTION_REGEX,
+  RichText,
+  UnicodeString,
+} from '@bsky/sdk/richtext'
 
 import {app, com} from '#/lexicons'
 import * as bsky from '#/types/bsky'
@@ -323,6 +328,41 @@ function collectFacetSyntax(rt: RichText): number[] {
   const protectedRanges: {start: number; end: number}[] = []
   const deletionPoints: number[] = []
 
+  function addFacet(start: number, facet: Facet) {
+    const offset = toByte(start)
+    const byteStart = offset + facet.index.byteStart
+    const byteEnd = offset + facet.index.byteEnd
+    if (
+      rt.facets?.some(
+        current =>
+          current.index.byteStart < byteEnd &&
+          current.index.byteEnd > byteStart,
+      )
+    ) {
+      return
+    }
+    rt.facets = [
+      ...(rt.facets ?? []),
+      {...facet, index: {byteStart, byteEnd}},
+    ].sort((a, b) => a.index.byteStart - b.index.byteStart)
+  }
+
+  /*
+   * The SDK reads "@example.org-based" as a single (invalid) domain.
+   * Retry only at a hyphen in the last label, never inside a hostname
+   * like "@example.org-based.net". Existing facets take precedence.
+   */
+  if (text.includes('-') && text.includes('@')) {
+    for (const match of text.matchAll(MENTION_REGEX)) {
+      const handle = match[3]
+      const dot = handle.lastIndexOf('.')
+      const hyphen = handle.indexOf('-', dot + 1)
+      if (dot < 0 || hyphen <= dot + 1) continue
+      const facet = firstDetectedFacet('@' + handle.slice(0, hyphen))
+      if (facet) addFacet(match.index + match[1].length, facet)
+    }
+  }
+
   for (let i = 0; i < text.length; i++) {
     if (text[i] !== '\\') continue
     const start = i
@@ -395,23 +435,7 @@ function collectFacetSyntax(rt: RichText): number[] {
     if (!facet && !existing) continue
 
     if (facet && !existing) {
-      const byteStart = toByte(contentStart) + facet.index.byteStart
-      const byteEnd = toByte(contentStart) + facet.index.byteEnd
-      if (
-        !rt.facets?.some(
-          current =>
-            current.index.byteStart < byteEnd &&
-            current.index.byteEnd > byteStart,
-        )
-      ) {
-        rt.facets = [
-          ...(rt.facets ?? []),
-          {
-            ...facet,
-            index: {byteStart, byteEnd},
-          },
-        ].sort((a, b) => a.index.byteStart - b.index.byteStart)
-      }
+      addFacet(contentStart, facet)
     }
 
     deletionPoints.push(match.index, match.index + match[0].length - 1)
@@ -420,7 +444,7 @@ function collectFacetSyntax(rt: RichText): number[] {
   return deletionPoints
 }
 
-/** Resolve handles added by angle link syntax after automatic facet detection. */
+/** Resolve handles added by facet syntax after automatic facet detection. */
 export async function resolveSyntaxMentions(rt: RichText, client: Client) {
   const failed = new Set<NonNullable<typeof rt.facets>[number]>()
   await Promise.all(
