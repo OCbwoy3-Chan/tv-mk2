@@ -1,4 +1,5 @@
 import {useState} from 'react'
+import {type AtpAgent} from '@atproto/api'
 import {useLingui} from '@lingui/react/macro'
 
 import {type SessionAccount, useSession} from '#/state/session'
@@ -6,6 +7,7 @@ import * as Prompt from '#/components/Prompt'
 import * as Toast from '#/components/Toast'
 import {useViaRepostElsewhereAccounts} from '#/storage/hooks/via-repost-elsewhere'
 import {useEphemeralAccountError} from './useEphemeralAccountError'
+import {useEphemeralUndoToast} from './useEphemeralUndoToast'
 import {useRunWithEphemeralAgent} from './useRunWithEphemeralAgent'
 
 export type EphemeralPostAction = 'like' | 'repost' | 'bookmark'
@@ -46,6 +48,7 @@ export function useEphemeralPostToggle({
   const {t: l} = useLingui()
   const runWithEphemeralAgent = useRunWithEphemeralAgent()
   const showEphemeralError = useEphemeralAccountError()
+  const showUndo = useEphemeralUndoToast()
   const promptControl = Prompt.usePromptControl()
   const [, , viaRepostDids] = useViaRepostElsewhereAccounts()
   const {accounts} = useSession()
@@ -54,7 +57,10 @@ export function useEphemeralPostToggle({
     account: SessionAccount
   } | null>(null)
 
-  const undo = async (action: EphemeralPostAction, account: SessionAccount) => {
+  const remove = async (
+    action: EphemeralPostAction,
+    account: SessionAccount,
+  ) => {
     try {
       await runWithEphemeralAgent(account, async agent => {
         // Read again: the record may have changed while the prompt was open.
@@ -76,7 +82,7 @@ export function useEphemeralPostToggle({
             : l`Removed save as @${account.handle}`,
       )
     } catch (e) {
-      showEphemeralError(e, account, retryAs => undo(action, retryAs))
+      showEphemeralError(e, account, retryAs => remove(action, retryAs))
     }
   }
 
@@ -86,38 +92,47 @@ export function useEphemeralPostToggle({
   ) => {
     try {
       const viaRepost = via && viaRepostDids.has(account.did) ? via : undefined
-      const added = await runWithEphemeralAgent(account, async agent => {
+      const undo = await runWithEphemeralAgent(account, async agent => {
         const res = await agent.getPosts({uris: [uri]})
         const target = res.data.posts[0]
-        if (isActive(action, target?.viewer)) return false
+        if (isActive(action, target?.viewer)) return undefined
         if (action === 'like') {
-          await agent.like(uri, cid, viaRepost)
+          const like = await agent.like(uri, cid, viaRepost)
+          return (alt: AtpAgent) => alt.deleteLike(like.uri)
         } else if (action === 'repost') {
-          await agent.repost(uri, cid, viaRepost)
-          if (
+          const repost = await agent.repost(uri, cid, viaRepost)
+          const alsoLike =
             autoLikeOnRepost &&
             target &&
             !accounts.some(own => own.did === target.author.did) &&
             !target.viewer?.like
-          ) {
-            await agent.like(uri, cid, viaRepost)
+          const like = alsoLike
+            ? await agent.like(uri, cid, viaRepost)
+            : undefined
+          return async (alt: AtpAgent) => {
+            await alt.deleteRepost(repost.uri)
+            if (like) await alt.deleteLike(like.uri)
           }
         } else {
           await agent.app.bsky.bookmark.createBookmark({uri, cid})
+          return async (alt: AtpAgent) => {
+            await alt.app.bsky.bookmark.deleteBookmark({uri})
+          }
         }
-        return true
       })
-      if (!added) {
+      if (!undo) {
         setPending({action, account})
         promptControl.open()
         return
       }
-      Toast.show(
+      showUndo(
         action === 'like'
           ? l`Liked as @${account.handle}`
           : action === 'repost'
             ? l`Reposted as @${account.handle}`
             : l`Saved as @${account.handle}`,
+        account,
+        undo,
       )
     } catch (e) {
       showEphemeralError(e, account, retryAs => toggle(action, retryAs))
@@ -152,7 +167,7 @@ export function useEphemeralPostToggle({
       confirmButtonCta={copy.cta}
       confirmButtonColor="negative"
       onConfirm={() => {
-        if (pending) void undo(pending.action, pending.account)
+        if (pending) void remove(pending.action, pending.account)
       }}
     />
   )
