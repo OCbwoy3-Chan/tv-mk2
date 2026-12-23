@@ -41,6 +41,7 @@ import {
 } from '#/state/preferences/show-follows-you-badge'
 import * as SettingsList from '#/screens/Settings/components/SettingsList'
 import {atoms as a, useBreakpoints, useTheme} from '#/alf'
+import {androidSelectionColors} from '#/components/forms/androidSelectionColors'
 import * as Toggle from '#/components/forms/Toggle'
 import * as ToggleButton from '#/components/forms/ToggleButton'
 import {Bell_Stroke2_Corner0_Rounded as BellIcon} from '#/components/icons/Bell'
@@ -283,6 +284,7 @@ function TabBadgeRow({
             <Trans>Custom badge text:</Trans>
           </Text>
           <TextInput
+            {...androidSelectionColors(theme.palette.primary_500)}
             accessibilityLabel={l`Custom badge text for ${name}`}
             accessibilityHint={l`Leave blank to show the unread number`}
             value={customText}

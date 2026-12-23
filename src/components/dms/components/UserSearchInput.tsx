@@ -2,6 +2,7 @@ import {TextInput, View} from 'react-native'
 import {useLingui} from '@lingui/react/macro'
 
 import {atoms as a, useTheme, web} from '#/alf'
+import {androidSelectionColors} from '#/components/forms/androidSelectionColors'
 import {useInteractionState} from '#/components/hooks/useInteractionState'
 import {MagnifyingGlass_Stroke2_Corner0_Rounded as SearchIcon} from '#/components/icons/MagnifyingGlass'
 
@@ -38,6 +39,7 @@ export function UserSearchInput({
         fill={interacted ? t.palette.primary_500 : t.palette.contrast_300}
       />
       <TextInput
+        {...androidSelectionColors(t.palette.primary_500)}
         ref={inputRef}
         placeholder={l`Search for people`}
         value={value}

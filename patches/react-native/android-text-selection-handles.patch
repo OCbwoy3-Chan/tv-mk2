@@ -1,0 +1,41 @@
+diff --git a/ReactAndroid/src/main/java/com/facebook/react/views/text/ReactTextViewManager.kt b/ReactAndroid/src/main/java/com/facebook/react/views/text/ReactTextViewManager.kt
+--- a/ReactAndroid/src/main/java/com/facebook/react/views/text/ReactTextViewManager.kt
++++ b/ReactAndroid/src/main/java/com/facebook/react/views/text/ReactTextViewManager.kt
+@@ -9,6 +9,9 @@
+ 
+ package com.facebook.react.views.text
+ 
++import android.graphics.BlendMode
++import android.graphics.BlendModeColorFilter
++import android.graphics.Color
+ import android.os.Build
+ import android.text.Layout
+ import android.text.Spannable
+@@ -305,11 +308,27 @@
+   @ReactProp(name = "selectable")
+   public fun setSelectable(view: ReactTextView, isSelectable: Boolean) {
+     view.setTextIsSelectable(isSelectable)
++    if (isSelectable) updateSelectionHandles(view)
+   }
+ 
+   @ReactProp(name = "selectionColor", customType = "Color")
+   public fun setSelectionColor(view: ReactTextView, color: Int?) {
+     view.highlightColor = color ?: getDefaultTextColorHighlight(view.context)
++    if (view.isTextSelectable) updateSelectionHandles(view)
++  }
++
++  private fun updateSelectionHandles(view: ReactTextView) {
++    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
++    // The highlight is translucent, but the handles should be opaque.
++    val filter = BlendModeColorFilter(view.highlightColor or Color.BLACK, BlendMode.SRC_IN)
++    view.textSelectHandleLeft?.mutate()?.let {
++      it.colorFilter = filter
++      view.setTextSelectHandleLeft(it)
++    }
++    view.textSelectHandleRight?.mutate()?.let {
++      it.colorFilter = filter
++      view.setTextSelectHandleRight(it)
++    }
+   }
+ 
+   @ReactProp(name = "android_hyphenationFrequency")

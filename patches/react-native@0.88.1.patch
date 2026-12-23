@@ -684,6 +684,48 @@ index b553f6af997d26713d27d5b6771e46e42e1aa2b1..776f7f468e4dd6a8155edbdfaf3de1d4
    }
  
    // Predict where a fling would end up so we can scroll to the nearest snap offset.
+diff --git a/ReactAndroid/src/main/java/com/facebook/react/views/text/ReactTextViewManager.kt b/ReactAndroid/src/main/java/com/facebook/react/views/text/ReactTextViewManager.kt
+index edcd85130f343e0e99a0df1b012ec5682ad750ae..b026a753ef9ffe91be34793c5da57b070ca13555 100644
+--- a/ReactAndroid/src/main/java/com/facebook/react/views/text/ReactTextViewManager.kt
++++ b/ReactAndroid/src/main/java/com/facebook/react/views/text/ReactTextViewManager.kt
+@@ -9,6 +9,9 @@
+ 
+ package com.facebook.react.views.text
+ 
++import android.graphics.BlendMode
++import android.graphics.BlendModeColorFilter
++import android.graphics.Color
+ import android.os.Build
+ import android.text.Layout
+ import android.text.Spannable
+@@ -305,11 +308,27 @@ public constructor(
+   @ReactProp(name = "selectable")
+   public fun setSelectable(view: ReactTextView, isSelectable: Boolean) {
+     view.setTextIsSelectable(isSelectable)
++    if (isSelectable) updateSelectionHandles(view)
+   }
+ 
+   @ReactProp(name = "selectionColor", customType = "Color")
+   public fun setSelectionColor(view: ReactTextView, color: Int?) {
+     view.highlightColor = color ?: getDefaultTextColorHighlight(view.context)
++    if (view.isTextSelectable) updateSelectionHandles(view)
++  }
++
++  private fun updateSelectionHandles(view: ReactTextView) {
++    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
++    // The highlight is translucent, but the handles should be opaque.
++    val filter = BlendModeColorFilter(view.highlightColor or Color.BLACK, BlendMode.SRC_IN)
++    view.textSelectHandleLeft?.mutate()?.let {
++      it.colorFilter = filter
++      view.setTextSelectHandleLeft(it)
++    }
++    view.textSelectHandleRight?.mutate()?.let {
++      it.colorFilter = filter
++      view.setTextSelectHandleRight(it)
++    }
+   }
+ 
+   @ReactProp(name = "android_hyphenationFrequency")
 diff --git a/ReactAndroid/src/main/java/com/facebook/react/views/view/ReactViewGroup.kt b/ReactAndroid/src/main/java/com/facebook/react/views/view/ReactViewGroup.kt
 index ae2e36ca1ed64d9f6cb44e6c2519a17fcca3ca18..0eeeb63b1225a3c575abb257a79aaef609659e2f 100644
 --- a/ReactAndroid/src/main/java/com/facebook/react/views/view/ReactViewGroup.kt
