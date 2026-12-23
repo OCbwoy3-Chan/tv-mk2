@@ -98,6 +98,7 @@ export function KeyboardShortcuts() {
   const {activeScopes, disableScope, enableScope} = useHotkeysContext()
   const dialogControl = Dialog.useDialogControl()
   const selectedPostRef = useRef<HTMLElement | null>(null)
+  const preferSelectedPostRef = useRef(false)
   const selectedWarningContainerRef = useRef<HTMLElement | null>(null)
   const originalTabIndexRef = useRef<string | null>(null)
   const pendingChordRef = useRef<string | null>(null)
@@ -141,6 +142,7 @@ export function KeyboardShortcuts() {
     if (document.activeElement === selected) selected.blur()
 
     selectedPostRef.current = null
+    preferSelectedPostRef.current = false
     selectedWarningContainerRef.current = null
     originalTabIndexRef.current = null
     if (updateAnnouncement) setAnnouncement('')
@@ -607,6 +609,8 @@ export function KeyboardShortcuts() {
         clearChord()
         return
       }
+      // Unlike a click or lightbox dismissal, Tab explicitly moves keyboard focus.
+      if (event.key === 'Tab') preferSelectedPostRef.current = false
       const target = event.target
       if (!(target instanceof Element) || shouldIgnoreTarget(target)) {
         clearChord()
@@ -623,6 +627,7 @@ export function KeyboardShortcuts() {
         clearChord()
         return
       }
+      const preferPost = key === 'Enter' && preferSelectedPostRef.current
       if (event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
         clearChord()
         const selected = getSelectedVisiblePost()
@@ -640,7 +645,11 @@ export function KeyboardShortcuts() {
           !event.isComposing
         ) {
           const selected = getSelectedVisiblePost()
-          if (!selected || isInteractiveTarget(target, selected)) return
+          if (
+            !selected ||
+            (!preferPost && isInteractiveTarget(target, selected))
+          )
+            return
           const href = getPostHref(selected) ?? selected.getAttribute('href')
           if (!href) return
           consume(event)
@@ -731,7 +740,11 @@ export function KeyboardShortcuts() {
       }
 
       if (key === 'j' || key === 'k') {
-        if (moveSelection(key === 'j' ? 1 : -1)) consume(event)
+        if (moveSelection(key === 'j' ? 1 : -1)) {
+          preferSelectedPostRef.current =
+            !!selectedPostRef.current?.dataset.keyboardNavigationPost
+          consume(event)
+        }
         return
       }
 
@@ -739,7 +752,7 @@ export function KeyboardShortcuts() {
         const selected = getSelectedVisiblePost()
         if (
           selected &&
-          !isInteractiveTarget(target, selected) &&
+          (preferPost || !isInteractiveTarget(target, selected)) &&
           openSelectedPost()
         ) {
           consume(event)
