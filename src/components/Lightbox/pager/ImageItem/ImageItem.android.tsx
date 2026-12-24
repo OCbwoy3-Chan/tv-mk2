@@ -1,5 +1,5 @@
 import {memo, useState} from 'react'
-import {ActivityIndicator, StyleSheet} from 'react-native'
+import {StyleSheet} from 'react-native'
 import {
   GestureDetector,
   type PanGesture,
@@ -22,6 +22,7 @@ import Animated, {
 import {scheduleOnRN} from 'react-native-worklets'
 import {Image} from 'expo-image'
 
+import {ActivityIndicator} from '#/components/ActivityIndicator'
 import {
   type Dimensions as ImageDimensions,
   type ImageSource,

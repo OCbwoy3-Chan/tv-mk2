@@ -13,7 +13,6 @@ import {
   useState,
 } from 'react'
 import {
-  ActivityIndicator,
   BackHandler,
   Keyboard,
   type LayoutChangeEvent,
@@ -180,6 +179,7 @@ import {VideoPreview} from '#/view/com/composer/videos/VideoPreview'
 import {VideoTranscodeProgress} from '#/view/com/composer/videos/VideoTranscodeProgress'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, native, useBreakpoints, useTheme, web} from '#/alf'
+import {ActivityIndicator} from '#/components/ActivityIndicator'
 import * as Admonition from '#/components/Admonition'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import {OriginalPostLink} from '#/components/Composer/OriginalPostLink'

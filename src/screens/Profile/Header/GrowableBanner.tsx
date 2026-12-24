@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react'
-import {ActivityIndicator, Pressable, View} from 'react-native'
+import {Pressable, View} from 'react-native'
 import Animated, {
   type AnimatedRef,
   Extrapolation,
@@ -21,6 +21,7 @@ import {RQKEY_ROOT as FEEDGEN_RQKEY_ROOT} from '#/state/queries/profile-feedgens
 import {RQKEY_ROOT as LIST_RQKEY_ROOT} from '#/state/queries/profile-lists'
 import {usePagerHeaderContext} from '#/view/com/pager/PagerHeaderContext'
 import {atoms as a} from '#/alf'
+import {ActivityIndicator} from '#/components/ActivityIndicator'
 import {IS_IOS} from '#/env'
 import {PROFILE_BANNER_HEIGHT} from './layout'
 

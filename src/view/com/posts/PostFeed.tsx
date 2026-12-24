@@ -8,7 +8,6 @@ import {
   useState,
 } from 'react'
 import {
-  ActivityIndicator,
   AppState,
   Dimensions,
   LayoutAnimation,
@@ -62,6 +61,7 @@ import {List, type ListRef} from '#/view/com/util/List'
 import {LoadMoreRetryBtn} from '#/view/com/util/LoadMoreRetryBtn'
 import {type VideoFeedSourceContext} from '#/screens/VideoFeed/types'
 import {atoms as a, useLayoutBreakpoints, useTheme} from '#/alf'
+import {ActivityIndicator} from '#/components/ActivityIndicator'
 import {
   AgeAssuranceDismissibleFeedBanner,
   useInternalState as useAgeAssuranceBannerState,

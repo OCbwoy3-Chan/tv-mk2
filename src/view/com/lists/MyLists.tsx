@@ -1,8 +1,6 @@
 import {type JSX, useCallback, useMemo, useState} from 'react'
 import {
-  ActivityIndicator,
   FlatList as RNFlatList,
-  RefreshControl,
   type StyleProp,
   View,
   type ViewStyle,
@@ -19,8 +17,10 @@ import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {type MyListsFilter, useMyListsQuery} from '#/state/queries/my-lists'
 import {atoms as a, useTheme} from '#/alf'
+import {ActivityIndicator} from '#/components/ActivityIndicator'
 import {BulletList_Stroke1_Corner0_Rounded as ListIcon} from '#/components/icons/BulletList'
 import * as ListCard from '#/components/ListCard'
+import {RefreshControl} from '#/components/RefreshControl'
 import {Text} from '#/components/Typography'
 import {type app} from '#/lexicons'
 import {ErrorMessage} from '../util/error/ErrorMessage'

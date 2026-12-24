@@ -1,6 +1,5 @@
 import {useCallback, useEffect, useMemo, useState} from 'react'
 import {
-  ActivityIndicator,
   type GestureResponderEvent,
   Pressable,
   useWindowDimensions,
@@ -34,6 +33,7 @@ import {
 import {useThumbnailFormat} from '#/state/preferences/thumbnail-format'
 import {EventStopper} from '#/view/com/util/EventStopper'
 import {atoms as a, useTheme} from '#/alf'
+import {ActivityIndicator} from '#/components/ActivityIndicator'
 import {useDialogControl} from '#/components/Dialog'
 import {EmbedConsentDialog} from '#/components/dialogs/EmbedConsent'
 import {Fill} from '#/components/Fill'

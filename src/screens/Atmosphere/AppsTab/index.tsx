@@ -1,5 +1,5 @@
 import {useEffect, useImperativeHandle, useState} from 'react'
-import {RefreshControl, View} from 'react-native'
+import {View} from 'react-native'
 import type Animated from 'react-native-reanimated'
 import {
   useAnimatedRef,
@@ -25,6 +25,7 @@ import {getAppMetric} from '#/components/atmosphere/apps/utils'
 import {useAtmosphereMetricContext} from '#/components/atmosphere/metrics/context'
 import * as Layout from '#/components/Layout'
 import {Loader} from '#/components/Loader'
+import {RefreshControl} from '#/components/RefreshControl'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {IS_WEB} from '#/env'

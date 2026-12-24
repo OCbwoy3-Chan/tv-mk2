@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import {ActivityIndicator, StyleSheet} from 'react-native'
+import {StyleSheet} from 'react-native'
 import {
   Reanimated3DefaultSpringConfig,
   withSpring,
@@ -56,6 +56,7 @@ import {
 } from '#/view/com/util/MainScrollProvider'
 import {NoFeedsPinned} from '#/screens/Home/NoFeedsPinned'
 import {useTheme} from '#/alf'
+import {ActivityIndicator} from '#/components/ActivityIndicator'
 import * as Layout from '#/components/Layout'
 import {useAnalytics} from '#/analytics'
 import {IS_NATIVE, IS_WEB} from '#/env'
