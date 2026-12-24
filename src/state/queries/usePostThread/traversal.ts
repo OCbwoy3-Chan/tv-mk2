@@ -23,11 +23,13 @@ export function sortAndAnnotateThreadItems(
     threadgateHiddenReplies,
     moderationOpts,
     view,
+    maxIndent,
     skipModerationHandling,
   }: {
     threadgateHiddenReplies: Set<string>
     moderationOpts: ModerationOpts
     view: PostThreadParams['view']
+    maxIndent: number
     /**
      * Set to `true` in cases where we already know the moderation state of the
      * post e.g. when fetching additional replies from the server. This will
@@ -391,6 +393,32 @@ export function sortAndAnnotateThreadItems(
             ) {
               metadata.skippedIndentIndices.add(metadata.indent - 2)
             }
+          }
+
+          /*
+           * A single fully loaded reply stays in this column. Only cut off
+           * a fork, counting direct visible children plus any server remainder.
+           */
+          if (
+            view === 'tree' &&
+            metadata.indent >= maxIndent &&
+            metadata.repliesSeenCounter > 0 &&
+            metadata.repliesSeenCounter + metadata.repliesUnhydrated > 1
+          ) {
+            let end = i + 1
+            while (end < subset.length) {
+              const child = subset[end]
+              if (child.type !== 'threadPost' || child.depth <= item.depth)
+                break
+              end++
+            }
+            subset.splice(i + 1, end - i - 1)
+            const following = subset[i + 1]
+            metadata.nextItemDepth =
+              following?.type === 'threadPost' ? following.depth : undefined
+            metadata.repliesUnhydrated += metadata.repliesSeenCounter
+            metadata.repliesSeenCounter = 0
+            metadata.isLastChild = true
           }
 
           /*

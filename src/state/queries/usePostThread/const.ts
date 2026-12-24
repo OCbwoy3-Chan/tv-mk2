@@ -13,17 +13,16 @@ export const LINEAR_VIEW_BF = 1
 /**
  * See the `below` param on {@link app.bsky.unspecced.getPostThreadV2.$Params}
  */
-export const TREE_VIEW_BELOW = 4
+export const TREE_VIEW_BELOW = 10
 
 /**
  * See the `branchingFactor` param on {@link app.bsky.unspecced.getPostThreadV2.$Params}
  */
 export const TREE_VIEW_BF = undefined
 
-/**
- * See the `below` param on {@link app.bsky.unspecced.getPostThreadV2.$Params}
- */
-export const TREE_VIEW_BELOW_DESKTOP = 6
+/** Visual columns available for replies, including the first column. */
+export const TREE_MAX_INDENT = 4
+export const TREE_MAX_INDENT_DESKTOP = 6
 
 /**
  * Reader view anchors at the thread root and reads the OP chain straight
