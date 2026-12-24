@@ -180,7 +180,7 @@ type FeedRow =
   | {
       type: 'sliceViewFullThread'
       key: string
-      uri: string
+      root: FeedPostSliceItem
     }
   | {
       type: 'interstitialFollows'
@@ -912,7 +912,7 @@ let PostFeed = ({
                 arr.push({
                   type: 'sliceViewFullThread',
                   key: slice._reactKey + '-viewFullThread',
-                  uri: slice.items[0].uri,
+                  root: slice.items[0],
                 })
                 arr.push(
                   sliceItem({
@@ -1236,7 +1236,7 @@ let PostFeed = ({
           />
         )
       } else if (row.type === 'sliceViewFullThread') {
-        return <ViewFullThread uri={row.uri} />
+        return <ViewFullThread root={row.root} />
       } else if (row.type === 'videoGridRowPlaceholder') {
         return (
           <View>

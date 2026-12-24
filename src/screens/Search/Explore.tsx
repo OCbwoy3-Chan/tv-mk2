@@ -1044,7 +1044,7 @@ export function Explore({
           )
         }
         case 'preview:sliceViewFullThread': {
-          return <ViewFullThread uri={item.uri} />
+          return <ViewFullThread root={item.root} />
         }
         case 'preview:loadMoreError': {
           return (

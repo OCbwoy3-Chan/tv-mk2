@@ -109,7 +109,7 @@ export type FeedPreviewItem =
   | {
       type: 'preview:sliceViewFullThread'
       key: string
-      uri: string
+      root: FeedPostSliceItem
     }
 
 export function useFeedPreviews(
@@ -275,7 +275,7 @@ export function useFeedPreviews(
                 slices.push({
                   type: 'preview:sliceViewFullThread',
                   key: slice._reactKey + '-viewFullThread',
-                  uri: slice.items[0].uri,
+                  root: slice.items[0],
                 })
                 slices.push({
                   type: 'preview:sliceItem',
