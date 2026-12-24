@@ -21,6 +21,7 @@ import {useSession} from '#/state/session'
 import {type OnPostSuccessData} from '#/state/shell/composer'
 import {useMergedThreadgateHiddenReplies} from '#/state/threadgate-hidden-replies'
 import {PostMeta, usePostMetaTopic} from '#/view/com/util/PostMeta'
+import {useReplyLineStyle} from '#/screens/PostThread/components/ReplyBranch'
 import {ThreadItemPostNumberText} from '#/screens/PostThread/components/ThreadItemPostNumber'
 import {
   OUTER_SPACE,
@@ -58,7 +59,7 @@ import {type app} from '#/lexicons'
 
 /** Attach to the header midpoint even when larger fonts exceed the avatar. */
 function TreeBranch({item}: {item: Extract<ThreadItem, {type: 'threadPost'}>}) {
-  const t = useTheme()
+  const lineStyle = useReplyLineStyle()
   if (item.depth <= 1) return null
   if (item.ui.straightReply) {
     return (
@@ -66,7 +67,7 @@ function TreeBranch({item}: {item: Extract<ThreadItem, {type: 'threadPost'}>}) {
         pointerEvents="none"
         style={[
           a.absolute,
-          t.atoms.border_contrast_low,
+          lineStyle('above'),
           {
             left: (TREE_AVI_WIDTH - REPLY_LINE_WIDTH) / 2,
             top: -OUTER_SPACE / 2,
@@ -82,7 +83,7 @@ function TreeBranch({item}: {item: Extract<ThreadItem, {type: 'threadPost'}>}) {
       pointerEvents="none"
       style={[
         a.absolute,
-        t.atoms.border_contrast_low,
+        lineStyle(item.ui.indent - 1),
         {
           left: -TREE_BRANCH_WIDTH - TREE_BRANCH_GAP,
           top: -OUTER_SPACE / 2,
@@ -100,11 +101,13 @@ function TreeBranch({item}: {item: Extract<ThreadItem, {type: 'threadPost'}>}) {
 
 export function ThreadItemTreePost({
   item,
+  onExpand,
   overrides,
   onPostSuccess,
   threadgateRecord,
 }: {
   item: Extract<ThreadItem, {type: 'threadPost'}>
+  onExpand?: () => void
   overrides?: {
     moderation?: boolean
     topBorder?: boolean
@@ -123,6 +126,7 @@ export function ThreadItemTreePost({
       <ThreadItemTreePostInner
         item={item}
         postShadow={postShadow}
+        onExpand={onExpand}
         threadgateRecord={threadgateRecord}
         overrides={overrides}
         onPostSuccess={onPostSuccess}
@@ -175,6 +179,7 @@ const ThreadItemTreePostOuterWrapper = memo(
     children: React.ReactNode
   }) {
     const t = useTheme()
+    const lineStyle = useReplyLineStyle()
     const indents = Math.max(0, item.ui.indent - 1)
 
     return (
@@ -201,7 +206,7 @@ const ThreadItemTreePostOuterWrapper = memo(
               <View
                 key={`${item.value.post.uri}-padding-${n}`}
                 style={[
-                  t.atoms.border_contrast_low,
+                  lineStyle(n + 1),
                   {
                     borderRightWidth: isSkipped ? 0 : REPLY_LINE_WIDTH,
                     width: TREE_INDENT,
@@ -221,11 +226,17 @@ const ThreadItemTreePostOuterWrapper = memo(
 const ThreadItemTreePostInnerWrapper = memo(
   function ThreadItemTreePostInnerWrapper({
     item,
+    collapsed = false,
     children,
   }: {
     item: Extract<ThreadItem, {type: 'threadPost'}>
+    collapsed?: boolean
     children: React.ReactNode
   }) {
+    const paddingTop =
+      item.depth === 1 && !item.ui.showParentReplyLine
+        ? OUTER_SPACE / 1.5
+        : OUTER_SPACE / 2
     /*
      * Do not give this wrapper (or the column inside it) `flex: 1`. In a
      * column, `flex: 1` means `flexBasis: 0`, so Yoga sizes the wrapper from
@@ -239,18 +250,19 @@ const ThreadItemTreePostInnerWrapper = memo(
         style={[
           {
             paddingHorizontal: OUTER_SPACE,
-            paddingTop: OUTER_SPACE / 2,
+            paddingTop,
           },
-          item.depth === 1 && [
-            !item.ui.showParentReplyLine && {paddingTop: OUTER_SPACE / 1.5},
-            !item.ui.showChildReplyLine && a.pb_sm,
-          ],
+          item.depth === 1 && !item.ui.showChildReplyLine && a.pb_sm,
           item.ui.isLastChild &&
             !item.ui.precedesChildReadMore && [
               {
                 paddingBottom: OUTER_SPACE / 2,
               },
             ],
+          collapsed && {
+            paddingBottom: paddingTop,
+            paddingRight: OUTER_SPACE * 3,
+          },
         ]}>
         {children}
       </View>
@@ -264,14 +276,14 @@ const ThreadItemTreeReplyChildReplyLine = memo(
   }: {
     item: Extract<ThreadItem, {type: 'threadPost'}>
   }) {
-    const t = useTheme()
+    const lineStyle = useReplyLineStyle()
     return (
       <View style={[a.pt_xs, {width: TREE_AVI_WIDTH + TREE_AVI_GAP}]}>
         {item.ui.showChildReplyLine && (
           <View
             style={[
               a.flex_1,
-              t.atoms.border_contrast_low,
+              lineStyle('below'),
               {
                 borderLeftWidth: REPLY_LINE_WIDTH,
                 marginLeft: (TREE_AVI_WIDTH - REPLY_LINE_WIDTH) / 2,
@@ -286,12 +298,14 @@ const ThreadItemTreeReplyChildReplyLine = memo(
 
 const ThreadItemTreePostInner = memo(function ThreadItemTreePostInner({
   item,
+  onExpand,
   postShadow,
   overrides,
   onPostSuccess,
   threadgateRecord,
 }: {
   item: Extract<ThreadItem, {type: 'threadPost'}>
+  onExpand?: () => void
   postShadow: Shadow<app.bsky.feed.defs.PostView>
   overrides?: {
     moderation?: boolean
@@ -303,6 +317,7 @@ const ThreadItemTreePostInner = memo(function ThreadItemTreePostInner({
   const {openComposer} = useOpenComposer()
   const {currentAccount} = useSession()
 
+  const collapsed = !!onExpand
   const post = item.value.post
   const record = getShadowedPostRecord(postShadow, item.value.post.record)
   const postNumbering = item.value
@@ -367,19 +382,27 @@ const ThreadItemTreePostInner = memo(function ThreadItemTreePostInner({
       <SubtleHoverWrapper>
         <PostHider
           testID={`postThreadItem-by-${post.author.handle}`}
-          dataSet={{
-            keyboardNavigationPost: post.uri,
-            keyboardNavigationHref: postHref,
-            keyboardNavigationClickable: 'true',
-          }}
-          href={postHref}
+          {...(onExpand
+            ? {
+                onPress: onExpand,
+                accessibilityRole: 'button',
+                tabIndex: -1,
+              }
+            : {
+                dataSet: {
+                  keyboardNavigationPost: post.uri,
+                  keyboardNavigationHref: postHref,
+                  keyboardNavigationClickable: 'true',
+                },
+                href: postHref,
+              })}
           disabled={overrides?.moderation === true}
           modui={contentUI}
           iconSize={42}
           iconStyles={{marginLeft: 2, marginRight: 2}}
           profile={post.author}
           interpretFilterAsBlur>
-          <ThreadItemTreePostInnerWrapper item={item}>
+          <ThreadItemTreePostInnerWrapper item={item} collapsed={collapsed}>
             <View style={[userStyle('wsky-post__content')]}>
               {/* The avatar is in the header, so the thread position ends it */}
               <View style={[a.flex_row, a.align_center, a.gap_sm, web(a.z_20)]}>
@@ -392,69 +415,74 @@ const ThreadItemTreePostInner = memo(function ThreadItemTreePostInner({
                   editedAt={postShadow.editedAt}
                   postHref={postHref}
                   postUri={post.uri}
+                  linkDisabled={collapsed}
                   avatarSize={TREE_AVI_WIDTH}
                   style={[a.flex_1, a.pb_0]}
                   showAvatar
                 />
                 <ThreadItemPostNumberText value={postNumbering} />
               </View>
-              <View style={[a.flex_row]}>
-                <ThreadItemTreeReplyChildReplyLine item={item} />
-                <View style={[a.flex_1]}>
-                  {/* Keep the branch centered on the single-line header. */}
-                  {topic && <PostTopic value={topic} />}
-                  <PostAlerts
-                    post={post}
-                    modui={labels?.row ?? contentUI}
-                    style={[a.pb_2xs]}
-                    additionalCauses={additionalPostAlerts}
-                  />
-                  {htmlSegments?.length || richText?.text ? (
-                    <View style={[a.mb_2xs, userStyle('wsky-post__text')]}>
-                      <RichText
-                        enableTags
-                        value={richText}
-                        htmlSegments={htmlSegments}
-                        pollParts={pollPostParts(post.record)}
-                        style={[a.flex_1, a.text_md]}
-                        numberOfLines={limitLines ? MAX_POST_LINES : undefined}
-                        authorHandle={post.author.handle}
-                        shouldProxyLinks={true}
-                      />
-                      {limitLines && (
-                        <ShowMoreTextButton
-                          style={[a.text_md]}
-                          onPress={onPressShowMore}
+              {!collapsed && (
+                <View style={[a.flex_row]}>
+                  <ThreadItemTreeReplyChildReplyLine item={item} />
+                  <View style={[a.flex_1]}>
+                    {/* Keep the branch centered on the single-line header. */}
+                    {topic && <PostTopic value={topic} />}
+                    <PostAlerts
+                      post={post}
+                      modui={labels?.row ?? contentUI}
+                      style={[a.pb_2xs]}
+                      additionalCauses={additionalPostAlerts}
+                    />
+                    {htmlSegments?.length || richText?.text ? (
+                      <View style={[a.mb_2xs, userStyle('wsky-post__text')]}>
+                        <RichText
+                          enableTags
+                          value={richText}
+                          htmlSegments={htmlSegments}
+                          pollParts={pollPostParts(post.record)}
+                          style={[a.flex_1, a.text_md]}
+                          numberOfLines={
+                            limitLines ? MAX_POST_LINES : undefined
+                          }
+                          authorHandle={post.author.handle}
+                          shouldProxyLinks={true}
                         />
-                      )}
-                    </View>
-                  ) : null}
-                  <PostPoll post={post} />
-                  <TranslatedPost hideTranslateLink post={post} />
-                  {post.embed && (
-                    <View style={[a.pb_xs, userStyle('wsky-post__embed')]}>
-                      <Embed
-                        embed={post.embed}
-                        moderation={moderation}
-                        viewContext={PostEmbedViewContext.Feed}
-                        post={post}
-                      />
-                    </View>
-                  )}
-                  <PostTags post={post} style={[a.pb_2xs]} />
-                  <PostControls
-                    variant="compact"
-                    post={postShadow}
-                    record={record}
-                    richText={richText}
-                    onPressReply={onPressReply}
-                    logContext="PostThreadItem"
-                    threadgateRecord={threadgateRecord}
-                    postNumbering={postNumbering}
-                  />
-                  <DebugFieldDisplay subject={post} />
+                        {limitLines && (
+                          <ShowMoreTextButton
+                            style={[a.text_md]}
+                            onPress={onPressShowMore}
+                          />
+                        )}
+                      </View>
+                    ) : null}
+                    <PostPoll post={post} />
+                    <TranslatedPost hideTranslateLink post={post} />
+                    {post.embed && (
+                      <View style={[a.pb_xs, userStyle('wsky-post__embed')]}>
+                        <Embed
+                          embed={post.embed}
+                          moderation={moderation}
+                          viewContext={PostEmbedViewContext.Feed}
+                          post={post}
+                        />
+                      </View>
+                    )}
+                    <PostTags post={post} style={[a.pb_2xs]} />
+                    <PostControls
+                      variant="compact"
+                      post={postShadow}
+                      record={record}
+                      richText={richText}
+                      onPressReply={onPressReply}
+                      logContext="PostThreadItem"
+                      threadgateRecord={threadgateRecord}
+                      postNumbering={postNumbering}
+                    />
+                    <DebugFieldDisplay subject={post} />
+                  </View>
                 </View>
-              </View>
+              )}
             </View>
           </ThreadItemTreePostInnerWrapper>
         </PostHider>

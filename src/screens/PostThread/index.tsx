@@ -56,6 +56,10 @@ import {
   ReaderFocusProvider,
   useReaderFocusController,
 } from '#/screens/PostThread/components/ReaderFocus'
+import {
+  createBranchHighlight,
+  ReplyBranchRow,
+} from '#/screens/PostThread/components/ReplyBranch'
 import {ThreadAlsoLiked} from '#/screens/PostThread/components/ThreadAlsoLiked'
 import {ThreadComposePrompt} from '#/screens/PostThread/components/ThreadComposePrompt'
 import {ThreadError} from '#/screens/PostThread/components/ThreadError'
@@ -89,6 +93,7 @@ import {
   type ReaderItem,
   type ThreadPostItem,
 } from '#/screens/PostThread/reader'
+import {buildReplyBranches} from '#/screens/PostThread/replyBranches'
 import {atoms as a, native, platform, useBreakpoints, web} from '#/alf'
 import * as Layout from '#/components/Layout'
 import {useAnalytics} from '#/analytics'
@@ -582,7 +587,20 @@ export function PostThread({
         })
       : null
   }, [thread.state.view, thread.data.items, renderBridgedHtml])
-  const sourceItems = reader?.items ?? thread.data.items
+  const [branchHighlight] = useState(createBranchHighlight)
+  const [collapsed, setCollapsed] = useState(() => new Set<string>())
+  const toggleBranch = useNonReactiveCallback((uri: string) => {
+    setCollapsed(prev => {
+      const next = new Set(prev)
+      if (!next.delete(uri)) next.add(uri)
+      return next
+    })
+  })
+  const tree =
+    thread.state.view === 'tree'
+      ? buildReplyBranches(thread.data.items, collapsed)
+      : null
+  const sourceItems = reader?.items ?? tree?.visible ?? thread.data.items
   const readerParts = reader?.parts ?? NO_PARTS
   const readerTotal = getReaderThreadCount(readerParts)
 
@@ -734,16 +752,28 @@ export function PostThread({
             </View>
           )
         } else {
-          if (thread.state.view === 'tree') {
+          if (tree) {
+            const isCollapsed = collapsed.has(item.uri)
             return (
-              <ThreadItemTreePost
+              <ReplyBranchRow
                 item={item}
-                threadgateRecord={thread.data.threadgate?.record ?? undefined}
-                overrides={{
-                  moderation: thread.state.otherItemsVisible && item.depth > 0,
-                }}
-                onPostSuccess={optimisticOnPostReply}
-              />
+                branch={tree.branches.get(item.key)}
+                highlight={branchHighlight}
+                collapsed={isCollapsed}
+                toggle={toggleBranch}>
+                <ThreadItemTreePost
+                  item={item}
+                  onExpand={
+                    isCollapsed ? () => toggleBranch(item.uri) : undefined
+                  }
+                  threadgateRecord={thread.data.threadgate?.record ?? undefined}
+                  overrides={{
+                    moderation:
+                      thread.state.otherItemsVisible && item.depth > 0,
+                  }}
+                  onPostSuccess={optimisticOnPostReply}
+                />
+              </ReplyBranchRow>
             )
           } else {
             return (
@@ -767,11 +797,16 @@ export function PostThread({
           return <ThreadItemAnchorNoUnauthenticated />
         }
       } else if (item.type === 'readMore') {
+        if (!tree) return <ThreadItemReadMore item={item} view="linear" />
         return (
-          <ThreadItemReadMore
+          <ReplyBranchRow
             item={item}
-            view={thread.state.view === 'tree' ? 'tree' : 'linear'}
-          />
+            branch={tree.branches.get(item.key)}
+            highlight={branchHighlight}
+            collapsed={false}
+            toggle={toggleBranch}>
+            <ThreadItemReadMore item={item} view="tree" />
+          </ReplyBranchRow>
         )
       } else if (item.type === 'readMoreUp') {
         return <ThreadItemReadMoreUp item={item} />
@@ -806,6 +841,10 @@ export function PostThread({
     },
     [
       thread,
+      tree,
+      branchHighlight,
+      collapsed,
+      toggleBranch,
       readerParts.length,
       optimisticOnPostReply,
       onReplyToAnchor,

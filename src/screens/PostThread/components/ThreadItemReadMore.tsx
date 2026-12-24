@@ -7,6 +7,7 @@ import {
   type ThreadItem,
 } from '#/state/queries/usePostThread'
 import {useContinueReaderThread} from '#/state/queries/usePostThread/useContinueReaderThread'
+import {useReplyLineStyle} from '#/screens/PostThread/components/ReplyBranch'
 import {
   LINEAR_AVI_WIDTH,
   OUTER_SPACE,
@@ -30,6 +31,7 @@ export const ThreadItemReadMore = memo(function ThreadItemReadMore({
 }) {
   const t = useTheme()
   const {t: l} = useLingui()
+  const lineStyle = useReplyLineStyle()
   const isTreeView = view === 'tree'
   const isReader = view === 'reader'
   const indent = Math.max(0, item.indent - 1)
@@ -41,7 +43,7 @@ export const ThreadItemReadMore = memo(function ThreadItemReadMore({
           <View
             key={`${item.key}-padding-${n}`}
             style={[
-              t.atoms.border_contrast_low,
+              lineStyle(n + 1),
               {
                 borderRightWidth: isSkipped ? 0 : REPLY_LINE_WIDTH,
                 width: TREE_INDENT,
@@ -72,7 +74,7 @@ export const ThreadItemReadMore = memo(function ThreadItemReadMore({
       {spacers}
       <View
         style={[
-          t.atoms.border_contrast_low,
+          lineStyle('below'),
           {
             marginLeft: isTreeView
               ? TREE_INDENT - REPLY_LINE_WIDTH / 2
