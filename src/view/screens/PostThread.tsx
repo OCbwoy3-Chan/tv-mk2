@@ -14,9 +14,10 @@ import {PostThread} from '#/screens/PostThread'
 import * as Layout from '#/components/Layout'
 
 type Props = NativeStackScreenProps<CommonNavigatorParams, 'PostThread'>
-export function PostThreadScreen({route}: Props) {
+export function PostThreadScreen({route, navigation}: Props) {
   const {_} = useLingui()
-  const {name, rkey, view} = route.params
+  const {view, ...postParams} = route.params
+  const {name, rkey} = postParams
   const uri = makeRecordUri(name, 'app.bsky.feed.post', rkey)
 
   const {data: resolvedDid} = useResolveDidQuery(name)
@@ -38,6 +39,11 @@ export function PostThreadScreen({route}: Props) {
         uri={uri}
         // `view` can be a web query param, so validate it
         initialView={view === 'reader' ? 'reader' : undefined}
+        onReaderChange={enabled => {
+          navigation.replaceParams(
+            enabled ? {...postParams, view: 'reader'} : postParams,
+          )
+        }}
       />
     </Layout.Screen>
   )

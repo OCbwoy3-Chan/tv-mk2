@@ -128,9 +128,11 @@ function isPlainTextPart(item: ThreadPostItem, renderBridgedHtml: boolean) {
 export function PostThread({
   uri,
   initialView,
+  onReaderChange,
 }: {
   uri: string
   initialView?: 'reader'
+  onReaderChange: (enabled: boolean) => void
 }) {
   const ax = useAnalytics()
   const showViewCount = ax.features.enabled(ax.features.PostViewCountsEnable)
@@ -472,8 +474,11 @@ export function PostThread({
       }
       prepareForParamsUpdate()
       thread.actions.setView(view)
+      if ((view === 'reader') !== (thread.state.view === 'reader')) {
+        onReaderChange(view === 'reader')
+      }
     },
-    [thread, anchor, uri, prepareForParamsUpdate],
+    [thread, uri, prepareForParamsUpdate, onReaderChange],
   )
 
   /*
