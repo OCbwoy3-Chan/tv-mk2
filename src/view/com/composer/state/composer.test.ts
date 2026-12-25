@@ -26,6 +26,36 @@ function createState() {
 }
 
 describe('composerReducer', () => {
+  it.each([3, 6])('moves an image with its edits in a set of %i', count => {
+    const state = createState()
+    const post = state.thread.posts[0]
+    const images = Array.from({length: count}, (_, i) => {
+      const source = {
+        id: String(i),
+        path: `file://${i}`,
+        width: 100,
+        height: 100,
+        mime: 'image/jpeg',
+      }
+      return {source, alt: `Photo ${i}`, transformed: {...source, width: 80}}
+    })
+    const type = count > 4 ? 'gallery' : 'images'
+    post.embed.media = {type, images}
+    const move = (id: string, targetId: string) =>
+      composerReducer(state, {
+        type: 'update_post',
+        postId: post.id,
+        postAction: {type: 'embed_move_image', id, targetId},
+      }).thread.posts[0].embed.media
+    const [first, ...rest] = images
+    expect(move('0', String(count - 1))).toEqual({
+      type,
+      images: [...rest, first],
+    })
+    expect(move('0', 'removed')).toBe(post.embed.media)
+    expect(images[0]).toBe(first)
+  })
+
   describe('retarget', () => {
     it.each(['reply', 'quote'])(
       'switches to a %s while preserving thread contents and media',

@@ -146,6 +146,7 @@ export type PostAction =
   | {type: 'update_labels'; labels: SelfLabel[]}
   | {type: 'update_tags'; tags: string[]}
   | {type: 'embed_add_images'; images: ComposerImage[]}
+  | {type: 'embed_move_image'; id: string; targetId: string}
   | {type: 'embed_update_image'; image: ComposerImage}
   | {type: 'embed_remove_image'; image: ComposerImage}
   | {
@@ -642,6 +643,21 @@ function postReducer(state: PostDraft, action: PostAction): PostDraft {
           media: nextMedia,
         },
       }
+    }
+    case 'embed_move_image': {
+      const media = state.embed.media
+      if (media?.type !== 'images' && media?.type !== 'gallery') return state
+      const from = media.images.findIndex(img => img.source.id === action.id)
+      const to = media.images.findIndex(
+        img => img.source.id === action.targetId,
+      )
+      if (from < 0 || to < 0 || from === to) return state
+
+      // Move the current image, including any edits made since the drag began.
+      const images = media.images.slice()
+      const [moved] = images.splice(from, 1)
+      images.splice(to, 0, moved)
+      return {...state, embed: {...state.embed, media: {...media, images}}}
     }
     case 'embed_update_image': {
       const prevMedia = state.embed.media
