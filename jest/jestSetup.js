@@ -31,6 +31,14 @@ jest.mock(
   () => require('react-native-safe-area-context/jest/mock').default,
 )
 
+// Importing session controls must not initialize the avatar and navigation trees.
+jest.mock('#/components/MinimizedComposerPrompt', () => ({
+  get MinimizedComposerPrompt() {
+    return jest.requireActual('#/components/MinimizedComposerPrompt')
+      .MinimizedComposerPrompt
+  },
+}))
+
 jest.mock('expo-file-system', () => {
   const join = parts =>
     parts

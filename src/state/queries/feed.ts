@@ -21,6 +21,7 @@ import {
   unwrapCursor,
   useCursorPagination,
 } from '#/state/queries/cursor-pagination'
+import {useExploreAppView} from '#/state/queries/explore-appview'
 import {RQKEY as listQueryKey} from '#/state/queries/list'
 import {usePreferencesQuery} from '#/state/queries/preferences'
 import {createQueryKey} from '#/state/queries/util'
@@ -237,7 +238,7 @@ export function createGetPopularFeedsQueryKey(
 
 export function useGetPopularFeedsQuery(options?: GetPopularFeedsOptions) {
   const {hasSession} = useSession()
-  const client = useAppviewClient()
+  const {request, appViewKey} = useExploreAppView()
   const limit = options?.limit || 10
   const {data: preferences} = usePreferencesQuery()
   const queryClient = useQueryClient()
@@ -256,15 +257,15 @@ export function useGetPopularFeedsQuery(options?: GetPopularFeedsOptions) {
 
   const query = useInfiniteQuery({
     enabled: Boolean(moderationOpts) && options?.enabled !== false,
-    queryKey: createGetPopularFeedsQueryKey(options),
+    queryKey: [...createGetPopularFeedsQueryKey(options), ...appViewKey],
     queryFn: async ({pageParam}) => {
-      const data = await client.call(
-        app.bsky.unspecced.getPopularFeedGenerators,
-        {
-          limit,
-          cursor: pageParam,
-        },
-      )
+      const data = await request(async (client, fallback) => {
+        const page = await client.call(
+          app.bsky.unspecced.getPopularFeedGenerators,
+          {limit, cursor: pageParam?.cursor},
+        )
+        return {...page, fallback}
+      }, pageParam?.source)
 
       // precache feeds
       for (const feed of data.feeds) {
@@ -274,8 +275,15 @@ export function useGetPopularFeedsQuery(options?: GetPopularFeedsOptions) {
 
       return data
     },
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: lastPage => lastPage.cursor,
+    initialPageParam: undefined as
+      {cursor: string; source: 'default' | 'active'} | undefined,
+    getNextPageParam: lastPage =>
+      lastPage.cursor
+        ? ({
+            cursor: lastPage.cursor,
+            source: lastPage.fallback ? 'default' : 'active',
+          } as const)
+        : undefined,
     select: useCallback(
       (
         data: InfiniteData<app.bsky.unspecced.getPopularFeedGenerators.$OutputBody>,

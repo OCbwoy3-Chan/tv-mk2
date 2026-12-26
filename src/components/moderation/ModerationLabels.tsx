@@ -18,8 +18,11 @@ import {Button} from '#/components/Button'
 import * as Pills from '#/components/Pills'
 import {Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
+import {type com} from '#/lexicons'
 import {
   accountLabelLayout,
+  COUNT_GAP,
+  COUNT_PADDING,
   DOT_SIZE,
   GAP,
   INNER_GAP,
@@ -34,7 +37,12 @@ export function ModerationLabels({
   causes,
   size = 'sm',
   postInset = 0,
-}: {causes: ModerationCause[]; postInset?: number} & Pills.CommonProps) {
+  expandedPost = false,
+}: {
+  causes: ModerationCause[]
+  postInset?: number
+  expandedPost?: boolean
+} & Pills.CommonProps) {
   const compact = useCompactAccountLabels()
   const accounts: LabelCause[] = []
   const other: ModerationCause[] = []
@@ -65,8 +73,69 @@ export function ModerationLabels({
         />
       ))}
       {accounts.length > 0 && (
-        <AccountLabels causes={accounts} size={size} postInset={postInset} />
+        <AccountLabels
+          causes={accounts}
+          size={size}
+          postInset={postInset}
+          expandedPost={expandedPost}
+        />
       )}
+    </>
+  )
+}
+
+export function QuietAccountLabels({
+  labels,
+}: {
+  labels: com.atproto.label.defs.Label[]
+}) {
+  const {t: l} = useLingui()
+  const t = useTheme()
+  const shape = useEnableSquareButtons()
+  const control = useLabelsDialogControl()
+  const {labelers} = useLabelDefinitions()
+  // Keep room for the author and timestamp even on deeply nested replies.
+  const sources = [...new Set(labels.map(label => label.src))].slice(0, 3)
+  const profiles = sources
+    .map(src => labelers.find(l => l.creator.did === src)?.creator)
+    .filter(p => p !== undefined)
+  return (
+    <>
+      <Button
+        testID="quietAccountLabels"
+        label={l`${plural(labels.length, {one: '# account label', other: '# account labels'})}`}
+        accessibilityHint={l`Show all account labels and their sources`}
+        style={[
+          a.self_center,
+          a.ml_xs,
+          a.flex_shrink_0,
+          t.atoms.bg_contrast_25,
+          getShapeStyle(shape, a.rounded_xs, a.rounded_full),
+          {gap: COUNT_GAP, paddingRight: COUNT_PADDING},
+        ]}
+        hitSlop={{top: 4, bottom: 4}}
+        hoverStyle={t.atoms.bg_contrast_50}
+        onPress={e => {
+          e.preventDefault()
+          e.stopPropagation()
+          control.open()
+        }}>
+        <AvatarStack
+          profiles={profiles}
+          size={SOURCE_SIZE}
+          numPending={sources.length}
+        />
+        <Text
+          style={[
+            a.text_xs,
+            a.font_semi_bold,
+            a.leading_tight,
+            t.atoms.text_contrast_medium,
+          ]}>
+          {labels.length}
+        </Text>
+      </Button>
+      <LabelsDialog control={control} type="account" labels={labels} />
     </>
   )
 }
@@ -75,7 +144,12 @@ function AccountLabels({
   causes,
   size,
   postInset,
-}: {causes: LabelCause[]; postInset: number} & Pills.CommonProps) {
+  expandedPost,
+}: {
+  causes: LabelCause[]
+  postInset: number
+  expandedPost: boolean
+} & Required<Pills.CommonProps>) {
   const {i18n, t: l} = useLingui()
   const globalStrings = useGlobalLabelStrings()
   const {labelers} = useLabelDefinitions()
@@ -85,10 +159,8 @@ function AccountLabels({
   const probes = useRef<React.ComponentRef<typeof View>>(null)
   const [width, setWidth] = useState(0)
   const [sizes, setSizes] = useState<number[]>([])
-  const avatarSize = size === 'lg' ? 16 : 12
-  const paddingHorizontal = size === 'lg' ? 5 : 3
-  const paddingVertical = size === 'lg' ? 4 : 2
-  const minHeight = Math.max(avatarSize, SOURCE_SIZE) + 2 * paddingVertical
+  const {avatarSize, paddingHorizontal, paddingVertical, minHeight} =
+    Pills.labelMetrics[size]
   const textStyle = [
     size === 'lg' ? a.text_sm : a.text_xs,
     a.font_semi_bold,
@@ -96,10 +168,7 @@ function AccountLabels({
     t.atoms.text_contrast_medium,
   ]
   const warningStyle = {color: t.palette.negative_700}
-  const countStyle = [
-    ...textStyle,
-    {fontVariant: ['tabular-nums' as const], color: t.palette.primary_700},
-  ]
+  const countStyle = [...textStyle, {fontVariant: ['tabular-nums' as const]}]
   const names = causes.map(cause =>
     getLabelStrings(i18n.locale, globalStrings, cause.labelDef).name.replace(
       /\s+/g,
@@ -232,6 +301,7 @@ function AccountLabels({
             a.max_w_full,
             a.justify_start,
             a.overflow_hidden,
+            expandedPost && t.atoms.bg_contrast_25,
             getShapeStyle(shape, a.rounded_sm, a.rounded_full),
             {gap: GAP, paddingHorizontal, paddingVertical, minHeight},
           ]}
@@ -288,7 +358,7 @@ function AccountLabels({
                 a.flex_shrink,
                 t.atoms.bg_contrast_25,
                 getShapeStyle(shape, a.rounded_xs, a.rounded_full),
-                {gap: INNER_GAP, paddingHorizontal: INNER_GAP},
+                {gap: COUNT_GAP, paddingRight: COUNT_PADDING},
               ]}>
               <AvatarStack
                 profiles={sources.map(creator).filter(p => p !== undefined)}

@@ -7,11 +7,13 @@ import {
   type ThreadItem,
 } from '#/state/queries/usePostThread'
 import {useContinueReaderThread} from '#/state/queries/usePostThread/useContinueReaderThread'
+import {useReplyLineStyle} from '#/screens/PostThread/components/ReplyBranch'
 import {
   LINEAR_AVI_WIDTH,
   OUTER_SPACE,
   REPLY_LINE_WIDTH,
-  TREE_AVI_WIDTH,
+  TREE_BRANCH_GAP,
+  TREE_BRANCH_WIDTH,
   TREE_INDENT,
 } from '#/screens/PostThread/const'
 import {atoms as a, useTheme} from '#/alf'
@@ -29,9 +31,10 @@ export const ThreadItemReadMore = memo(function ThreadItemReadMore({
 }) {
   const t = useTheme()
   const {t: l} = useLingui()
+  const lineStyle = useReplyLineStyle()
   const isTreeView = view === 'tree'
   const isReader = view === 'reader'
-  const indent = Math.max(0, item.depth - 1)
+  const indent = Math.max(0, item.indent - 1)
 
   const spacers = isTreeView
     ? Array.from(Array(indent)).map((_, n: number) => {
@@ -40,11 +43,11 @@ export const ThreadItemReadMore = memo(function ThreadItemReadMore({
           <View
             key={`${item.key}-padding-${n}`}
             style={[
-              t.atoms.border_contrast_low,
+              lineStyle(n + 1),
               {
                 borderRightWidth: isSkipped ? 0 : REPLY_LINE_WIDTH,
-                width: TREE_INDENT + TREE_AVI_WIDTH / 2,
-                left: 1,
+                width: TREE_INDENT,
+                left: REPLY_LINE_WIDTH / 2,
               },
             ]}
           />
@@ -71,16 +74,17 @@ export const ThreadItemReadMore = memo(function ThreadItemReadMore({
       {spacers}
       <View
         style={[
-          t.atoms.border_contrast_low,
+          lineStyle('below'),
           {
             marginLeft: isTreeView
-              ? TREE_INDENT + TREE_AVI_WIDTH / 2 - 1
+              ? TREE_INDENT - REPLY_LINE_WIDTH / 2
               : (LINEAR_AVI_WIDTH - REPLY_LINE_WIDTH) / 2 + 16,
             borderLeftWidth: 2,
             borderBottomWidth: 2,
             borderBottomLeftRadius: a.rounded_sm.borderRadius,
             height: 18, // magic, Link below is 38px tall
-            width: isTreeView ? TREE_INDENT : LINEAR_AVI_WIDTH / 2 + 10,
+            width: isTreeView ? TREE_BRANCH_WIDTH : LINEAR_AVI_WIDTH / 2 + 10,
+            marginRight: isTreeView ? TREE_BRANCH_GAP : 0,
           },
         ]}
       />

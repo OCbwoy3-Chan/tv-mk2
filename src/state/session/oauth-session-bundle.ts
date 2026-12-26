@@ -1,7 +1,13 @@
 import {type OAuthSession} from '@atproto/oauth-client-browser'
 
 import {readAppViewProxy} from '#/state/preferences/custom-appview-did'
-import {buildAppviewClient, buildChatClient, buildPdsClient} from './clients'
+import {
+  buildAppviewClient,
+  buildChatClient,
+  buildFirstPartyProxyClient,
+  buildPdsClient,
+  buildThirdPartyProxyClient,
+} from './clients'
 import {configureModerationForAccount} from './moderation'
 import {oauthCreateAgent, oauthResumeSession} from './oauth-agent'
 import {type OAuthSessionBundle} from './session-core'
@@ -22,6 +28,8 @@ function buildOAuthBundle(
     appviewClient: buildAppviewClient(authAgent),
     pdsClient: buildPdsClient(authAgent),
     chatClient: buildChatClient(authAgent),
+    firstPartyProxyClient: buildFirstPartyProxyClient(authAgent),
+    thirdPartyProxyClient: buildThirdPartyProxyClient(authAgent),
     service: new URL(account.service),
   }
 }

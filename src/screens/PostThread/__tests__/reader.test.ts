@@ -1,6 +1,9 @@
+import {type ModerationCause, ModerationUI} from '@bsky/sdk/moderation'
+
 import {type ThreadItem} from '#/state/queries/usePostThread/types'
 import {
   buildReaderThread,
+  getReaderModeration,
   getReaderRoot,
   getReaderThreadCount,
   hasReaderThread,
@@ -64,6 +67,32 @@ const composer: ThreadItem = {type: 'replyComposer', key: 'replyComposer'}
 
 const blocksOf = (items: ReturnType<typeof buildReaderThread>['items']) =>
   items.filter((i): i is ReaderBlockItem => i.type === 'readerBlock')
+
+it('keeps author labels out of selectable runs without moving post notices or blurs', () => {
+  const ui = new ModerationUI()
+  const account = {type: 'label', target: 'account'} as ModerationCause
+  const profile = {type: 'label', target: 'profile'} as ModerationCause
+  const postLabel = {type: 'label', target: 'content'} as ModerationCause
+  const mute = {type: 'muted'} as ModerationCause
+  ui.alerts.push(account)
+  ui.informs.push(profile)
+
+  const text = getReaderModeration(ui, 'post')
+  expect(text.alert || text.inform || text.blur).toBe(false)
+
+  ui.alerts.push(mute)
+  ui.informs.push(postLabel)
+  ui.blurs.push(account)
+  ui.noOverride = true
+  const header = getReaderModeration(ui, 'author')
+  expect(header.alerts).toEqual([account])
+  expect(header.informs).toEqual([profile])
+  const body = getReaderModeration(ui, 'post')
+  expect(body.alerts).toEqual([mute])
+  expect(body.informs).toEqual([postLabel])
+  expect(body.blurs).toEqual([account])
+  expect(body.noOverride).toBe(true)
+})
 
 describe('buildReaderThread', () => {
   it('turns the anchor and its chain into blocks', () => {
@@ -145,6 +174,7 @@ describe('buildReaderThread', () => {
       type: 'readMore',
       key: `readMore:${one.uri}`,
       depth: 2,
+      indent: 2,
       href: '/x',
       moreReplies: 5,
       skippedIndentIndices: new Set(),

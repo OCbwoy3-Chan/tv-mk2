@@ -1,10 +1,6 @@
 import {forwardRef, memo, useContext, useMemo} from 'react'
 import {type ReactNode, useEffect} from 'react'
-import {
-  type ListViewToken as ViewToken,
-  RefreshControl,
-  StyleSheet,
-} from 'react-native'
+import {type ListViewToken as ViewToken, StyleSheet} from 'react-native'
 import {type ListRenderItemInfo} from 'react-native'
 import {
   type FlatListPropsWithLayout,
@@ -26,6 +22,7 @@ import {useDialogContext} from '#/components/Dialog/context'
 import {CENTER_COLUMN_WIDTH} from '#/components/Layout/const'
 import {ScrollbarOffsetContext} from '#/components/Layout/context'
 import {useLightboxIsOpenSharedValue} from '#/components/Lightbox/state'
+import {RefreshControl} from '#/components/RefreshControl'
 import {IS_IOS, IS_IPAD} from '#/env'
 import {FlatList_INTERNAL} from './Views'
 

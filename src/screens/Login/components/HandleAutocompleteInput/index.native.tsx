@@ -11,7 +11,11 @@ import {type AutocompleteItem, useAutocomplete} from '#/components/Autocomplete'
 import * as TextField from '#/components/forms/TextField'
 import {At_Stroke2_Corner0_Rounded as At} from '#/components/icons/At'
 import * as ProfileCard from '#/components/ProfileCard'
-import {type HandleAutocompleteInputProps} from './shared'
+import {
+  type HandleAutocompleteInputProps,
+  loginSuggestions,
+  shouldSuggestLoginHandles,
+} from './shared'
 
 /*
  * Keep the overlay short enough to sit between the auth header and the input
@@ -54,14 +58,16 @@ export function HandleAutocompleteInput({
   )
   const blurTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const trimmed = text.trim()
-  const showResults = showAutocomplete && active && trimmed.length > 0
+  const showResults =
+    showAutocomplete && active && shouldSuggestLoginHandles(text)
 
-  const {items} = useAutocomplete({
+  const {items: results} = useAutocomplete({
     type: 'profile',
     query: showResults ? text : '',
     limit: 8,
   })
+
+  const items = loginSuggestions(text, results)
 
   const onChangeText = (value: string) => {
     setText(value)

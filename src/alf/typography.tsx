@@ -1,12 +1,12 @@
 import {Children} from 'react'
+import createEmojiRegex from 'emoji-regex'
+import {UITextView} from '#/platform/ui-text-view'
 import {
   type StyleProp,
   type TextProps as RNTextProps,
   type TextStyle,
 } from 'react-native'
-import createEmojiRegex from 'emoji-regex'
 
-import {UITextView} from '#/platform/ui-text-view'
 import {
   type Alf,
   applyFonts,
@@ -53,7 +53,6 @@ export function normalizeTextStyles(
   return s
 }
 
-export type StringChild = string | (string | null)[]
 export type TextProps = RNTextProps & {
   /** Paint the text with a horizontal gradient. */
   gradient?: {colors: string[]; segmented?: boolean}
@@ -71,22 +70,13 @@ export type TextProps = RNTextProps & {
    */
   title?: string
   /**
-   * Whether the children could possibly contain emoji.
+   * @deprecated No-op. iOS used to need emoji wrapped in a system-font Text;
+   * the swiss army module now gives every font the system emoji fallback.
    */
   emoji?: boolean
 }
 
 const EMOJI = createEmojiRegex()
-
-export function childHasEmoji(children: React.ReactNode) {
-  let hasEmoji = false
-  Children.forEach(children, child => {
-    if (typeof child === 'string' && createEmojiRegex().test(child)) {
-      hasEmoji = true
-    }
-  })
-  return hasEmoji
-}
 
 export function renderChildrenWithEmoji(
   children: React.ReactNode,

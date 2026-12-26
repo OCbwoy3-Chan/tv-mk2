@@ -28,7 +28,7 @@ import {
   isHttpUrl,
   linkRequiresWarning,
 } from '#/lib/strings/url-helpers'
-import {useGoLinksEnabled} from '#/state/preferences'
+import {useGoLinksEnabled} from '#/state/preferences/go-links-enabled'
 import {useInAppBrowser} from '#/state/preferences/in-app-browser'
 import {atoms as a, flatten, type TextStyleProp, useTheme, web} from '#/alf'
 import {Button, type ButtonProps} from '#/components/Button'
@@ -124,7 +124,7 @@ export function useLink({
   onLongPress: outerOnLongPress,
   shareOnLongPress,
   overridePresentation,
-  shouldProxy,
+  shouldProxy = false,
   preferNativeApp,
 }: BaseLinkProps & {
   displayText: string
@@ -153,12 +153,21 @@ export function useLink({
   const openLink = useOpenLink({preferNativeApp})
   const groupChatJoinIntent = useGroupChatJoinIntent()
 
-  const goLinksEnabled = useGoLinksEnabled()
-
   const onPress = useCallback(
     (e: GestureResponderEvent) => {
       if (IS_WEB && isModifiedClickEvent(e)) {
-        return
+        /*
+         * Notification rows are Pressables without an href. Only a real link
+         * (including one inside the row) can rely on the browser to open it.
+         */
+        const target = e.target as unknown as Element
+        if (
+          isExternal ||
+          !shouldClickOpenNewTab(e) ||
+          target.closest('a[href]')
+        ) {
+          return
+        }
       }
 
       const exitEarlyIfFalse = outerOnPress?.(e)
@@ -189,11 +198,7 @@ export function useLink({
         })
       } else {
         if (isExternal) {
-          void openLink(
-            href,
-            overridePresentation,
-            goLinksEnabled && shouldProxy,
-          )
+          void openLink(href, overridePresentation, shouldProxy)
         } else {
           const shouldOpenInNewTab = shouldClickOpenNewTab(e)
 
@@ -262,7 +267,6 @@ export function useLink({
       navigation,
       overridePresentation,
       shouldProxy,
-      goLinksEnabled,
       linkWarningDialogControl,
       groupChatJoinIntent,
     ],
@@ -443,13 +447,14 @@ function LinkPeek({
   const t = useTheme()
   const {t: l} = useLingui()
   const useInAppBrowserPref = useInAppBrowser()
+  const goLinksEnabled = useGoLinksEnabled()
 
   return (
     <PeekMenu.Root>
       <PeekMenu.Trigger
         preview={{
           type: 'link',
-          url: shouldProxy ? createProxiedUrl(href) : href,
+          url: goLinksEnabled && shouldProxy ? createProxiedUrl(href) : href,
           // Only morph natively when the user has explicitly opted in. When the
           // preference is unset (undefined), defer to the JS flow so the consent
           // dialog can show.
@@ -616,10 +621,8 @@ export function SimpleInlineLinkText({
   const flattenedStyle = flatten(style)
   const isExternal = isExternalUrl(to)
 
-  let href = to
-  if (shouldProxy) {
-    href = createProxiedUrl(href)
-  }
+  const goLinksEnabled = useGoLinksEnabled()
+  const href = goLinksEnabled && shouldProxy ? createProxiedUrl(to) : to
 
   const onPress = (e: GestureResponderEvent) => {
     const exitEarlyIfFalse = outerOnPress?.(e)

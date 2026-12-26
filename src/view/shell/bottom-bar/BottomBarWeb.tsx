@@ -1,4 +1,4 @@
-import {useCallback, useRef, useState} from 'react'
+import {useCallback, useLayoutEffect, useRef, useState} from 'react'
 import {Pressable, View, type ViewStyle} from 'react-native'
 import Animated from 'react-native-reanimated'
 import {useSafeAreaInsets} from 'react-native-safe-area-context'
@@ -102,6 +102,11 @@ export function BottomBarWeb() {
   const ax = useAnalytics()
   const aa = useAgeAssurance()
   const isLabeler = profile?.associated?.labeler
+
+  // Desktop navigation replaces this bar without measuring a new footer.
+  useLayoutEffect(() => {
+    return () => footerHeight.set(0)
+  }, [footerHeight])
 
   const showSignIn = useCallback(() => {
     closeAllActiveElements()

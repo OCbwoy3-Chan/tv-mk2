@@ -37,7 +37,9 @@ jest.mock('#/lib/sharing', () => ({}))
 jest.mock('#/lib/strings/url-helpers', () => ({
   ...jest.requireActual('#/lib/strings/url-helpers'),
 }))
-jest.mock('#/state/preferences', () => ({useGoLinksEnabled: () => false}))
+jest.mock('#/state/preferences/go-links-enabled', () => ({
+  useGoLinksEnabled: () => false,
+}))
 jest.mock('#/state/preferences/in-app-browser', () => ({}))
 jest.mock('#/routes', () => ({
   router: {matchPath: () => ['Profile', {name: 'example.test'}]},
@@ -68,6 +70,40 @@ it('preserves navigation markers on notification and list links', () => {
     keyboardNavigationItem: 'true',
     noUnderline: '1',
   })
+})
+
+it.each([{ctrlKey: true}, {metaKey: true}, {button: 1}])(
+  'opens a non-anchor notification row in a new tab for %j',
+  modifier => {
+    const to = '/profile/example.test/post/abc'
+    const {result} = renderHook(() => useLink({to, displayText: ''}))
+    result.current.onPress({
+      button: 0,
+      ...modifier,
+      target: {closest: () => null},
+      preventDefault: jest.fn(),
+    } as never)
+
+    expect(mockOpenLink).toHaveBeenCalledWith(to)
+    expect(mockDispatch).not.toHaveBeenCalled()
+  },
+)
+
+it('leaves modified clicks on nested anchors to the browser', () => {
+  const {result} = renderHook(() =>
+    useLink({to: '/profile/example.test/post/abc', displayText: ''}),
+  )
+  const preventDefault = jest.fn()
+  result.current.onPress({
+    button: 0,
+    ctrlKey: true,
+    target: {closest: () => ({href: '/profile/other.test'})},
+    preventDefault,
+  } as never)
+
+  expect(preventDefault).not.toHaveBeenCalled()
+  expect(mockOpenLink).not.toHaveBeenCalled()
+  expect(mockDispatch).not.toHaveBeenCalled()
 })
 
 it.each([

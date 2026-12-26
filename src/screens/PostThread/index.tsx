@@ -22,6 +22,11 @@ import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
 import {usePostViewTracking} from '#/lib/hooks/usePostViewTracking'
 import {useSetPostTitle} from '#/lib/hooks/useSetPostTitle'
 import {getBridgedHtml} from '#/lib/strings/bridged-html'
+import {
+  getShadowedPost,
+  getShadowedPostRecord,
+  POST_TOMBSTONE,
+} from '#/state/cache/post-shadow'
 import {usePostViewAuthorShadowFilter} from '#/state/cache/profile-shadow'
 import {useAlsoLikedCollapseByDefault} from '#/state/preferences/also-liked-collapse-by-default'
 import {useAlsoLikedFeedEnabled} from '#/state/preferences/also-liked-feed-enabled'
@@ -51,6 +56,10 @@ import {
   ReaderFocusProvider,
   useReaderFocusController,
 } from '#/screens/PostThread/components/ReaderFocus'
+import {
+  createBranchHighlight,
+  ReplyBranchRow,
+} from '#/screens/PostThread/components/ReplyBranch'
 import {ThreadAlsoLiked} from '#/screens/PostThread/components/ThreadAlsoLiked'
 import {
   ThreadComposePrompt,
@@ -80,12 +89,14 @@ import {
 import {measureViewRect} from '#/screens/PostThread/measure'
 import {
   buildReaderThread,
+  getReaderModeration,
   getReaderRoot,
   getReaderThreadCount,
   hasReaderThread,
   type ReaderItem,
   type ThreadPostItem,
 } from '#/screens/PostThread/reader'
+import {buildReplyBranches} from '#/screens/PostThread/replyBranches'
 import {atoms as a, native, platform, useBreakpoints, useTheme, web} from '#/alf'
 import * as Layout from '#/components/Layout'
 import {useAnalytics} from '#/analytics'
@@ -120,16 +131,18 @@ function isPlainTextPart(item: ThreadPostItem, renderBridgedHtml: boolean) {
   if (record.tags?.length || post.labels?.length) return false
   if (pollPostParts(record)) return false
   if (renderBridgedHtml && getBridgedHtml(record)) return false
-  const ui = item.moderation.ui('contentView')
+  const ui = getReaderModeration(item.moderation.ui('contentView'), 'post')
   return !ui.blur && !ui.alert && !ui.inform
 }
 
 export function PostThread({
   uri,
   initialView,
+  onReaderChange,
 }: {
   uri: string
   initialView?: 'reader'
+  onReaderChange: (enabled: boolean) => void
 }) {
   const ax = useAnalytics()
   const showViewCount = ax.features.enabled(ax.features.PostViewCountsEnable)
@@ -227,17 +240,21 @@ export function PostThread({
     if (anchor?.type !== 'threadPost') {
       return
     }
-    const post = anchor.value.post
+    const post = getShadowedPost(anchor.value.post)
+    if (post === POST_TOMBSTONE) {
+      return
+    }
+    const record = getShadowedPostRecord(post, anchor.value.post.record)
     openComposer({
       replyTo: {
         uri: anchor.uri,
         cid: post.cid,
-        text: post.record.text,
-        facets: post.record.facets,
+        text: record.text,
+        facets: record.facets,
         author: post.author,
         embed: post.embed,
         moderation: anchor.moderation,
-        langs: post.record.langs,
+        langs: record.langs,
       },
       onPostSuccess: optimisticOnPostReply,
       logContext: 'PostReply',
@@ -476,8 +493,11 @@ export function PostThread({
       }
       prepareForParamsUpdate()
       thread.actions.setView(view)
+      if ((view === 'reader') !== (thread.state.view === 'reader')) {
+        onReaderChange(view === 'reader')
+      }
     },
-    [thread, anchor, uri, prepareForParamsUpdate],
+    [thread, uri, prepareForParamsUpdate, onReaderChange],
   )
 
   /*
@@ -581,7 +601,20 @@ export function PostThread({
         })
       : null
   }, [thread.state.view, thread.data.items, renderBridgedHtml])
-  const sourceItems = reader?.items ?? thread.data.items
+  const [branchHighlight] = useState(createBranchHighlight)
+  const [collapsed, setCollapsed] = useState(() => new Set<string>())
+  const toggleBranch = useNonReactiveCallback((uri: string) => {
+    setCollapsed(prev => {
+      const next = new Set(prev)
+      if (!next.delete(uri)) next.add(uri)
+      return next
+    })
+  })
+  const tree =
+    thread.state.view === 'tree'
+      ? buildReplyBranches(thread.data.items, collapsed)
+      : null
+  const sourceItems = reader?.items ?? tree?.visible ?? thread.data.items
   const readerParts = reader?.parts ?? NO_PARTS
   const readerTotal = getReaderThreadCount(readerParts)
 
@@ -733,16 +766,28 @@ export function PostThread({
             </View>
           )
         } else {
-          if (thread.state.view === 'tree') {
+          if (tree) {
+            const isCollapsed = collapsed.has(item.uri)
             return (
-              <ThreadItemTreePost
+              <ReplyBranchRow
                 item={item}
-                threadgateRecord={thread.data.threadgate?.record ?? undefined}
-                overrides={{
-                  moderation: thread.state.otherItemsVisible && item.depth > 0,
-                }}
-                onPostSuccess={optimisticOnPostReply}
-              />
+                branch={tree.branches.get(item.key)}
+                highlight={branchHighlight}
+                collapsed={isCollapsed}
+                toggle={toggleBranch}>
+                <ThreadItemTreePost
+                  item={item}
+                  onExpand={
+                    isCollapsed ? () => toggleBranch(item.uri) : undefined
+                  }
+                  threadgateRecord={thread.data.threadgate?.record ?? undefined}
+                  overrides={{
+                    moderation:
+                      thread.state.otherItemsVisible && item.depth > 0,
+                  }}
+                  onPostSuccess={optimisticOnPostReply}
+                />
+              </ReplyBranchRow>
             )
           } else {
             return (
@@ -766,11 +811,16 @@ export function PostThread({
           return <ThreadItemAnchorNoUnauthenticated />
         }
       } else if (item.type === 'readMore') {
+        if (!tree) return <ThreadItemReadMore item={item} view="linear" />
         return (
-          <ThreadItemReadMore
+          <ReplyBranchRow
             item={item}
-            view={thread.state.view === 'tree' ? 'tree' : 'linear'}
-          />
+            branch={tree.branches.get(item.key)}
+            highlight={branchHighlight}
+            collapsed={false}
+            toggle={toggleBranch}>
+            <ThreadItemReadMore item={item} view="tree" />
+          </ReplyBranchRow>
         )
       } else if (item.type === 'readMoreUp') {
         return <ThreadItemReadMoreUp item={item} />
@@ -813,6 +863,10 @@ export function PostThread({
     },
     [
       thread,
+      tree,
+      branchHighlight,
+      collapsed,
+      toggleBranch,
       readerParts.length,
       optimisticOnPostReply,
       onReplyToAnchor,

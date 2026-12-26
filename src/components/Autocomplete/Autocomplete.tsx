@@ -11,6 +11,7 @@ import {IS_WEB} from '#/env'
 import {AutocompleteItemEmoji} from './AutocompleteItemEmoji'
 import {AutocompleteItemProfile} from './AutocompleteItemProfile'
 import {AutocompleteItemSearch} from './AutocompleteItemSearch'
+import {AutocompleteItemTopic} from './AutocompleteItemTopic'
 
 function renderItem(
   item: Parameters<Parameters<typeof Sift<AutocompleteItem>>[0]['render']>[0],
@@ -24,6 +25,8 @@ function renderItem(
     case 'open-link':
     case 'search':
       return <AutocompleteItemSearch {...item} />
+    case 'topic':
+      return <AutocompleteItemTopic {...item} />
     default:
       return <></>
   }

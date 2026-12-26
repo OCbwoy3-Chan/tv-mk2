@@ -50,6 +50,7 @@ export function VideoEmbedRedraft({
           onPlaybackStart={() => {}}
           onPlaybackProgress={() => {}}
           onPlaybackStateChange={() => {}}
+          onPlaybackModeChange={() => {}}
           onPlaybackEnd={() => {}}
           lastKnownTime={{current: undefined}}
         />

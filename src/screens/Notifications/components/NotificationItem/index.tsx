@@ -15,11 +15,7 @@ import {
   RepostViaRepostNotification,
   SubscribedPostNotification,
 } from './kinds/aggregate'
-import {
-  MentionNotification,
-  QuoteNotification,
-  ReplyNotification,
-} from './kinds/post'
+import {PostNotification} from './kinds/post'
 import {
   ContactMatchNotification,
   FollowBackNotification,
@@ -45,12 +41,14 @@ export {LoadingSkeleton} from './LoadingSkeleton'
 export function NotificationItem({
   notification,
   hasDivider = false,
+  followsSameAuthor = false,
 }: {
   notification: NotificationView
   /**
    * Whether to draw a divider above the row, when `SHOW_ROW_BORDERS` is on.
    */
   hasDivider?: boolean
+  followsSameAuthor?: boolean
 }) {
   const t = useTheme()
   return (
@@ -59,12 +57,21 @@ export function NotificationItem({
         hasDivider &&
           SHOW_ROW_BORDERS && [a.border_t, t.atoms.border_contrast_low],
       ]}>
-      <NotificationRow notification={notification} />
+      <NotificationRow
+        notification={notification}
+        followsSameAuthor={followsSameAuthor}
+      />
     </View>
   )
 }
 
-function NotificationRow({notification}: {notification: NotificationView}) {
+function NotificationRow({
+  notification,
+  followsSameAuthor,
+}: {
+  notification: NotificationView
+  followsSameAuthor: boolean
+}) {
   switch (notification.type) {
     case 'like':
       return <LikeNotification notification={notification} />
@@ -89,11 +96,14 @@ function NotificationRow({notification}: {notification: NotificationView}) {
     case 'subscribedPost':
       return <SubscribedPostNotification notification={notification} />
     case 'reply':
-      return <ReplyNotification notification={notification} />
     case 'quote':
-      return <QuoteNotification notification={notification} />
     case 'mention':
-      return <MentionNotification notification={notification} />
+      return (
+        <PostNotification
+          notification={notification}
+          followsSameAuthor={followsSameAuthor}
+        />
+      )
     case 'follow':
       return <FollowNotification notification={notification} />
     case 'followBack':

@@ -18,16 +18,26 @@ const POST_SELECTOR = `[data-keyboard-navigation-post], [data-keyboard-navigatio
 const SELECTED_ATTRIBUTE = 'data-keyboard-navigation-selected'
 
 export type PostAction =
-  'quote' | 'reply' | 'like' | 'repost' | 'save' | 'share' | 'media' | 'menu'
+  | 'quote'
+  | 'reply'
+  | 'like'
+  | 'repost'
+  | 'save'
+  | 'share'
+  | 'media'
+  | 'openQuote'
+  | 'menu'
 
-const ACTION_TEST_IDS: Record<PostAction, string> = {
+const ACTION_TEST_IDS: Record<
+  Exclude<PostAction, 'media' | 'openQuote'>,
+  string
+> = {
   quote: 'repostBtn',
   reply: 'replyBtn',
   like: 'likeBtn',
   repost: 'repostBtn',
   save: 'postBookmarkBtn',
   share: 'postShareBtn',
-  media: 'postMediaOpenBtn',
   menu: 'postDropdownBtn',
 }
 
@@ -171,9 +181,24 @@ export function clickPostAction(
   action: PostAction,
   dropdown = false,
 ) {
-  if (action === 'media') {
+  if (action === 'media' || action === 'openQuote') {
     const targets = getPostMediaTargets(element)
-    return targets.length === 1 ? openPostMediaTarget(targets[0]) : false
+    const quote = targets.find(target => target.kind === 'quote')
+    if (action === 'openQuote' && quote) return openPostMediaTarget(quote)
+
+    const media = targets.find(target => target.kind !== 'quote')
+    if (media) return openPostMediaTarget(media)
+    if (!quote) return false
+
+    // Limit fallback to the quote's own embed, not its header or a deeper quote.
+    const embed = quote.control.querySelector<HTMLElement>(
+      '[data-keyboard-navigation-embed], ' + EMBED_TARGET_SELECTOR,
+    )
+    if (!embed) return false
+    const nested = getPostMediaTargets(
+      embed.matches(EMBED_TARGET_SELECTOR) ? quote.control : embed,
+    ).find(target => target.kind !== 'quote')
+    return nested ? openPostMediaTarget(nested) : false
   }
   const control = getPostActionsRoot(element).querySelector<HTMLElement>(
     `[data-testid="${ACTION_TEST_IDS[action]}"]`,
@@ -342,10 +367,7 @@ export function openPostMediaTarget({control}: PostMediaTarget): boolean {
     control.click()
     if (player) {
       player.focus({preventScroll: true})
-      /*
-       * The picker's focus scope restores its trigger in a timeout after
-       * closing. Focus again after that cleanup and React's playback updates.
-       */
+      // Playback can replace the clicked control during the next render.
       requestAnimationFrame(() => {
         if (player.isConnected) player.focus({preventScroll: true})
       })

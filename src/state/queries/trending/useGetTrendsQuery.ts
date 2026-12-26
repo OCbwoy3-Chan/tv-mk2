@@ -1,23 +1,18 @@
 import {useCallback, useMemo} from 'react'
+import {XrpcResponseError} from '@atproto/lex'
 import {hasMutedWord} from '@bsky/sdk/moderation'
 import {useQuery} from '@tanstack/react-query'
 
-import {
-  aggregateUserInterests,
-  createBskyTopicsHeader,
-} from '#/lib/api/feed/utils'
+import {aggregateUserInterests} from '#/lib/api/feed/utils'
 import {logger} from '#/logger'
-import {
-  APPVIEW_PRESETS,
-  getActiveAppViewPreset,
-  useCustomAppViewDid,
-  useCustomAppViewUrl,
-} from '#/state/preferences/custom-appview-did'
-import {getContentLanguages} from '#/state/preferences/languages'
+import {APPVIEW_PRESETS} from '#/state/preferences/custom-appview-did'
 import {useTrendingSettings} from '#/state/preferences/trending'
 import {STALE} from '#/state/queries'
+import {
+  exploreHeaders,
+  useExploreAppView,
+} from '#/state/queries/explore-appview'
 import {usePreferencesQuery} from '#/state/queries/preferences'
-import {useAppviewClient} from '#/state/session'
 import {app} from '#/lexicons'
 
 export const DEFAULT_LIMIT = 10
@@ -57,11 +52,7 @@ export const createGetTrendsQueryKey = (fetchLimit?: number) =>
   fetchLimit === undefined ? ['trends'] : ['trends', {limit: fetchLimit}]
 
 export function useGetTrendsQuery(props: QueryProps = {}) {
-  const client = useAppviewClient()
-  const [appViewDid] = useCustomAppViewDid()
-  const [appViewUrl] = useCustomAppViewUrl()
-  const isBlacksky =
-    getActiveAppViewPreset(appViewDid, appViewUrl) === 'blacksky'
+  const {request, appViewKey, preset} = useExploreAppView()
   const {trendingTopicCount} = useTrendingSettings()
   const {data: preferences} = usePreferencesQuery()
   const fetchLimit = props.fetchLimit ?? DEFAULT_FETCH_LIMIT
@@ -74,34 +65,36 @@ export function useGetTrendsQuery(props: QueryProps = {}) {
     enabled: !!preferences,
     refetchOnWindowFocus: props.refetchOnWindowFocus,
     staleTime: STALE.MINUTES.THREE,
-    queryKey: [...createGetTrendsQueryKey(fetchLimit), appViewDid, appViewUrl],
+    queryKey: [...createGetTrendsQueryKey(fetchLimit), ...appViewKey],
     queryFn: async () => {
-      const contentLangs = getContentLanguages().join(',')
-      const headers = {
-        ...createBskyTopicsHeader(aggregateUserInterests(preferences)),
-        'Accept-Language': contentLangs,
-      }
-      if (isBlacksky) {
-        const response = await fetch(
-          `${APPVIEW_PRESETS.blacksky.url}/xrpc/app.bsky.unspecced.getTrends?limit=${fetchLimit}`,
+      const data = await request(async (client, fallback) => {
+        const headers = exploreHeaders(
+          fallback,
+          aggregateUserInterests(preferences),
+        )
+        if (preset === 'blacksky' && !fallback) {
+          const response = await fetch(
+            `${APPVIEW_PRESETS.blacksky.url}/xrpc/app.bsky.unspecced.getTrends?limit=${fetchLimit}`,
+            {headers},
+          )
+          if (!response.ok) {
+            throw new XrpcResponseError(
+              app.bsky.unspecced.getTrends.main,
+              response,
+              {
+                encoding: 'application/json',
+                body: await response.json().catch(() => ({})),
+              },
+            )
+          }
+          return (await response.json()) as app.bsky.unspecced.getTrends.$OutputBody
+        }
+        return client.call(
+          app.bsky.unspecced.getTrends,
+          {limit: fetchLimit},
           {headers},
         )
-        if (!response.ok)
-          throw new Error(`getTrends failed: ${response.status}`)
-        return (await response.json()) as app.bsky.unspecced.getTrends.$OutputBody
-      }
-      const data = await client.call(
-        app.bsky.unspecced.getTrends,
-        {
-          limit: fetchLimit,
-        },
-        {
-          headers: {
-            ...createBskyTopicsHeader(aggregateUserInterests(preferences)),
-            'Accept-Language': contentLangs,
-          },
-        },
-      )
+      })
       if (!data.recIdStr) {
         logger.debug('useGetTrendsQuery response missing recIdStr')
       }

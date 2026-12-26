@@ -23,11 +23,13 @@ export function sortAndAnnotateThreadItems(
     threadgateHiddenReplies,
     moderationOpts,
     view,
+    maxIndent,
     skipModerationHandling,
   }: {
     threadgateHiddenReplies: Set<string>
     moderationOpts: ModerationOpts
     view: PostThreadParams['view']
+    maxIndent: number
     /**
      * Set to `true` in cases where we already know the moderation state of the
      * post e.g. when fetching additional replies from the server. This will
@@ -373,28 +375,50 @@ export function sortAndAnnotateThreadItems(
                 metadata.parentMetadata.upcomingParentReadMore
             }
 
-            /*
-             * Copy in the parent's skipped indents
-             */
-            metadata.skippedIndentIndices = new Set([
-              ...metadata.parentMetadata.skippedIndentIndices,
-            ])
+            const parent = metadata.parentMetadata
+            const straightReply =
+              view === 'tree' &&
+              item.depth > 1 &&
+              parent.repliesSeenCounter === 1 &&
+              parent.repliesUnhydrated === 0
+            metadata.indent = parent.indent + (straightReply ? 0 : 1)
+            metadata.skippedIndentIndices = new Set(parent.skippedIndentIndices)
 
-            /**
-             * If this is the last sibling, and the parent has no unhydrated
-             * replies, then we know we can skip an indent line.
-             */
+            // End the parent rail at its last branch, not at a straight reply.
             if (
-              metadata.parentMetadata.repliesUnhydrated <= 0 &&
+              !straightReply &&
+              metadata.indent > 1 &&
+              parent.repliesUnhydrated <= 0 &&
               metadata.isLastSibling
             ) {
-              /**
-               * Depth is 2 more than the 0-index of the indent calculation
-               * bc of how we render these. So instead of handling that in the
-               * component, we just adjust that back to 0-index here.
-               */
-              metadata.skippedIndentIndices.add(item.depth - 2)
+              metadata.skippedIndentIndices.add(metadata.indent - 2)
             }
+          }
+
+          /*
+           * A single fully loaded reply stays in this column. Only cut off
+           * a fork, counting direct visible children plus any server remainder.
+           */
+          if (
+            view === 'tree' &&
+            metadata.indent >= maxIndent &&
+            metadata.repliesSeenCounter > 0 &&
+            metadata.repliesSeenCounter + metadata.repliesUnhydrated > 1
+          ) {
+            let end = i + 1
+            while (end < subset.length) {
+              const child = subset[end]
+              if (child.type !== 'threadPost' || child.depth <= item.depth)
+                break
+              end++
+            }
+            subset.splice(i + 1, end - i - 1)
+            const following = subset[i + 1]
+            metadata.nextItemDepth =
+              following?.type === 'threadPost' ? following.depth : undefined
+            metadata.repliesUnhydrated += metadata.repliesSeenCounter
+            metadata.repliesSeenCounter = 0
+            metadata.isLastChild = true
           }
 
           /*
@@ -448,6 +472,14 @@ export function sortAndAnnotateThreadItems(
            * Calculate the final UI state for the thread item.
            */
           item.ui = getThreadPostUI(metadata)
+          if (
+            i > 0 &&
+            prevItem?.type === 'threadPost' &&
+            prevItem.uri === metadata.parentMetadata?.postData.uri &&
+            prevItem.value.post.author.did === item.value.post.author.did
+          ) {
+            item.ui.followsSameAuthor = true
+          }
         }
       }
     }

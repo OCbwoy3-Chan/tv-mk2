@@ -1,7 +1,12 @@
 import {AppBskyRichtextFacet} from '@atproto/api'
 import {type Client} from '@atproto/lex'
 import {type HandleString} from '@atproto/syntax'
-import {RichText, UnicodeString} from '@bsky/sdk/richtext'
+import {
+  type Facet,
+  MENTION_REGEX,
+  RichText,
+  UnicodeString,
+} from '@bsky/sdk/richtext'
 
 import {app, com} from '#/lexicons'
 import * as bsky from '#/types/bsky'
@@ -368,6 +373,11 @@ export function applyFacetSyntax(
 
 /** UTF-16 positions of escape backslashes and angle delimiters removed on posting. */
 export function getFacetSyntaxRemovalIndices(rt: RichText): Set<number> {
+  return getFacetSyntaxPreview(rt).indices
+}
+
+/** Preview detected facets and hidden syntax without changing editor offsets. */
+export function getFacetSyntaxPreview(rt: RichText) {
   const preview = rt.clone()
   applyMarkdownLinkFacets(preview)
   const indices = new Set(collectFacetSyntax(preview))
@@ -401,7 +411,7 @@ export function getFacetSyntaxRemovalIndices(rt: RichText): Set<number> {
       indices.add(destinationStart + escape.index)
     }
   }
-  return indices
+  return {preview, indices}
 }
 
 /** Split editor text at removed syntax without changing its text or offsets. */
@@ -444,6 +454,41 @@ function collectFacetSyntax(rt: RichText): number[] {
       .filter(format => format.kind === 'code')
       .map(format => ({start: format.start - 1, end: format.end + 1})),
   ]
+
+  function addFacet(start: number, facet: Facet) {
+    const offset = toByte(start)
+    const byteStart = offset + facet.index.byteStart
+    const byteEnd = offset + facet.index.byteEnd
+    if (
+      rt.facets?.some(
+        current =>
+          current.index.byteStart < byteEnd &&
+          current.index.byteEnd > byteStart,
+      )
+    ) {
+      return
+    }
+    rt.facets = [
+      ...(rt.facets ?? []),
+      {...facet, index: {byteStart, byteEnd}},
+    ].sort((a, b) => a.index.byteStart - b.index.byteStart)
+  }
+
+  /*
+   * The SDK reads "@example.org-based" as a single (invalid) domain.
+   * Retry only at a hyphen in the last label, never inside a hostname
+   * like "@example.org-based.net". Existing facets take precedence.
+   */
+  if (text.includes('-') && text.includes('@')) {
+    for (const match of text.matchAll(MENTION_REGEX)) {
+      const handle = match[3]
+      const dot = handle.lastIndexOf('.')
+      const hyphen = handle.indexOf('-', dot + 1)
+      if (dot < 0 || hyphen <= dot + 1) continue
+      const facet = firstDetectedFacet('@' + handle.slice(0, hyphen))
+      if (facet) addFacet(match.index + match[1].length, facet)
+    }
+  }
 
   for (let i = 0; i < text.length; i++) {
     if (text[i] !== '\\') continue
@@ -530,23 +575,7 @@ function collectFacetSyntax(rt: RichText): number[] {
     if (!facet && !existing) continue
 
     if (facet && !existing) {
-      const byteStart = toByte(contentStart) + facet.index.byteStart
-      const byteEnd = toByte(contentStart) + facet.index.byteEnd
-      if (
-        !rt.facets?.some(
-          current =>
-            current.index.byteStart < byteEnd &&
-            current.index.byteEnd > byteStart,
-        )
-      ) {
-        rt.facets = [
-          ...(rt.facets ?? []),
-          {
-            ...facet,
-            index: {byteStart, byteEnd},
-          },
-        ].sort((a, b) => a.index.byteStart - b.index.byteStart)
-      }
+      addFacet(contentStart, facet)
     }
 
     deletionPoints.push(match.index, match.index + match[0].length - 1)

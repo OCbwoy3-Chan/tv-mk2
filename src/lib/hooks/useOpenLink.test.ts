@@ -21,6 +21,9 @@ jest.mock('#/components/dialogs/Context', () => ({
     inAppBrowserConsentControl: {open: mockConsentOpen},
   }),
 }))
+jest.mock('#/state/preferences/go-links-enabled', () => ({
+  useGoLinksEnabled: () => true,
+}))
 jest.mock('#/state/preferences/in-app-browser', () => ({
   useInAppBrowser: () => mockBrowserPreference(),
 }))

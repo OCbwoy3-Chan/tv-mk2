@@ -183,8 +183,9 @@ it('opens image media using the existing embed control', () => {
   button.addEventListener('click', open)
   embed.appendChild(button)
   post.appendChild(embed)
+  expect(clickPostAction(post, 'openQuote')).toBe(true)
   expect(clickPostAction(post, 'media')).toBe(true)
-  expect(open).toHaveBeenCalledTimes(1)
+  expect(open).toHaveBeenCalledTimes(2)
 })
 
 it('does not perform an interaction when its dropdown is unavailable', () => {
@@ -312,42 +313,6 @@ it('activates the video play control and then focuses the player', () => {
   expect(clickPostAction(post, 'media')).toBe(true)
   expect(document.activeElement).toBe(video)
   expect(click).toHaveBeenCalledTimes(1)
-})
-
-it('keeps video focus after the media picker restores focus to the post', () => {
-  jest.useFakeTimers()
-  try {
-    const post = createPost({top: 20})
-    post.tabIndex = -1
-    post.innerHTML = `
-      <div data-keyboard-navigation-embed-target="media">
-        <div data-testid="postVideoFocusTarget" tabindex="-1">
-          <button data-testid="postMediaOpenBtn">Play</button>
-        </div>
-      </div>
-      <div data-keyboard-navigation-embed-target="quote">
-        <button data-testid="quotedPostOpenBtn">Quote</button>
-      </div>
-    `
-    const player = post.querySelector<HTMLElement>(
-      '[data-testid="postVideoFocusTarget"]',
-    )!
-    const targets = getPostMediaTargets(post)
-    expect(targets).toHaveLength(2)
-    const play = jest.fn()
-    targets[0].control.addEventListener('click', play)
-
-    // Dialog.close runs the chosen action before Radix restores trigger focus.
-    setTimeout(() => openPostMediaTarget(targets[0]))
-    setTimeout(() => post.focus())
-    jest.advanceTimersByTime(1)
-    expect(document.activeElement).toBe(post)
-    jest.runAllTimers()
-    expect(document.activeElement).toBe(player)
-    expect(play).toHaveBeenCalledTimes(1)
-  } finally {
-    jest.useRealTimers()
-  }
 })
 
 it('focuses the video even when playback replaces the clicked control', () => {
@@ -526,13 +491,17 @@ it.each(['image', 'video', 'link', 'nested quote'])(
     quote.appendChild(embed)
     post.appendChild(quote)
 
-    expect(clickPostAction(post, 'media')).toBe(true)
+    expect(clickPostAction(post, 'openQuote')).toBe(true)
     expect(openQuote).toHaveBeenCalledTimes(1)
     expect(openChildEmbed).not.toHaveBeenCalled()
+    expect(clickPostAction(post, 'media')).toBe(kind !== 'nested quote')
+    expect(openChildEmbed).toHaveBeenCalledTimes(
+      kind === 'nested quote' ? 0 : 1,
+    )
   },
 )
 
-it('offers each top-level attachment without exposing a quoted post’s media', () => {
+it('opens top-level media and quotes independently without reaching into a quote', () => {
   const post = createPost({top: 20})
   const controls: HTMLButtonElement[] = []
   const actions = [jest.fn(), jest.fn(), jest.fn()]
@@ -560,12 +529,15 @@ it('offers each top-level attachment without exposing a quoted post’s media', 
   const targets = getPostMediaTargets(post)
   expect(targets.map(target => target.kind)).toEqual(kinds)
   expect(targets.map(target => target.control)).toEqual(controls)
-  expect(clickPostAction(post, 'media')).toBe(false)
-  expect(actions.every(action => action.mock.calls.length === 0)).toBe(true)
-  expect(openPostMediaTarget(targets[1])).toBe(true)
-  expect(actions[1]).toHaveBeenCalledTimes(1)
-  expect(actions[0]).not.toHaveBeenCalled()
+  expect(clickPostAction(post, 'media')).toBe(true)
+  expect(actions[0]).toHaveBeenCalledTimes(1)
   expect(actions[2]).not.toHaveBeenCalled()
+  expect(clickPostAction(post, 'openQuote')).toBe(true)
+  expect(actions[2]).toHaveBeenCalledTimes(1)
+  expect(actions[1]).not.toHaveBeenCalled()
+  controls[0].remove()
+  expect(clickPostAction(post, 'media')).toBe(true)
+  expect(actions[1]).toHaveBeenCalledTimes(1)
   expect(playNestedMedia).not.toHaveBeenCalled()
 })
 
@@ -588,7 +560,7 @@ it('ignores unavailable attachments and stale choices', () => {
   expect(play).not.toHaveBeenCalled()
 })
 
-it('opens a quote alone without offering its nested media as another choice', () => {
+it('opens quoted media separately from the quote when the main post has none', () => {
   const post = createPost({top: 20})
   const quote = document.createElement('div')
   quote.dataset.keyboardNavigationEmbedTarget = 'quote'
@@ -606,7 +578,12 @@ it('opens a quote alone without offering its nested media as another choice', ()
   link.addEventListener('click', open)
 
   expect(getPostMediaTargets(post)).toEqual([{kind: 'quote', control: link}])
+  const play = jest.fn((event: MouseEvent) => event.stopPropagation())
+  button.addEventListener('click', play)
   expect(clickPostAction(post, 'media')).toBe(true)
+  expect(play).toHaveBeenCalledTimes(1)
+  expect(open).not.toHaveBeenCalled()
+  expect(clickPostAction(post, 'openQuote')).toBe(true)
   expect(open).toHaveBeenCalledTimes(1)
 })
 
@@ -866,7 +843,8 @@ it.each(['postMediaOpenBtn', 'postEmbedOpenBtn', 'quotedPostOpenBtn'])(
 
     expect(clickPostAction(warning, 'media')).toBe(true)
     expect(onOpen).not.toHaveBeenCalled()
-    expect(clickPostAction(warning, 'media')).toBe(true)
+    const action = testID === 'quotedPostOpenBtn' ? 'openQuote' : 'media'
+    expect(clickPostAction(warning, action)).toBe(true)
     expect(onOpen).toHaveBeenCalledTimes(1)
     expect(warning.getAttribute('aria-expanded')).toBe('true')
   },
@@ -892,7 +870,7 @@ it('recovers the revealed post when its selected warning is replaced', () => {
   expect(unrelated.isConnected).toBe(true)
 })
 
-it('opens revealed media from a stale chooser target without collapsing its label', () => {
+it('opens revealed media from a stale target without collapsing its label', () => {
   const post = createPost({top: 20})
   post.innerHTML = `
     <div data-keyboard-navigation-embed-target="media">

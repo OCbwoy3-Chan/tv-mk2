@@ -1,13 +1,12 @@
 import {useQuery} from '@tanstack/react-query'
 
-import {
-  aggregateUserInterests,
-  createBskyTopicsHeader,
-} from '#/lib/api/feed/utils'
-import {getContentLanguages} from '#/state/preferences/languages'
+import {aggregateUserInterests} from '#/lib/api/feed/utils'
 import {STALE} from '#/state/queries'
+import {
+  exploreHeaders,
+  useExploreAppView,
+} from '#/state/queries/explore-appview'
 import {usePreferencesQuery} from '#/state/queries/preferences'
-import {useAppviewClient} from '#/state/session'
 import {app} from '#/lexicons'
 
 export const DEFAULT_LIMIT = 15
@@ -15,27 +14,26 @@ export const DEFAULT_LIMIT = 15
 export const createGetSuggestedFeedsQueryKey = () => ['suggested-feeds']
 
 export function useGetSuggestedFeedsQuery({enabled}: {enabled?: boolean}) {
-  const client = useAppviewClient()
+  const {request, appViewKey} = useExploreAppView()
   const {data: preferences} = usePreferencesQuery()
   const savedFeeds = preferences?.savedFeeds
 
   return useQuery({
     enabled: !!preferences && enabled !== false,
     staleTime: STALE.MINUTES.THREE,
-    queryKey: createGetSuggestedFeedsQueryKey(),
+    queryKey: [...createGetSuggestedFeedsQueryKey(), ...appViewKey],
     queryFn: async () => {
-      const contentLangs = getContentLanguages().join(',')
-      const data = await client.call(
-        app.bsky.unspecced.getSuggestedFeeds,
-        {
-          limit: DEFAULT_LIMIT,
-        },
-        {
-          headers: {
-            ...createBskyTopicsHeader(aggregateUserInterests(preferences)),
-            'Accept-Language': contentLangs,
+      const data = await request((client, fallback) =>
+        client.call(
+          app.bsky.unspecced.getSuggestedFeeds,
+          {limit: DEFAULT_LIMIT},
+          {
+            headers: exploreHeaders(
+              fallback,
+              aggregateUserInterests(preferences),
+            ),
           },
-        },
+        ),
       )
 
       return {

@@ -1,5 +1,7 @@
 export const GAP = 10
 export const INNER_GAP = 4
+export const COUNT_GAP = 2
+export const COUNT_PADDING = 3
 export const DOT_SIZE = 3
 export const SOURCE_SIZE = 15
 
@@ -49,8 +51,7 @@ export function accountLabelLayout({
     }
   }
 
-  // Reserve the first avatar, two insets and the gap before the counter.
-  const available = width - SOURCE_SIZE - 3 * INNER_GAP
+  const available = width - SOURCE_SIZE - COUNT_GAP - COUNT_PADDING
   const minStep = Math.floor(SOURCE_SIZE / 2)
   let remaining = available - countWidth
   let sourceCount = groups.size

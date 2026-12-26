@@ -1,5 +1,5 @@
 import {useEffect, useEffectEvent, useRef, useState} from 'react'
-import {ActivityIndicator, View} from 'react-native'
+import {View} from 'react-native'
 import {type SharedValue} from 'react-native-reanimated'
 import {Trans, useLingui} from '@lingui/react/macro'
 import {useIsFocused} from '@react-navigation/native'
@@ -13,6 +13,7 @@ import {userStyle} from '#/lib/userstyles'
 import {logger} from '#/logger'
 import {listenSoftReset} from '#/state/events'
 import {
+  GROUPED_NOTIFICATIONS_PAGE_SIZE,
   type GroupedNotificationsFeed,
   type GroupedNotificationsPeek,
   type LoadedGroupedNotificationsPage,
@@ -20,6 +21,7 @@ import {
   useGroupedNotificationsQuery,
 } from '#/state/queries/notifications/grouped'
 import {useLastUnreadCheck} from '#/state/queries/notifications/unread'
+import {useAutoPagination} from '#/state/queries/util'
 import {ErrorMessage} from '#/view/com/util/error/ErrorMessage'
 import {List, type ListMethods} from '#/view/com/util/List'
 import {LoadMoreRetryBtn} from '#/view/com/util/LoadMoreRetryBtn'
@@ -41,6 +43,7 @@ import {useRefreshPillMetrics} from '#/screens/Notifications/refreshPillMetrics'
 import {SHOW_ROW_BORDERS} from '#/screens/Notifications/rowBorders'
 import {isRefreshPillVisible} from '#/screens/Notifications/unread'
 import {atoms as a, native, useTheme, web} from '#/alf'
+import {ActivityIndicator} from '#/components/ActivityIndicator'
 import {ButtonText} from '#/components/Button'
 import {useIsFindContactsFeatureEnabledBasedOnGeolocation} from '#/components/contacts/country-allowlist'
 import {EnvelopeNotification_Filled_Corner2_Rounded as EnvelopeNotificationIcon} from '#/components/icons/brands/EnvelopeNotification'
@@ -73,6 +76,23 @@ type Row =
   | {type: 'empty'; key: string}
   | {type: 'error'; key: string}
   | {type: 'loadMoreError'; key: string}
+
+function rowPost(row: Row | undefined) {
+  if (row?.type !== 'notification') return
+  const {notification} = row
+  if (
+    notification.type === 'reply' ||
+    notification.type === 'mention' ||
+    notification.type === 'quote'
+  ) {
+    return notification.post
+  }
+}
+
+export function followsSameAuthor(rows: Row[], index: number) {
+  const post = rowPost(rows[index])
+  return !!post && post.author.did === rowPost(rows[index - 1])?.author.did
+}
 
 /**
  * One tab of the notifications pager: the grouped notifications for `feed`,
@@ -162,6 +182,11 @@ export function PageList({
     setHasBeenActive(true)
   }
 
+  const query = useGroupedNotificationsQuery({
+    feed,
+    seenAt,
+    enabled: hasBeenActive,
+  })
   const {
     data,
     isFetched,
@@ -172,7 +197,7 @@ export function PageList({
     isFetchingNextPage,
     fetchNextPage,
     refetch,
-  } = useGroupedNotificationsQuery({feed, seenAt, enabled: hasBeenActive})
+  } = query
 
   const notifications = data?.pages.flatMap(page => page.notifications) ?? []
 
@@ -230,14 +255,19 @@ export function PageList({
     onPress: () => loadLatest('pill'),
   })
 
-  let rows: Row[]
+  const rows = notifications.length ? buildRows(notifications, feed) : []
+  /*
+   * A follow group can add several people or none if they already appeared.
+   * Count the actual rows, excluding the "Followed you" header.
+   */
+  const itemCount =
+    feed === 'followers' ? Math.max(0, rows.length - 1) : notifications.length
+  useAutoPagination(query, itemCount, GROUPED_NOTIFICATIONS_PAGE_SIZE)
+
   if (notifications.length === 0) {
-    rows = [getPlaceholderRow({isError, isEmpty})]
-  } else {
-    rows = buildRows(notifications, feed)
-    if (isError) {
-      rows.push({type: 'loadMoreError', key: 'loadMoreError'})
-    }
+    rows.push(getPlaceholderRow({isError, isEmpty}))
+  } else if (isError) {
+    rows.push({type: 'loadMoreError', key: 'loadMoreError'})
   }
 
   const onRefresh = async () => {
@@ -298,6 +328,7 @@ export function PageList({
                   <NotificationItem
                     notification={row.notification}
                     hasDivider={row.hasDivider}
+                    followsSameAuthor={followsSameAuthor(rows, index)}
                   />
                 )
               case 'followersHeader':
@@ -371,14 +402,8 @@ export function PageList({
           onEndReached={() => void onEndReached()}
           onEndReachedThreshold={2}
           onItemSeen={(row: Row) => {
-            if (
-              row.type === 'notification' &&
-              (row.notification.type === 'reply' ||
-                row.notification.type === 'mention' ||
-                row.notification.type === 'quote')
-            ) {
-              trackPostView(row.notification.post)
-            }
+            const post = rowPost(row)
+            if (post) trackPostView(post)
           }}
           contentContainerStyle={{paddingBottom: 200}}
           initialNumToRender={initialNumToRender}

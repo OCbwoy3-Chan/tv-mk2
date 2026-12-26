@@ -36,7 +36,7 @@ import {useTheme} from '#/alf'
 import {useHeaderOffset} from '#/components/hooks/useHeaderOffset'
 import {EditBig_Stroke2_Corner2_Rounded as EditBigIcon} from '#/components/icons/EditBig'
 import {useAnalytics} from '#/analytics'
-import {IS_NATIVE} from '#/env'
+import {IS_ANDROID, IS_NATIVE} from '#/env'
 import {FeedFeedbackProvider, useFeedFeedback} from '#/features/feedFeedback'
 import {accentForeground} from '#/features/themes/accentForeground'
 import {TilePageFocusContext} from '#/features/tiles/focus'
@@ -44,7 +44,24 @@ import {app} from '#/lexicons'
 
 const POLL_FREQ = 60e3 // 60sec
 
-export function FeedPage({
+/**
+ * A page that has never been focused or adjacent renders an empty placeholder,
+ * so Home doesn't build a skeleton feed for every pinned feed on cold start.
+ * Once mounted, a page stays mounted so its scroll position and data survive.
+ */
+export function FeedPage(props: React.ComponentProps<typeof FeedPageInner>) {
+  const isNear = props.isPageFocused || props.isPageAdjacent
+  const [hasBeenNear, setHasBeenNear] = useState(isNear)
+  if (isNear && !hasBeenNear) {
+    setHasBeenNear(true)
+  }
+  if (!hasBeenNear && !isNear) {
+    return <View testID={props.testID} />
+  }
+  return <FeedPageInner {...props} />
+}
+
+function FeedPageInner({
   testID,
   isPageFocused,
   isPageAdjacent,
@@ -92,12 +109,16 @@ export function FeedPage({
     }
   }, [isPageFocused, hasNew, setHomeBadge])
 
+  const isDiscoverFeed = feedInfo.uri === DISCOVER_FEED_URI
+  const anchorOnScroll = IS_ANDROID && (isDiscoverFeed || feed === 'following')
   const scrollToTop = useCallback(() => {
+    // Release the anchor before the refresh can prepend new posts.
+    if (anchorOnScroll) setIsScrolledDown(false)
     scrollElRef.current?.scrollToOffset({
       animated: IS_NATIVE,
       offset: -headerOffset,
     })
-  }, [headerOffset])
+  }, [anchorOnScroll, headerOffset])
 
   const onSoftReset = useCallback(() => {
     const isScreenFocused =
@@ -139,7 +160,6 @@ export function FeedPage({
   }, [ax, scrollToTop, feed, queryClient])
 
   const shouldPrefetch = IS_NATIVE && isPageAdjacent
-  const isDiscoverFeed = feedInfo.uri === DISCOVER_FEED_URI
   return (
     <View
       testID={testID}
@@ -158,6 +178,7 @@ export function FeedPage({
               disablePoll={hasNew || !isPageFocused}
               scrollElRef={scrollElRef}
               onScrolledDownChange={setIsScrolledDown}
+              anchorVisiblePost={anchorOnScroll && isScrolledDown}
               onHasNew={setHasNew}
               renderEmptyState={renderEmptyState}
               renderEndOfFeed={renderEndOfFeed}

@@ -25,6 +25,7 @@ import {getMentionAt, insertMentionAt} from '#/lib/strings/mention-manip'
 import {
   applyFacetSyntax,
   applyMarkdownLinkFacets,
+  getFacetSyntaxRemovalIndices,
 } from '#/lib/strings/rich-text-manip'
 import {untrackedInsertion} from '#/lib/strings/trackers'
 import {useTheme} from '#/lib/ThemeContext'
@@ -36,6 +37,8 @@ import {
 } from '#/view/com/composer/text-input/text-input-util'
 import {atoms as a, useAlf, utils} from '#/alf'
 import {normalizeTextStyles} from '#/alf/typography'
+import {SyntaxText} from '#/components/Composer/SyntaxText'
+import {useResolvedMentionHandles} from '#/components/Composer/useResolvedMentionHandles'
 import {IS_ANDROID} from '#/env'
 import {InlineBluemoji} from '#/features/bluemoji/InlineBluemoji'
 import {NativeComposerEmoji} from '#/features/bluemoji/NativeComposerEmoji'
@@ -63,6 +66,7 @@ interface Selection {
 
 export function TextInput({
   ref,
+  header,
   richtext,
   bluemoji,
   bluemojiRepo,
@@ -359,29 +363,41 @@ export function TextInput({
     text: projection.text,
     emojis: emojiTokens.map(({token, id}) => ({id, index: token.index})),
   })
+  const resolvedHandles = useResolvedMentionHandles(richtext)
+  const removalIndices = new Set(
+    [...getFacetSyntaxRemovalIndices(richtext)].map(index =>
+      rawToNative(projection, index),
+    ),
+  )
   let rawOffset = 0
   const textContent = [...richtext.segments()].map((segment, index) => {
     const start = rawToNative(projection, rawOffset)
     rawOffset += segment.text.length
     const end = rawToNative(projection, rawOffset)
+    const linked =
+      segment.facet &&
+      (!segment.mention ||
+        segment.mention.did.startsWith('did:') ||
+        resolvedHandles.includes(segment.mention.did.toLowerCase()))
+    const color = linked ? t.atoms.text_link.color : t.atoms.text.color
     return (
-      <RNText
-        key={index}
-        style={
-          segment.isLink() || segment.isMention() || segment.isTag()
-            ? {color: t.palette.primary_500}
-            : undefined
-        }>
-        {projection.text.slice(start, end)}
+      <RNText key={index} style={{color}}>
+        <SyntaxText
+          text={projection.text.slice(start, end)}
+          start={start}
+          removalIndices={removalIndices}
+          color={color}
+        />
       </RNText>
     )
   })
 
   return (
     <View style={[a.flex_1, a.pl_md, hasRightPadding && a.pr_4xl]}>
+      {header}
       <TextInputWrapper
         onPaste={onPaste}
-        style={!autocompletePrefix && a.flex_1}>
+        style={header ? a.flex_shrink : !autocompletePrefix && a.flex_1}>
         <View
           testID="composerTextInputContainer"
           collapsable={false}

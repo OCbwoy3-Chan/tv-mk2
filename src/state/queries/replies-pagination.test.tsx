@@ -158,9 +158,9 @@ describe.each([
     const {result, fetchNextPage} = renderFeed()
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
-    for (let i = 0; i < 5; i++) {
-      await fetchNextPage()
-    }
+    expect(mockClient.call).toHaveBeenCalledTimes(1)
+    // The first sparse response triggers automatic pagination for the rest.
+    await fetchNextPage()
     await waitFor(() => expect(result.current.isPageFillLimited).toBe(true))
     expect(mockClient.call).toHaveBeenCalledTimes(6)
     expect(

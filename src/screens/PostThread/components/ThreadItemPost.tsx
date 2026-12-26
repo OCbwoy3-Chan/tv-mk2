@@ -39,7 +39,7 @@ import {
   maybeApplyGalleryOffsetStyles,
 } from '#/components/images/Gallery'
 import {LabelsOnMyPost} from '#/components/moderation/LabelsOnMe'
-import {PostAlerts} from '#/components/moderation/PostAlerts'
+import {PostAlerts, usePostLabels} from '#/components/moderation/PostAlerts'
 import {PostHider} from '#/components/moderation/PostHider'
 import * as ReportDialogMetadataContext from '#/components/moderation/ReportDialog/ReportDialogMetadataContext'
 import {type AppModerationCause} from '#/components/Pills'
@@ -244,6 +244,8 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
   const record = getShadowedPostRecord(postShadow, item.value.post.record)
   const postNumbering = item.value
   const moderation = item.moderation
+  const contentUI = moderation.ui('contentList')
+  const labels = usePostLabels(contentUI, !!item.ui.followsSameAuthor)
   const richText = useMemo(
     () =>
       new RichTextAPI({
@@ -284,18 +286,18 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
     openComposer({
       replyTo: {
         uri: post.uri,
-        cid: post.cid,
+        cid: postShadow.cid,
         text: record.text,
         facets: record.facets,
         author: post.author,
-        embed: post.embed,
+        embed: postShadow.embed,
         moderation,
-        langs: post.record.langs,
+        langs: record.langs,
       },
       onPostSuccess: onPostSuccess,
       logContext: 'PostReply',
     })
-  }, [openComposer, post, record, onPostSuccess, moderation])
+  }, [openComposer, post, postShadow, record, onPostSuccess, moderation])
 
   const {isActive: live} = useActorStatus(post.author)
 
@@ -318,7 +320,7 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
             paddingBottom: bottomPadding,
           }}
           disabled={overrides?.moderation === true}
-          modui={moderation.ui('contentList')}
+          modui={contentUI}
           hiderStyle={[
             a.bg_transparent,
             {
@@ -371,17 +373,19 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
 
             <View style={[a.flex_1, userStyle('wsky-post__content')]}>
               <PostMeta
+                accountLabels={labels?.header}
                 author={post.author}
                 moderation={moderation}
                 timestamp={post.indexedAt}
                 editedAt={postShadow.editedAt}
+                topic={record.topic?.value}
                 postHref={postHref}
                 postUri={post.uri}
                 style={[
                   compactPosts ? a.pb_0 : a.pb_xs,
                   maybeApplyGalleryOffsetStyles('meta', {
                     post,
-                    modui: moderation.ui('contentList'),
+                    modui: labels?.row ?? contentUI,
                     additionalCauses: additionalPostAlerts,
                   }),
                 ]}
@@ -392,7 +396,7 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
               />
               <PostAlerts
                 post={post}
-                modui={moderation.ui('contentList')}
+                modui={labels?.row ?? contentUI}
                 style={[a.pb_2xs]}
                 additionalCauses={additionalPostAlerts}
               />
@@ -424,7 +428,7 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
                     userStyle('wsky-post__embed'),
                     maybeApplyGalleryOffsetStyles('embed', {
                       post,
-                      modui: moderation.ui('contentList'),
+                      modui: labels?.row ?? contentUI,
                       additionalCauses: additionalPostAlerts,
                     }),
                     a.pb_xs,

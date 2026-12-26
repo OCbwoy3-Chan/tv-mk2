@@ -25,6 +25,7 @@ import {
 
 import {getShapeRadius, getShapeStyle, SHARP_CORNERS} from '#/lib/shapes'
 import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
+import {useLongPressDelay} from '#/state/preferences/long-press-delay'
 import {useThemePrefs} from '#/state/shell'
 import {atoms as a, flatten, useTheme} from '#/alf'
 import {type Props as SVGIconProps} from '#/components/icons/common'
@@ -184,6 +185,7 @@ export const Button = forwardRef<React.ComponentRef<typeof View>, ButtonProps>(
     const resolvedVariant = !variantProp && color ? 'solid' : variant
 
     const enableSquareButtons = useEnableSquareButtons()
+    const longPressDelay = useLongPressDelay()
 
     const t = useTheme()
     const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -241,10 +243,10 @@ export const Button = forwardRef<React.ComponentRef<typeof View>, ButtonProps>(
           longPressTimerRef.current = setTimeout(() => {
             longPressTriggeredRef.current = true
             onLongPressOuter(e as unknown as GestureResponderEvent)
-          }, 500)
+          }, longPressDelay)
         }
       },
-      [clearLongPressTimer, onLongPressOuter],
+      [clearLongPressTimer, longPressDelay, onLongPressOuter],
     )
     const onPointerUp = useCallback(() => {
       clearLongPressTimer()
@@ -693,6 +695,11 @@ export const Button = forwardRef<React.ComponentRef<typeof View>, ButtonProps>(
         onPressIn={onPressIn}
         onPressOut={onPressOut}
         onPress={onPress}
+        delayLongPress={onLongPressOuter ? longPressDelay : undefined}
+        // RN Web adds its 50ms press-in delay to delayLongPress.
+        {...(IS_WEB &&
+          IS_WEB_TOUCH_DEVICE &&
+          onLongPressOuter && {delayPressIn: 0})}
         onLongPress={
           !IS_WEB || IS_WEB_TOUCH_DEVICE ? onLongPressOuter : undefined
         }

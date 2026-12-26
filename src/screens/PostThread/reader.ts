@@ -1,8 +1,31 @@
 import {AtUri} from '@atproto/api'
+import {type ModerationCause, ModerationUI} from '@bsky/sdk/moderation'
 
 import {type ThreadItem} from '#/state/queries/usePostThread/types'
 
 export type ThreadPostItem = Extract<ThreadItem, {type: 'threadPost'}>
+
+/**
+ * Reader has one author header. Keep account notices there so they don't
+ * split selectable text runs. Blurs still gate every affected post.
+ */
+export function getReaderModeration(ui: ModerationUI, scope: 'author' | 'post') {
+  if (scope === 'post' && !ui.alert && !ui.inform) return ui
+
+  const include = (cause: ModerationCause) => {
+    const author = cause.type === 'label' && cause.target !== 'content'
+    return scope === 'author' ? author : !author
+  }
+  const result = new ModerationUI()
+  result.alerts = ui.alerts.filter(include)
+  result.informs = ui.informs.filter(include)
+  if (scope === 'post') {
+    result.blurs = ui.blurs
+    result.filters = ui.filters
+    result.noOverride = ui.noOverride
+  }
+  return result
+}
 
 /**
  * Find the start of the selected author's self-reply chain, stopping before

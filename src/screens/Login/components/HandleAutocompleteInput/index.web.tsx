@@ -1,4 +1,4 @@
-import {useRef, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {View} from 'react-native'
 import {useSift} from '@bsky.app/sift'
 import {useLingui} from '@lingui/react/macro'
@@ -13,7 +13,11 @@ import {
 } from '#/components/Autocomplete'
 import * as TextField from '#/components/forms/TextField'
 import {At_Stroke2_Corner0_Rounded as At} from '#/components/icons/At'
-import {type HandleAutocompleteInputProps} from './shared'
+import {
+  type HandleAutocompleteInputProps,
+  loginSuggestions,
+  shouldSuggestLoginHandles,
+} from './shared'
 
 /**
  * Web: typed results float in a Sift dropdown anchored to the input (matching
@@ -50,14 +54,16 @@ export function HandleAutocompleteInput({
     dynamicWidth: true,
   })
 
-  const trimmed = text.trim()
-  const showResults = showAutocomplete && active && trimmed.length > 0
+  const showResults =
+    showAutocomplete && active && shouldSuggestLoginHandles(text)
 
-  const {items} = useAutocomplete({
+  const {items: results} = useAutocomplete({
     type: 'profile',
     query: showResults ? text : '',
     limit: 8,
   })
+
+  const items = loginSuggestions(text, results)
 
   const onChangeText = (value: string) => {
     setText(value)
@@ -69,8 +75,32 @@ export function HandleAutocompleteInput({
     setActive(value.trim().length > 0)
   }
 
+  // Tab should move focus, not accept a suggestion or start OAuth.
+  const input = sift.elements.input as HTMLInputElement | null
+  useEffect(() => {
+    if (!input) return
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Tab') event.stopPropagation()
+    }
+    input.addEventListener('keydown', onKeyDown, true)
+    return () => input.removeEventListener('keydown', onKeyDown, true)
+  }, [input])
+
+  const submitTyped = () => {
+    setActive(false)
+    if (onSubmitEditing) onSubmitEditing()
+    else onSubmit?.()
+  }
+
   const onSelect = (item: AutocompleteItem) => {
     if (item.type !== 'profile') return
+    if (
+      item.profile.handle.toLowerCase() ===
+      text.trim().replace(/^@/, '').toLowerCase()
+    ) {
+      submitTyped()
+      return
+    }
 
     if (blurTimeoutRef.current) {
       clearTimeout(blurTimeoutRef.current)
@@ -131,14 +161,7 @@ export function HandleAutocompleteInput({
           onChangeText={onChangeText}
           onFocus={onFocus}
           onBlur={onBlur}
-          onSubmitEditing={() => {
-            setActive(false)
-            if (onSubmitEditing) {
-              onSubmitEditing()
-            } else {
-              onSubmit?.()
-            }
-          }}
+          onSubmitEditing={submitTyped}
           blurOnSubmit={false}
           editable={editable}
           accessibilityHint={
@@ -148,6 +171,7 @@ export function HandleAutocompleteInput({
       </TextField.Root>
       {showResults && items.length > 0 ? (
         <Autocomplete
+          key={text}
           sift={sift}
           data={items}
           onSelect={onSelect}

@@ -11,7 +11,7 @@ import {Button, ButtonIcon} from '#/components/Button'
 import * as TextField from '#/components/forms/TextField'
 import {MagnifyingGlass_Stroke2_Corner0_Rounded as MagnifyingGlassIcon} from '#/components/icons/MagnifyingGlass'
 import {TimesLarge_Stroke2_Corner0_Rounded as X} from '#/components/icons/Times'
-import {IS_NATIVE} from '#/env'
+import {IS_NATIVE, IS_WEB} from '#/env'
 
 type Props = Omit<TextField.InputProps, 'label'> & {
   label?: TextField.InputProps['label']
@@ -41,6 +41,27 @@ export function SearchInput({
     return listenFocusSearch(() => {
       internalRef.current?.focus()
     })
+  }, [hotkey])
+
+  useEffect(() => {
+    const input = internalRef.current
+    if (!hotkey || !IS_WEB || !(input instanceof HTMLInputElement)) return
+
+    // Sift stops Escape at the input while autocomplete is open.
+    function onKeyDown(event: KeyboardEvent) {
+      if (
+        event.key !== 'Escape' ||
+        event.isComposing ||
+        event.keyCode === 229
+      ) {
+        return
+      }
+      event.preventDefault()
+      input?.blur()
+    }
+
+    input.addEventListener('keydown', onKeyDown, true)
+    return () => input.removeEventListener('keydown', onKeyDown, true)
   }, [hotkey])
 
   const enableSquareButtons = useEnableSquareButtons()

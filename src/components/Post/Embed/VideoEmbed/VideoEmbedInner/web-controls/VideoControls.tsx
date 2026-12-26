@@ -956,7 +956,14 @@ export function Controls({
               {backgroundColor: 'rgba(0, 0, 0, 0.65)'},
               shapePreference === 'sharp' && SHARP_CORNERS,
             ]}>
-            <ClockIcon fill={t.palette.white} width={16} aria-hidden />
+            <svg
+              width={16}
+              height={16}
+              viewBox="0 0 16 16"
+              fill={t.palette.white}
+              aria-hidden>
+              <path d="M1 3v10l7-5zM8 3v10l7-5z" />
+            </svg>
             <Text style={[a.font_bold, {color: t.palette.white}]}>
               <Trans>2×</Trans>
             </Text>

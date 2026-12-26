@@ -4,6 +4,7 @@ import {
   moderatePost,
   moderateProfile,
   type ModerationDecision,
+  type ModerationUI,
 } from '@bsky/sdk/moderation'
 import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {Trans, useLingui} from '@lingui/react/macro'
@@ -441,8 +442,15 @@ function ReplyContextPost({
  * renders as it does in a feed. Long text is cut short with a "Show more"
  * button, as in feeds.
  */
-export function PostBody({post}: {post: PostView}) {
-  const moderationOpts = useModerationOpts()
+export function PostBody({
+  post,
+  moderation,
+  labelUI,
+}: {
+  post: PostView
+  moderation?: ModerationDecision
+  labelUI?: ModerationUI
+}) {
   const record = bsky.isType(app.bsky.feed.post, post.record)
     ? post.record
     : undefined
@@ -458,9 +466,7 @@ export function PostBody({post}: {post: PostView}) {
   const [limitLines, setLimitLines] = useState(
     () => countLines(richText?.text) >= MAX_POST_LINES,
   )
-  const moderation = moderationOpts
-    ? moderatePost(post, moderationOpts)
-    : undefined
+  const contentUI = moderation?.ui('contentView')
   const hasEmbed = post.embed ? rendersEmbed(post.embed) : false
 
   const onPressShowMore = (event: GestureResponderEvent) => {
@@ -472,13 +478,13 @@ export function PostBody({post}: {post: PostView}) {
 
   return (
     <ContentHider
-      modui={moderation?.ui('contentView')}
+      modui={contentUI}
       style={[a.gap_sm]}
       childContainerStyle={[a.gap_sm]}>
-      {moderation && (
+      {contentUI && (
         <PostAlerts
           post={post}
-          modui={moderation.ui('contentView')}
+          modui={labelUI ?? contentUI}
           /*
            * The pills have their own padding, so the hider's gap would leave
            * more space under them than above, where the row's gap is 4px

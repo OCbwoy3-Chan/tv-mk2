@@ -79,6 +79,22 @@ describe('useAutoPagination', () => {
     expect(fetchNextPage).toHaveBeenCalledTimes(1)
   })
 
+  it.each([15, 30])(
+    'continues past an empty page after %i rows even without a loading render',
+    itemCount => {
+      const fetchNextPage = jest.fn().mockResolvedValue(undefined)
+      let value = query({fetchNextPage})
+      const {rerender} = renderHook(() =>
+        useAutoPagination(value, itemCount, 30),
+      )
+      expect(fetchNextPage).not.toHaveBeenCalled()
+
+      value = query({fetchNextPage, data: {pageParams: [undefined, 'a']}})
+      rerender(undefined)
+      expect(fetchNextPage).toHaveBeenCalledTimes(1)
+    },
+  )
+
   it('stops when the server repeats a cursor', () => {
     const value = query({data: {pageParams: [undefined, 'a', 'a']}})
 

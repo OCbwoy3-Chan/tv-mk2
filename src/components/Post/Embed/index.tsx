@@ -26,11 +26,15 @@ import {useSession} from '#/state/session'
 import {Link} from '#/view/com/util/Link'
 import {PostMeta} from '#/view/com/util/PostMeta'
 import {ThreadItemPostNumberText} from '#/screens/PostThread/components/ThreadItemPostNumber'
-import {atoms as a, useTheme} from '#/alf'
+import {atoms as a, useTheme, web} from '#/alf'
+import {
+  AtmospherePostEmbed,
+  getAtmospherePostEmbedContent,
+} from '#/components/atmosphere/AtmospherePostEmbed'
 import {useInteractionState} from '#/components/hooks/useInteractionState'
 import {GalleryBleed} from '#/components/images/Gallery'
 import {ContentHider} from '#/components/moderation/ContentHider'
-import {PostAlerts} from '#/components/moderation/PostAlerts'
+import {PostAlerts, usePostLabels} from '#/components/moderation/PostAlerts'
 import * as ReportDialogMetadataContext from '#/components/moderation/ReportDialog/ReportDialogMetadataContext'
 import {AtCard} from '#/components/Post/Embed/AtCard'
 import {getAtCardProvider} from '#/components/Post/Embed/AtCard/providers'
@@ -62,7 +66,6 @@ import {
   type EmbedType,
   parseEmbed,
 } from '#/types/bsky/post'
-import {AtmosphereEmbed, getAtmosphereEmbedContent} from './AtmosphereEmbed'
 import {ChatInviteEmbed} from './ChatInviteEmbed'
 import {ExternalEmbed} from './ExternalEmbed'
 import {ModeratedFeedEmbed} from './FeedEmbed'
@@ -233,11 +236,11 @@ function MediaEmbed({
           </ContentHider>
         )
       }
-      if (ax.features.enabled(ax.features.PostAtmosphereEmbedEnable)) {
-        const content = getAtmosphereEmbedContent(embed.view)
+      if (ax.features.enabled(ax.features.AtmosphereScreenEnable)) {
+        const content = getAtmospherePostEmbedContent(embed.view)
         if (content) {
           return (
-            <AtmosphereEmbed
+            <AtmospherePostEmbed
               {...rest}
               content={content}
               external={embed.view.external}
@@ -612,6 +615,8 @@ export function QuoteEmbed({
   const moderation = useMemo(() => {
     return moderationOpts ? moderatePost(quote, moderationOpts) : undefined
   }, [quote, moderationOpts])
+  const quoteUI = moderation?.ui('contentView')
+  const labels = usePostLabels(quoteUI, post?.author.did === quote.author.did)
 
   const t = useTheme()
   const queryClient = useQueryClient()
@@ -659,8 +664,9 @@ export function QuoteEmbed({
   const contents = (
     <ReportDialogMetadataContext.Provider key={quote.uri}>
       {/* Quotes have no avatar column, so the thread position ends the header */}
-      <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+      <View style={[a.flex_row, a.align_center, a.gap_sm, web(a.z_20)]}>
         <PostMeta
+          accountLabels={labels?.header}
           author={quote.author}
           moderation={moderation}
           showAvatar
@@ -676,10 +682,10 @@ export function QuoteEmbed({
         {/* Matches PostMeta's bottom padding, to centre on the same line */}
         <ThreadItemPostNumberText value={postNumbering} style={a.pb_xs} />
       </View>
-      {moderation ? (
+      {quoteUI ? (
         <PostAlerts
           post={quote}
-          modui={moderation.ui('contentView')}
+          modui={labels?.row ?? quoteUI}
           style={[a.py_xs]}
         />
       ) : null}

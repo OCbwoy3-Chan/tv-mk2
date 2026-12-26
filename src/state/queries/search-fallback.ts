@@ -1,12 +1,18 @@
 import {getErrorName, getErrorStatus} from '#/lib/xrpc-error'
 
-/** Only fall back for an unavailable endpoint, not malformed queries or auth errors. */
-export function isSearchV2Unavailable(error: unknown): boolean {
+export function isAppViewMethodUnsupported(error: unknown): boolean {
   return (
     [404, 501].includes(getErrorStatus(error) ?? 0) ||
     ['MethodNotImplemented', 'NotImplemented', 'UnsupportedMethod'].includes(
       getErrorName(error) ?? '',
-    ) ||
+    )
+  )
+}
+
+/** Only fall back for an unavailable endpoint, not malformed queries or auth errors. */
+export function isSearchV2Unavailable(error: unknown): boolean {
+  return (
+    isAppViewMethodUnsupported(error) ||
     (getErrorStatus(error) === 400 &&
       getErrorName(error) === 'InvalidRequest' &&
       error instanceof Error &&

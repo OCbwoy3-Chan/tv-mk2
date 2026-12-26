@@ -17,17 +17,23 @@ import {
   type Shadow,
   usePostShadow,
 } from '#/state/cache/post-shadow'
+import {useCompactPosts} from '#/state/preferences/compact-posts'
 import {
   type ReaderPartRange,
   useReaderFocus,
 } from '#/screens/PostThread/components/ReaderFocus'
-import {OUTER_SPACE, READER_BAR_ACTIONS} from '#/screens/PostThread/const'
+import {
+  OUTER_SPACE,
+  READER_BAR_ACTIONS,
+  READER_PART_PADDING as PART_PADDING,
+} from '#/screens/PostThread/const'
 import {measureViewRect} from '#/screens/PostThread/measure'
 import {
+  getReaderModeration,
   type ReaderBlockItem,
   type ThreadPostItem,
 } from '#/screens/PostThread/reader'
-import {atoms as a, tokens, useTheme, utils, web} from '#/alf'
+import {atoms as a, useTheme, utils, web} from '#/alf'
 import {Trash_Stroke2_Corner0_Rounded as TrashIcon} from '#/components/icons/Trash'
 import {GalleryBleed} from '#/components/images/Gallery'
 import {ContentHider} from '#/components/moderation/ContentHider'
@@ -87,21 +93,13 @@ function keyboardNavigationData(
   }
 }
 
-/**
- * Space above and below each post, inside its keyboard navigation outline.
- */
-const PART_PADDING = tokens.space.sm
-
-/*
- * On web, each post of a text run is a block spanning the column, so its
- * keyboard outline spans it like other posts' do, and the space between posts
- * is padding rather than a blank line. Selection still runs across them.
- */
-const WEB_TEXT_PART_STYLE = web({
-  display: 'block',
-  paddingHorizontal: OUTER_SPACE,
-  paddingVertical: PART_PADDING,
-}) as TextStyle | undefined
+function useReaderLayout() {
+  const compact = useCompactPosts()
+  return {
+    sidePadding: compact ? OUTER_SPACE - 2 : OUTER_SPACE,
+    textSize: compact ? a.text_md : a.text_lg,
+  }
+}
 
 /** Position of a post within its block, relative to the block's top. */
 type LocalRange = {uri: string; top: number; bottom: number}
@@ -272,6 +270,7 @@ function ReaderTextRun({
   onRanges: (ranges: LocalRange[]) => void
 }) {
   const {showFocus, focusedUri} = useReaderFocus()
+  const {sidePadding, textSize} = useReaderLayout()
   const textTop = useRef(0)
   const textHeight = useRef(0)
   const lines = useRef<TextLine[] | null>(null)
@@ -328,7 +327,7 @@ function ReaderTextRun({
       onLayout={report}
       style={[
         !IS_WEB && {
-          paddingHorizontal: OUTER_SPACE,
+          paddingHorizontal: sidePadding,
           paddingVertical: PART_PADDING,
         },
       ]}>
@@ -344,7 +343,7 @@ function ReaderTextRun({
           lines.current = event.nativeEvent.lines
           report()
         }}
-        style={[a.text_lg, userStyle('wsky-post__text')]}>
+        style={[textSize, userStyle('wsky-post__text')]}>
         {parts.map((part, i) => (
           <Fragment key={part.uri}>
             {i > 0 && !IS_WEB ? PART_SEPARATOR : null}
@@ -352,7 +351,11 @@ function ReaderTextRun({
               ref={(node: HostInstance | null) => {
                 spans.current[i] = node
               }}
-              style={WEB_TEXT_PART_STYLE}
+              style={web({
+                display: 'block',
+                paddingHorizontal: sidePadding,
+                paddingVertical: PART_PADDING,
+              }) as TextStyle | undefined}
               {...{
                 dataSet: keyboardNavigationData(part, showFocus, focusedUri),
               }}>
@@ -360,7 +363,7 @@ function ReaderTextRun({
                 enableTags
                 selectable
                 value={richTexts[i]}
-                style={[a.text_lg]}
+                style={[textSize]}
                 authorHandle={part.value.post.author.handle}
                 shouldProxyLinks
               />
@@ -368,13 +371,13 @@ function ReaderTextRun({
           </Fragment>
         ))}
       </Text>
-      <View style={[IS_WEB && {paddingHorizontal: OUTER_SPACE}]}>
+      <View style={[IS_WEB && {paddingHorizontal: sidePadding}]}>
         {parts.map(part => (
           <TranslatedPost
             key={part.uri}
             hideTranslateLink
             post={part.value.post}
-            postTextStyle={[a.text_lg]}
+            postTextStyle={[textSize]}
           />
         ))}
       </View>
@@ -494,8 +497,10 @@ function ReaderPartInner({
   onContentLayout: (event: LayoutChangeEvent) => void
 }) {
   const {showFocus, focusedUri} = useReaderFocus()
+  const {sidePadding, textSize} = useReaderLayout()
   const record = part.value.post.record
   const moderation = part.moderation
+  const modui = getReaderModeration(moderation.ui('contentView'), 'post')
   const richText = useMemo(
     () => new RichTextAPI({text: record.text, facets: record.facets}),
     [record],
@@ -507,18 +512,21 @@ function ReaderPartInner({
       <View
         {...{dataSet: keyboardNavigationData(part, showFocus, focusedUri)}}
         style={[
-          {paddingHorizontal: OUTER_SPACE, paddingVertical: PART_PADDING},
+          {
+            paddingHorizontal: sidePadding,
+            paddingVertical: PART_PADDING,
+          },
           userStyle('wsky-post__content'),
         ]}>
         <View onLayout={onContentLayout}>
           <LabelsOnMyPost post={post} style={[a.pb_xs]} />
           <ContentHider
-            modui={moderation.ui('contentView')}
+            modui={modui}
             ignoreMute
             childContainerStyle={[a.pt_2xs]}>
             <PostAlerts
               post={post}
-              modui={moderation.ui('contentView')}
+              modui={modui}
               style={[a.pb_xs]}
             />
             {htmlSegments?.length || richText.text ? (
@@ -530,7 +538,7 @@ function ReaderPartInner({
                   value={richText}
                   htmlSegments={htmlSegments}
                   pollParts={pollPostParts(post.record)}
-                  style={[a.flex_1, a.text_lg]}
+                  style={[a.flex_1, textSize]}
                   authorHandle={post.author.handle}
                   shouldProxyLinks
                 />
@@ -540,7 +548,7 @@ function ReaderPartInner({
             <TranslatedPost
               hideTranslateLink
               post={post}
-              postTextStyle={[a.text_lg]}
+              postTextStyle={[textSize]}
             />
             {post.embed && (
               <View style={[a.pb_2xs, userStyle('wsky-post__embed')]}>

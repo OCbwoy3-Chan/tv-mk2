@@ -1,6 +1,5 @@
 import {useCallback, useState} from 'react'
 import {
-  ActivityIndicator,
   type GestureResponderEvent,
   type NativeSyntheticEvent,
   type NativeTouchEvent,
@@ -13,6 +12,7 @@ import {
 
 import {choose} from '#/lib/functions'
 import {useTheme} from '#/lib/ThemeContext'
+import {ActivityIndicator} from '#/components/ActivityIndicator'
 import {
   Pressable,
   type PressableStateCallbackType,

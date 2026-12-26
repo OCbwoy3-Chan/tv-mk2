@@ -2,11 +2,14 @@ import {memo} from 'react'
 import {TouchableOpacity, View, type ViewStyle} from 'react-native'
 import {useLingui} from '@lingui/react/macro'
 
+import {makeTopicLink} from '#/lib/routes/links'
 import {parseSearchLink} from '#/lib/routes/searchLink'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {SearchProfileCard} from '#/screens/Search/components/SearchProfileCard'
 import {atoms as a, native, useTheme} from '#/alf'
 import {type AutocompleteItem} from '#/components/Autocomplete'
+import {TopicSuggestion} from '#/components/Autocomplete/AutocompleteItemTopic'
+import {useTopicAutocomplete} from '#/components/Autocomplete/useTopicAutocomplete'
 import * as Layout from '#/components/Layout'
 import {Link} from '#/components/Link'
 import {Loader} from '#/components/Loader'
@@ -32,10 +35,12 @@ let AutocompleteResults = ({
   onResultPress: () => void
   onProfileClick: (profile: bsky.profile.AnyProfileView) => void
 }): React.ReactNode => {
-  const t = useTheme()
   const ax = useAnalytics()
   const {t: l} = useLingui()
+  const t = useTheme()
   const moderationOpts = useModerationOpts()
+  const topics = useTopicAutocomplete(searchText)
+  const profilesLoading = (isFetching && !items.length) || !moderationOpts
 
   return (
     <Layout.Content
@@ -57,7 +62,44 @@ let AutocompleteResults = ({
           testID="autocompleteOpenLink"
         />
       )}
-      {isFetching && !items.length && (
+      {topics.length > 0 && (
+        <View
+          style={[
+            a.gap_sm,
+            a.px_md,
+            a.pt_md,
+            a.pb_lg,
+            a.border_b,
+            t.atoms.border_contrast_low,
+          ]}>
+          <View style={[a.flex_row, a.flex_wrap, a.gap_sm]}>
+            {topics.map(topic => (
+              <TopicSuggestion key={topic.key} topic={topic}>
+                {(label, content) => (
+                  <Link
+                    to={makeTopicLink(topic.value)}
+                    label={label}
+                    onPress={onResultPress}
+                    style={[
+                      a.max_w_full,
+                      a.gap_xs,
+                      a.px_md,
+                      a.py_sm,
+                      a.rounded_full,
+                      a.border,
+                      t.atoms.border_contrast_low,
+                      t.atoms.bg_contrast_25,
+                    ]}
+                    hoverStyle={t.atoms.bg_contrast_50}>
+                    {content}
+                  </Link>
+                )}
+              </TopicSuggestion>
+            ))}
+          </View>
+        </View>
+      )}
+      {profilesLoading && (
         <View style={[a.py_xl, a.align_center]}>
           <Loader size="xl" color={t.palette.primary_500} />
         </View>

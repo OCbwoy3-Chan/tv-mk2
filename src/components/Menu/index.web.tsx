@@ -213,10 +213,12 @@ export function Outer({
   const t = useTheme()
   const enableSquareButtons = useEnableSquareButtons()
   const {reduceMotionEnabled} = useA11y()
+  const contentRef = useRef<HTMLDivElement>(null)
 
   return (
     <DropdownMenu.Portal container={document.fullscreenElement}>
       <DropdownMenu.Content
+        ref={contentRef}
         side={side}
         align={align}
         sideOffset={5}
@@ -224,6 +226,23 @@ export function Outer({
         loop
         aria-label={label}
         onCloseAutoFocus={onCloseAutoFocus}
+        onPointerDownOutside={e => {
+          /*
+           * The open menu makes the page inert, but a trigger that opts back
+           * into pointer events (e.g. inside a `box-none` overlay) can still
+           * be pressed. Dismissing here would let that press reopen the menu,
+           * so leave closing it to the trigger's own press.
+           */
+          const triggerId = contentRef.current?.getAttribute('aria-labelledby')
+          const target = e.detail.originalEvent.target
+          if (
+            triggerId &&
+            target instanceof Element &&
+            target.closest(`#${CSS.escape(triggerId)}`)
+          ) {
+            e.preventDefault()
+          }
+        }}
         className="dropdown-menu-transform-origin dropdown-menu-constrain-size">
         <View
           style={[

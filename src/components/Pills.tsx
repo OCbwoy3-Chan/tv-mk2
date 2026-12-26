@@ -30,6 +30,12 @@ export type CommonProps = {
   size?: 'sm' | 'lg'
 }
 
+/** Match account labels, including the 15px source stack in small rows. */
+export const labelMetrics = {
+  sm: {avatarSize: 12, paddingHorizontal: 3, paddingVertical: 2, minHeight: 19},
+  lg: {avatarSize: 16, paddingHorizontal: 5, paddingVertical: 4, minHeight: 24},
+}
+
 export function Row({
   children,
   style,
@@ -70,7 +76,7 @@ export function Label({
   const isLabeler = Boolean(desc.sourceType && desc.sourceDid)
   const isBlueskyLabel =
     desc.sourceType === 'labeler' && desc.sourceDid === api.moderation.did
-  const avi = size === 'lg' ? 16 : 12
+  const avi = labelMetrics[size].avatarSize
 
   return (
     <>
@@ -124,41 +130,13 @@ export function LabelBase({
   const t = useTheme()
   const enableSquareButtons = useEnableSquareButtons()
 
-  const {outer, text} = useMemo(() => {
-    switch (size) {
-      case 'lg': {
-        return {
-          outer: [
-            t.atoms.bg_contrast_25,
-            {
-              gap: 5,
-              paddingHorizontal: 5,
-              paddingVertical: 5,
-            },
-          ],
-          text: [a.text_sm],
-        }
-      }
-      case 'sm':
-      default: {
-        return {
-          outer: [
-            !noBg && t.atoms.bg_contrast_25,
-            {
-              gap: 3,
-              paddingHorizontal: 3,
-              paddingVertical: 3,
-            },
-          ],
-          text: [a.text_xs],
-        }
-      }
-    }
-  }, [t, size, noBg])
+  const {paddingHorizontal, paddingVertical, minHeight} = labelMetrics[size]
 
   return (
     <Button
       disabled={disabled}
+      style={a.max_w_full}
+      hitSlop={{top: 4, bottom: 4}}
       label={label}
       onPress={e => {
         e.preventDefault()
@@ -171,7 +149,14 @@ export function LabelBase({
             a.flex_row,
             a.align_center,
             getShapeStyle(enableSquareButtons, a.rounded_sm, a.rounded_full),
-            outer,
+            a.max_w_full,
+            (size === 'lg' || !noBg) && t.atoms.bg_contrast_25,
+            {
+              gap: paddingHorizontal,
+              paddingHorizontal,
+              paddingVertical,
+              minHeight,
+            },
             (hovered || pressed) && t.atoms.bg_contrast_50,
           ]}>
           {icon}
@@ -179,7 +164,7 @@ export function LabelBase({
           <Text
             emoji
             style={[
-              text,
+              size === 'lg' ? a.text_sm : a.text_xs,
               a.font_semi_bold,
               a.leading_tight,
               a.flex_shrink,

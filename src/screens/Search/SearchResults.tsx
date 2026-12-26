@@ -1,5 +1,5 @@
 import {memo, useCallback, useMemo, useState} from 'react'
-import {ActivityIndicator, View} from 'react-native'
+import {View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {urls} from '#/lib/constants'
@@ -30,6 +30,7 @@ import {
   type SearchFilters,
 } from '#/screens/Search/searchParams'
 import {atoms as a, useTheme, web} from '#/alf'
+import {ActivityIndicator} from '#/components/ActivityIndicator'
 import {Button, ButtonText} from '#/components/Button'
 import * as FeedCard from '#/components/FeedCard'
 import * as Layout from '#/components/Layout'

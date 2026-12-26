@@ -124,6 +124,7 @@ function findEventPost(thread: ThreadDraft): PostDraft | undefined {
 
 interface PostOpts {
   thread: ThreadDraft
+  includeTopics: boolean
   replyTo?: string
   onStateChange?: (state: string) => void
   onPollRkey?: (postId: string, rkey: string) => void
@@ -365,6 +366,7 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
       createdAt: toDatetimeString(now),
       text: rt.text,
       facets: rt.facets,
+      topic: opts.includeTopics ? draft.topic : undefined,
       reply,
       embed,
       langs,

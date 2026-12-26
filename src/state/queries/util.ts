@@ -83,11 +83,12 @@ export function useAutoPagination(
       previousPageParams.every((param, index) =>
         Object.is(cursorOf(param), cursorOf(pageParams[index])),
       )
-    if (
-      pageParams !== previousPageParams &&
-      previousPageParams &&
-      !continuedPagination
-    ) {
+    // A fast response can skip the isFetchingNextPage render entirely.
+    if (continuedPagination) {
+      if (lastItemCount.current >= wantedItemCount.current) {
+        wantedItemCount.current = lastItemCount.current + minItems
+      }
+    } else if (pageParams !== previousPageParams && previousPageParams) {
       wantedItemCount.current = minItems
       attemptCount.current = 0
     }
@@ -104,11 +105,7 @@ export function useAutoPagination(
     if (query.isLoading || query.isRefetching) {
       wantedItemCount.current = minItems
       attemptCount.current = 0
-    } else if (query.isFetchingNextPage) {
-      if (itemCount > wantedItemCount.current) {
-        wantedItemCount.current = itemCount + minItems
-      }
-    } else if (query.hasNextPage) {
+    } else if (!query.isFetchingNextPage && query.hasNextPage) {
       if (itemCount < wantedItemCount.current) {
         const currentCursor = cursorOf(pageParams?.at(-1))
         const repeatedCursor = pageParams

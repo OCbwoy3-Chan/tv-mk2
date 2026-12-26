@@ -6,6 +6,7 @@ import {pollHasContent} from '#/lib/api/poll'
 import {logger} from '#/logger'
 import {type ComposerOpts} from '#/state/shell/composer'
 import {type ComposerState} from '#/view/com/composer/state/composer'
+import {hasPollContent} from '#/features/polls/state'
 import {
   decodeRecovery,
   encodeRecovery,
@@ -133,6 +134,7 @@ function hasContent(state: ComposerState) {
       post.embed.media ||
       post.embed.link ||
       post.embed.quote ||
+      (post.poll && hasPollContent(post.poll)) ||
       (post.embed.poll && pollHasContent(post.embed.poll)) ||
       (post.embed.event && eventHasContent(post.embed.event)),
   )

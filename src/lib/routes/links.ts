@@ -36,6 +36,10 @@ export function makeTagLink(did: string) {
   return `/search?q=${encodeURIComponent(did)}`
 }
 
+export function makeTopicLink(value: string) {
+  return `/topic?value=${encodeURIComponent(value)}`
+}
+
 export function makeSearchLink(props: {query: string; from?: 'me' | string}) {
   return `/search?q=${encodeURIComponent(
     props.query + (props.from ? ` from:${props.from}` : ''),

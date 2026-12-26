@@ -13,7 +13,9 @@ import {features} from '#/analytics'
 import {
   buildAppviewClient,
   buildChatClient,
+  buildFirstPartyProxyClient,
   buildPdsClient,
+  buildThirdPartyProxyClient,
   getPublicAppviewClient,
   getUnauthenticatedThrowingClient,
   routeSessionToPds,
@@ -55,12 +57,14 @@ function deriveServiceUrl(session: PasswordSession | null): URL {
   )
 }
 
-/** The three clients over one `PasswordSession`, the bundle's sole auth core. */
+/** The clients over one `PasswordSession`, the bundle's sole auth core. */
 export type PasswordSessionBundle = {
   session: PasswordSession
   appviewClient: Client
   pdsClient: Client
   chatClient: Client
+  firstPartyProxyClient: Client
+  thirdPartyProxyClient: Client
   readonly service: URL
 }
 
@@ -73,6 +77,8 @@ export type OAuthSessionBundle = {
   appviewClient: Client
   pdsClient: Client
   chatClient: Client
+  firstPartyProxyClient: Client
+  thirdPartyProxyClient: Client
   readonly service: URL
 }
 
@@ -102,7 +108,7 @@ export function registerBundleKillSwitch(
 }
 
 /**
- * Build the three clients over a session.
+ * Build the clients over a session.
  *
  * `storedPdsUrl` pins PDS routing for requests made before a refresh has
  * delivered a didDoc - see {@link routeSessionToPds}, which explains why the
@@ -129,6 +135,8 @@ export function buildBundle(
     appviewClient: buildAppviewClient(agent),
     pdsClient: buildPdsClient(agent),
     chatClient: buildChatClient(agent),
+    firstPartyProxyClient: buildFirstPartyProxyClient(agent),
+    thirdPartyProxyClient: buildThirdPartyProxyClient(agent),
     get service() {
       return deriveServiceUrl(session)
     },
@@ -229,6 +237,8 @@ export type PublicSessionBundle = {
   appviewClient: Client
   pdsClient: Client
   chatClient: Client
+  firstPartyProxyClient: Client
+  thirdPartyProxyClient: Client
   readonly service: URL
 }
 
@@ -253,6 +263,8 @@ export function createPublicSessionBundle(): PublicSessionBundle {
     appviewClient: getPublicAppviewClient(),
     pdsClient: getUnauthenticatedThrowingClient(),
     chatClient: getUnauthenticatedThrowingClient(),
+    firstPartyProxyClient: getUnauthenticatedThrowingClient(),
+    thirdPartyProxyClient: getUnauthenticatedThrowingClient(),
     service: new URL(PUBLIC_BSKY_SERVICE),
   }
 }

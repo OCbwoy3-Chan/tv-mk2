@@ -27,11 +27,19 @@ import {networkAwareFetch} from './network'
  *
  * No `fetch` option: a client built over a session uses that session's own
  * fetch, which is `networkAwareFetch` wrapped in the disposal kill switch.
+ *
+ * Responses skip schema validation. The appview decides what is valid, and one
+ * field the client disagrees with (e.g. grapheme counts in a bio) would
+ * otherwise fail the whole response. Because of that, calls to any other
+ * service belong on {@link buildFirstPartyProxyClient} or
+ * {@link buildThirdPartyProxyClient}, not on this client with a per-call
+ * `service`.
  */
 export function buildAppviewClient(agent: Agent): Client {
   return createLexClient(withXrpcCompat(agent), {
     service: readAppViewProxy(),
     includeDeviceSessionHeaders: true,
+    validateResponse: false,
   })
 }
 
@@ -67,7 +75,33 @@ export function buildChatClient(agent: Agent): Client {
   return createLexClient(agent, {
     service: CHAT_PROXY_SERVICE,
     includeDeviceSessionHeaders: true,
+    validateResponse: false,
   })
+}
+
+/**
+ * Build the signed-in client for calls the PDS proxies to Bluesky services
+ * other than the appview and chat, such as the moderation service and our own
+ * feed generators. Each call names its target with a per-call `service`.
+ *
+ * The PDS forwards every `x-atproto-*` request header to the proxied service,
+ * so this client carries the device and session IDs and
+ * {@link buildThirdPartyProxyClient} does not. Responses are still validated.
+ */
+export function buildFirstPartyProxyClient(agent: Agent): Client {
+  return createLexClient(agent, {includeDeviceSessionHeaders: true})
+}
+
+/**
+ * Build the signed-in client for calls the PDS proxies to services anyone can
+ * run: labelers picked by DID and third-party feed generators. Each call names
+ * its target with a per-call `service`.
+ *
+ * No device or session IDs and no moderation authorities, since the PDS would
+ * forward them to the third party. Responses are still validated.
+ */
+export function buildThirdPartyProxyClient(agent: Agent): Client {
+  return createLexClient(agent, {appLabelers: null})
 }
 
 /**
@@ -140,7 +174,7 @@ const publicLexClients = new Map<string, Client>()
  * The unauthenticated {@link Client} for public reads, pointed at the public
  * appview.
  *
- * A single module-level instance: there is no session to scope it to, so it
+ * One instance per service: there is no session to scope it to, so it
  * lives for the lifetime of the process, and its identity is therefore stable
  * enough for a React Query key. Requests go through {@link networkAwareFetch} so
  * public reads feed the app's reachability signal like authenticated ones do.
@@ -158,7 +192,7 @@ export function getPublicAppviewClient(): Client {
   if (!client) {
     client = createLexClient(
       {service, fetch: networkAwareFetch},
-      {includeDeviceSessionHeaders: true},
+      {includeDeviceSessionHeaders: true, validateResponse: false},
     )
     publicLexClients.set(service, client)
   }

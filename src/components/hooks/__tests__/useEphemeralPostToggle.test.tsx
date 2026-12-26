@@ -29,10 +29,25 @@ jest.mock('#/components/Prompt', () => {
     ),
   }
 })
-const mockToast = jest.fn()
-jest.mock('#/components/Toast', () => ({
-  show: (...args: unknown[]) => mockToast(...args),
-}))
+const mockToast = jest.fn<void, [React.ReactElement | string, unknown?]>()
+jest.mock('#/components/Toast', () => {
+  const {View, Text: T, Pressable: P} = require('react-native')
+  return {
+    show: (content: React.ReactElement | string, options?: unknown) =>
+      options ? mockToast(content, options) : mockToast(content),
+    Outer: View,
+    Text: T,
+    Icon: () => null,
+    Action: ({label, onPress}: {label: string; onPress: () => void}) => (
+      <P
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityHint=""
+        onPress={onPress}
+      />
+    ),
+  }
+})
 const mockShowError = jest.fn()
 jest.mock('../useEphemeralAccountError', () => ({
   useEphemeralAccountError: () => mockShowError,
@@ -46,9 +61,9 @@ const mockAgent = {
       data: {posts: [{author: {did: mockAuthor}, viewer: mockViewer}]},
     }),
   ),
-  like: jest.fn(),
+  like: jest.fn().mockResolvedValue({uri: 'at://new-like'}),
   deleteLike: jest.fn(),
-  repost: jest.fn(),
+  repost: jest.fn().mockResolvedValue({uri: 'at://new-repost'}),
   deleteRepost: jest.fn(),
   app: {
     bsky: {
@@ -64,11 +79,14 @@ const mockAccounts = [{did: 'did:plc:me'}, {did: 'did:plc:alt'}]
 jest.mock('#/state/session', () => ({
   useSession: () => ({accounts: mockAccounts}),
 }))
+const mockAccountUsed = jest.fn()
 jest.mock('../useRunWithEphemeralAgent', () => ({
   useRunWithEphemeralAgent:
     () =>
-    <T,>(_account: unknown, fn: (agent: typeof mockAgent) => Promise<T>) =>
-      fn(mockAgent),
+    <T,>(account: unknown, fn: (agent: typeof mockAgent) => Promise<T>) => {
+      mockAccountUsed(account)
+      return fn(mockAgent)
+    },
 }))
 
 import {type SessionAccount} from '#/state/session'
@@ -122,6 +140,17 @@ async function press(utils: ReturnType<typeof render>, testID: string) {
   await act(() => Promise.resolve())
 }
 
+async function undoToast(message: string) {
+  const content = mockToast.mock.calls.at(-1)?.[0]
+  if (!content || typeof content === 'string')
+    throw new Error('Expected an actionable toast')
+  const toast = render(content)
+  expect(toast.getByText(message)).toBeTruthy()
+  fireEvent.press(toast.getByRole('button', {name: 'Undo'}))
+  await act(() => Promise.resolve())
+  expect(mockAccountUsed).toHaveBeenNthCalledWith(2, ALT)
+}
+
 describe('useEphemeralPostToggle', () => {
   beforeEach(() => {
     jest.clearAllMocks()
@@ -148,7 +177,18 @@ describe('useEphemeralPostToggle', () => {
     await press(utils, 'like')
     expect(mockAgent.like).toHaveBeenCalledWith(URI, 'cid', undefined)
     expect(mockPromptOpen).not.toHaveBeenCalled()
-    expect(mockToast).toHaveBeenCalledWith('Liked as @alt.test')
+    await undoToast('Liked as @alt.test')
+    expect(mockAgent.deleteLike).toHaveBeenCalledWith('at://new-like')
+    expect(mockPromptOpen).not.toHaveBeenCalled()
+  })
+
+  it('undoes a save on the same post', async () => {
+    const utils = render(<Harness />)
+    await press(utils, 'bookmark')
+    await undoToast('Saved as @alt.test')
+    expect(mockAgent.app.bsky.bookmark.deleteBookmark).toHaveBeenCalledWith({
+      uri: URI,
+    })
   })
 
   it('asks before unliking, and only unlikes on confirm', async () => {
@@ -197,6 +237,18 @@ describe('useEphemeralPostToggle', () => {
     await press(utils, 'repost')
     expect(mockAgent.repost).toHaveBeenCalledWith(URI, 'cid', undefined)
     expect(mockAgent.like).toHaveBeenCalledWith(URI, 'cid', undefined)
+    await undoToast('Reposted as @alt.test')
+    expect(mockAgent.deleteRepost).toHaveBeenCalledWith('at://new-repost')
+    expect(mockAgent.deleteLike).toHaveBeenCalledWith('at://new-like')
+  })
+
+  it('leaves a pre-existing like alone when undoing a repost', async () => {
+    mockViewer = {like: 'at://existing-like'}
+    const utils = render(<Harness autoLikeOnRepost />)
+    await press(utils, 'repost')
+    await undoToast('Reposted as @alt.test')
+    expect(mockAgent.deleteRepost).toHaveBeenCalledWith('at://new-repost')
+    expect(mockAgent.deleteLike).not.toHaveBeenCalled()
   })
 
   it('does not like posts by any of your accounts when reposting', async () => {

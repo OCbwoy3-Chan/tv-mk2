@@ -595,8 +595,8 @@ export function parseEmbedPlayerFromUrl(
     const match = urlp.pathname.match(/^\/([0-9A-Za-z]{5,})$/)
     if (match) {
       return {
-        type: 'assembly_conversation' as EmbedPlayerType,
-        source: 'assembly' as EmbedPlayerSource,
+        type: 'assembly_conversation',
+        source: 'assembly',
         playerUri: `${assemblyOrigin}/${match[1]}`,
         hideDetails: false,
       }

@@ -10,8 +10,13 @@ function read() {
   return persisted.get('compactAccountLabels') ?? true
 }
 
-export function useCompactAccountLabels() {
-  return useSyncExternalStore(subscribe, read, read)
+const skip = () => () => {}
+const disabled = () => false
+
+/** Posts without repeated labels don't need to subscribe for header updates. */
+export function useCompactAccountLabels(eligible = true) {
+  const snapshot = eligible ? read : disabled
+  return useSyncExternalStore(eligible ? subscribe : skip, snapshot, snapshot)
 }
 
 export function setCompactAccountLabels(enabled: boolean) {

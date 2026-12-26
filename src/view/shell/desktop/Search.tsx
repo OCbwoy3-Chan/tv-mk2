@@ -1,7 +1,11 @@
 import {useRef, useState} from 'react'
 import {type TextInput, View} from 'react-native'
 import {useSift} from '@bsky.app/sift'
-import {StackActions, useNavigation} from '@react-navigation/native'
+import {
+  CommonActions,
+  StackActions,
+  useNavigation,
+} from '@react-navigation/native'
 
 import {mergeRefs} from '#/lib/merge-refs'
 import {makeProfileLink} from '#/lib/routes/links'
@@ -11,16 +15,16 @@ import {atoms as a} from '#/alf'
 import {
   Autocomplete as AutocompleteBase,
   type AutocompleteItem,
-  useAutocomplete,
 } from '#/components/Autocomplete'
+import {useSearchAutocomplete} from '#/components/Autocomplete/useTopicAutocomplete'
 import {SearchInput} from '#/components/forms/SearchInput'
 import {router} from '#/routes'
 
 export function DesktopSearch() {
-  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null)
   const navigation = useNavigation<NavigationProp>()
   const [active, setActive] = useState(false)
   const [query, setQuery] = useState<string>('')
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null)
   const showResults = active && !!query.length
 
   const sift = useSift({
@@ -56,21 +60,19 @@ export function DesktopSearch() {
   }
 
   const onSelect = (item: AutocompleteItem) => {
+    if (item.type === 'tag' || item.type === 'emoji') return
+    onClearText()
+    inputRef.current?.blur()
     if (item.type === 'profile') {
-      onClearText()
-      inputRef.current?.blur()
       const [screen, params] = router.matchPath(makeProfileLink(item.profile))
-      // @ts-expect-error TODO: type matchPath well enough that it can be plugged into navigation.navigate directly
-      navigation.navigate(screen, params)
+      navigation.dispatch(CommonActions.navigate(screen, params))
     } else if (item.type === 'search') {
-      onClearText()
-      inputRef.current?.blur()
       navigation.navigate('Search', {q: item.value})
+    } else if (item.type === 'topic') {
+      navigation.navigate('TopicFeed', {value: item.value})
     } else if (item.type === 'open-link') {
       const link = parseSearchLink(item.value)
       if (link) {
-        onClearText()
-        inputRef.current?.blur()
         navigation.dispatch(StackActions.push(link.screen, link.params))
       }
     }
@@ -112,11 +114,7 @@ function Inner({
   onSelect: (item: AutocompleteItem) => void
   onDismiss: () => void
 }) {
-  const {items} = useAutocomplete({
-    type: 'profile',
-    query,
-    showSearchFallback: true,
-  })
+  const items = useSearchAutocomplete(query)
 
   return items && items.length ? (
     <AutocompleteBase

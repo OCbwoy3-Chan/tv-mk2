@@ -1,6 +1,5 @@
 import {useEffect, useImperativeHandle, useRef, useState} from 'react'
 import {
-  ActivityIndicator,
   BackHandler,
   Keyboard,
   ScrollView,
@@ -42,6 +41,7 @@ import {TextInput} from '#/view/com/composer/text-input/TextInput'
 import {type TextInputRef} from '#/view/com/composer/text-input/TextInput.types'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, tokens, useTheme} from '#/alf'
+import {ActivityIndicator} from '#/components/ActivityIndicator'
 import {Button, ButtonText} from '#/components/Button'
 import {SpoofFediverseBtn} from '#/components/Composer/SpoofFediverseBtn'
 import * as Dialog from '#/components/Dialog'

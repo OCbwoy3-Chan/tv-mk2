@@ -1,14 +1,14 @@
 import {type QueryClient, useQuery} from '@tanstack/react-query'
 
-import {
-  aggregateUserInterests,
-  createBskyTopicsHeader,
-} from '#/lib/api/feed/utils'
+import {aggregateUserInterests} from '#/lib/api/feed/utils'
 import {logger} from '#/logger'
 import {getContentLanguages} from '#/state/preferences/languages'
 import {STALE} from '#/state/queries'
+import {
+  exploreHeaders,
+  useExploreAppView,
+} from '#/state/queries/explore-appview'
 import {usePreferencesQuery} from '#/state/queries/preferences'
-import {useAppviewClient} from '#/state/session'
 import {app} from '#/lexicons'
 import {canFallbackToGeneralSuggestions} from './suggested-users-fallback'
 
@@ -24,39 +24,39 @@ export const createGetSuggestedUsersForExploreQueryKey = (
 ) => [getSuggestedUsersForExploreQueryKeyRoot, props.category, props.limit]
 
 export function useGetSuggestedUsersForExploreQuery(props: QueryProps = {}) {
-  const client = useAppviewClient()
+  const {request, appViewKey, active} = useExploreAppView()
   const {data: preferences} = usePreferencesQuery()
 
   return useQuery({
     staleTime: STALE.MINUTES.THREE,
-    queryKey: createGetSuggestedUsersForExploreQueryKey(props),
+    queryKey: [
+      ...createGetSuggestedUsersForExploreQueryKey(props),
+      ...appViewKey,
+    ],
     queryFn: async () => {
-      const contentLangs = getContentLanguages().join(',')
-      const userInterests = aggregateUserInterests(preferences)
-
-      const data = await client
-        .call(
+      const data = await request((client, fallback) =>
+        client.call(
           app.bsky.unspecced.getSuggestedUsersForExplore,
           {
             category: props.category ?? undefined,
             limit: props.limit || 10,
           },
           {
-            headers: {
-              ...createBskyTopicsHeader(userInterests),
-              'Accept-Language': contentLangs,
-            },
+            headers: exploreHeaders(
+              fallback,
+              aggregateUserInterests(preferences),
+            ),
           },
+        ),
+      ).catch(async error => {
+        if (!canFallbackToGeneralSuggestions(error)) throw error
+        const suggestions = await active.call(
+          app.bsky.actor.getSuggestions,
+          {limit: props.limit || 10},
+          {headers: {'Accept-Language': getContentLanguages().join(',')}},
         )
-        .catch(async error => {
-          if (!canFallbackToGeneralSuggestions(error)) throw error
-          const suggestions = await client.call(
-            app.bsky.actor.getSuggestions,
-            {limit: props.limit || 10},
-            {headers: {'Accept-Language': contentLangs}},
-          )
-          return {actors: suggestions.actors, recIdStr: undefined}
-        })
+        return {actors: suggestions.actors, recIdStr: undefined}
+      })
 
       if (!data.recIdStr) {
         logger.debug('getSuggestedUsersForExplore response missing recIdStr')

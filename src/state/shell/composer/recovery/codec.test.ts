@@ -63,6 +63,23 @@ it('restores an editable thread with its focus and draft bookkeeping', () => {
   expect(restored.thread.posts[0].tags).toEqual(['tag'])
 })
 
+it('restores a Bluesky poll saved before end times and themes', () => {
+  const snapshot: {state: {thread: {posts: {poll?: unknown}[]}}} = JSON.parse(
+    encodeRecovery({}, composition()),
+  )
+  const options = [
+    {id: 'a', text: 'Yes'},
+    {id: 'b', text: 'No'},
+  ]
+  snapshot.state.thread.posts[0].poll = {options}
+  const {state} = decodeRecovery(JSON.stringify(snapshot))
+  expect(state.thread.posts[0].poll).toEqual({
+    options,
+    end: {duration: 86_400_000},
+    theme: 'default',
+  })
+})
+
 it('rejects incompatible snapshots instead of restoring invalid state', () => {
   const raw = encodeRecovery({}, composition())
   expect(() =>

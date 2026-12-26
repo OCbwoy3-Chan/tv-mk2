@@ -8,15 +8,34 @@ import {
   getModerationCauseKey,
   unique,
 } from '#/lib/moderation'
+import {useCompactAccountLabels} from '#/state/preferences/compact-account-labels'
 import {useSession} from '#/state/session'
 import {atoms as a} from '#/alf'
 import {
   LabelsDialog,
   useLabelsDialogControl,
 } from '#/components/moderation/LabelsDialog'
-import {ModerationLabels} from '#/components/moderation/ModerationLabels'
+import {
+  ModerationLabels,
+  QuietAccountLabels,
+} from '#/components/moderation/ModerationLabels'
 import * as Pills from '#/components/Pills'
 import {type app, type com} from '#/lexicons'
+import {splitQuietLabels} from './quietAccountLabels'
+
+export function usePostLabels(ui: ModerationUI | undefined, repeat: boolean) {
+  const quiet = useCompactAccountLabels(repeat && !!ui?.inform)
+  const split = quiet && ui ? splitQuietLabels(ui) : undefined
+  if (!split) return
+  return {
+    row: split.row,
+    header: (
+      <QuietAccountLabels
+        labels={split.inline.filter(unique).map(c => c.label)}
+      />
+    ),
+  }
+}
 
 export function PostAlerts({
   post,
@@ -93,7 +112,12 @@ export function PostAlerts({
   return (
     <Pills.Row size={size} style={[{marginLeft: -pillInset}, style]}>
       {causes.length > 0 && (
-        <ModerationLabels causes={causes} size={size} postInset={pillInset} />
+        <ModerationLabels
+          causes={causes}
+          size={size}
+          postInset={pillInset}
+          expandedPost={view === 'expanded'}
+        />
       )}
       {additionalCauses?.map(cause => (
         <Pills.Label

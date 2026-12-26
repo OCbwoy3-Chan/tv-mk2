@@ -13,6 +13,7 @@ import {
   toNiceDomain,
 } from '#/lib/strings/url-helpers'
 import {logger} from '#/logger'
+import {useGoLinksEnabled} from '#/state/preferences/go-links-enabled'
 import {useInAppBrowser} from '#/state/preferences/in-app-browser'
 import {useTheme} from '#/alf'
 import {useDialogContext} from '#/components/Dialog'
@@ -28,6 +29,7 @@ export function useOpenLink({
 } = {}) {
   const ax = useAnalytics()
   const enabled = useInAppBrowser()
+  const goLinksEnabled = useGoLinksEnabled()
   const t = useTheme()
   const dialogContext = useDialogContext()
   const {inAppBrowserConsentControl} = useGlobalDialogsControlContext()
@@ -46,7 +48,7 @@ export function useOpenLink({
       }
 
       const openInBrowser = () => {
-        if (!isBskyAppUrl(url) && shouldProxy) {
+        if (goLinksEnabled && shouldProxy && !isBskyAppUrl(url)) {
           url = createProxiedUrl(url)
         }
 
@@ -105,6 +107,7 @@ export function useOpenLink({
     [
       ax,
       enabled,
+      goLinksEnabled,
       inAppBrowserConsentControl,
       t,
       dialogContext,

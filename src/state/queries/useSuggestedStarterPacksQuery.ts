@@ -1,13 +1,12 @@
 import {useQuery} from '@tanstack/react-query'
 
-import {
-  aggregateUserInterests,
-  createBskyTopicsHeader,
-} from '#/lib/api/feed/utils'
-import {getContentLanguages} from '#/state/preferences/languages'
+import {aggregateUserInterests} from '#/lib/api/feed/utils'
 import {STALE} from '#/state/queries'
+import {
+  exploreHeaders,
+  useExploreAppView,
+} from '#/state/queries/explore-appview'
 import {usePreferencesQuery} from '#/state/queries/preferences'
-import {useAppviewClient} from '#/state/session'
 import {app} from '#/lexicons'
 
 export const createSuggestedStarterPacksQueryKey = (interests?: string[]) => [
@@ -22,28 +21,25 @@ export function useSuggestedStarterPacksQuery({
   enabled?: boolean
   overrideInterests?: string[]
 }) {
-  const client = useAppviewClient()
+  const {request, appViewKey} = useExploreAppView()
   const {data: preferences} = usePreferencesQuery()
-  const contentLangs = getContentLanguages().join(',')
 
   return useQuery({
     enabled: !!preferences && enabled !== false,
     staleTime: STALE.MINUTES.THREE,
-    queryKey: createSuggestedStarterPacksQueryKey(overrideInterests),
+    queryKey: [
+      ...createSuggestedStarterPacksQueryKey(overrideInterests),
+      ...appViewKey,
+    ],
     queryFn: async () => {
-      const data = await client.call(
-        app.bsky.unspecced.getSuggestedStarterPacks,
-        {},
-        {
-          headers: {
-            ...createBskyTopicsHeader(
-              overrideInterests
-                ? overrideInterests.join(',')
-                : aggregateUserInterests(preferences),
-            ),
-            'Accept-Language': contentLangs,
-          },
-        },
+      const topics =
+        overrideInterests?.join(',') ?? aggregateUserInterests(preferences)
+      const data = await request((client, fallback) =>
+        client.call(
+          app.bsky.unspecced.getSuggestedStarterPacks,
+          {},
+          {headers: exploreHeaders(fallback, topics)},
+        ),
       )
 
       return {...data, recId: data.recIdStr}

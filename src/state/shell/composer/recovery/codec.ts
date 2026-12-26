@@ -5,6 +5,7 @@ import {RichText} from '@bsky/sdk/richtext'
 import {createVideoTelemetry} from '#/lib/media/video/telemetry'
 import {type ComposerOpts} from '#/state/shell/composer'
 import {type ComposerState} from '#/view/com/composer/state/composer'
+import {POLL_DEFAULT_DURATION} from '#/features/polls/state'
 
 export const mediaUrlKeys = new Set(['uri', 'path', 'playlistUri'])
 
@@ -85,6 +86,11 @@ export function decodeRecovery(raw: string): Recovery {
   state.mutableNeedsFocusActive = true
   for (const post of state.thread.posts) {
     post.richtext = new RichText(post.richtext)
+    // Earlier version 1 snapshots stored only the Bluesky poll's options.
+    if (post.poll) {
+      post.poll.end ??= {duration: POLL_DEFAULT_DURATION}
+      post.poll.theme ??= 'default'
+    }
     const media = post.embed.media
     if (media?.type === 'images' || media?.type === 'gallery') {
       for (const image of media.images) {

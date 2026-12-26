@@ -10,6 +10,7 @@ import * as Toast from '#/components/Toast'
 import {type Metrics} from '#/analytics/metrics'
 import type * as bsky from '#/types/bsky'
 import {useEphemeralAccountError} from './useEphemeralAccountError'
+import {useEphemeralUndoToast} from './useEphemeralUndoToast'
 import {useRunWithEphemeralAgent} from './useRunWithEphemeralAgent'
 
 export function useEphemeralFollowAction({
@@ -27,6 +28,7 @@ export function useEphemeralFollowAction({
   const {t: l} = useLingui()
   const runWithEphemeralAgent = useRunWithEphemeralAgent()
   const showEphemeralError = useEphemeralAccountError()
+  const showUndo = useEphemeralUndoToast()
 
   return useCallback(
     async function perform(account: SessionAccount) {
@@ -37,19 +39,23 @@ export function useEphemeralFollowAction({
 
           if (followingUri) {
             await agent.deleteFollow(followingUri)
-            return {followed: false}
+            return undefined
           }
 
-          await agent.follow(profile.did)
-          return {followed: true}
+          return agent.follow(profile.did)
         })
 
-        if (result.followed) {
+        if (result) {
           onFollow?.()
-          Toast.show(
+          showUndo(
             l`Following ${sanitizeDisplayName(
               profile.displayName || profile.handle,
             )} as @${account.handle}`,
+            account,
+            async agent => {
+              await agent.deleteFollow(result.uri)
+              onUnfollow?.()
+            },
           )
         } else {
           onUnfollow?.()
@@ -68,7 +74,15 @@ export function useEphemeralFollowAction({
         showEphemeralError(e, account, perform)
       }
     },
-    [l, onFollow, onUnfollow, profile, runWithEphemeralAgent, showEphemeralError],
+    [
+      l,
+      onFollow,
+      onUnfollow,
+      profile,
+      runWithEphemeralAgent,
+      showEphemeralError,
+      showUndo,
+    ],
   )
 }
 

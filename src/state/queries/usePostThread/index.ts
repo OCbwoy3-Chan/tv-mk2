@@ -11,8 +11,9 @@ import {
   LINEAR_VIEW_BELOW,
   LINEAR_VIEW_BF,
   READER_VIEW_BELOW,
+  TREE_MAX_INDENT,
+  TREE_MAX_INDENT_DESKTOP,
   TREE_VIEW_BELOW,
-  TREE_VIEW_BELOW_DESKTOP,
   TREE_VIEW_BF,
 } from '#/state/queries/usePostThread/const'
 import {type PostThreadContextType} from '#/state/queries/usePostThread/context'
@@ -71,14 +72,14 @@ export function usePostThread({
    * data is annotated and cache-mutated as linear via `apiView`.
    */
   const apiView: 'linear' | 'tree' = view === 'reader' ? 'linear' : view
-  const below = useMemo(() => {
-    if (view === 'reader') return READER_VIEW_BELOW
-    return view === 'linear'
-      ? LINEAR_VIEW_BELOW
-      : IS_WEB && gtPhone
-        ? TREE_VIEW_BELOW_DESKTOP
+  const below =
+    view === 'reader'
+      ? READER_VIEW_BELOW
+      : view === 'linear'
+        ? LINEAR_VIEW_BELOW
         : TREE_VIEW_BELOW
-  }, [view, gtPhone])
+  const maxIndent =
+    IS_WEB && gtPhone ? TREE_MAX_INDENT_DESKTOP : TREE_MAX_INDENT
 
   const postThreadQueryKey = createPostThreadQueryKey({
     anchor,
@@ -257,6 +258,7 @@ export function usePostThread({
         additionalItemsQuery.data.thread,
         {
           view: apiView,
+          maxIndent,
           skipModerationHandling: true,
           threadgateHiddenReplies: mergeThreadgateHiddenReplies(
             threadgate?.record,
@@ -270,6 +272,7 @@ export function usePostThread({
     }
   }, [
     apiView,
+    maxIndent,
     additionalQueryEnabled,
     additionalItemsQuery,
     mergeThreadgateHiddenReplies,
@@ -306,6 +309,7 @@ export function usePostThread({
   const {threadItems, otherThreadItems} = useMemo(() => {
     return sortAndAnnotateThreadItems(thread, {
       view: apiView,
+      maxIndent,
       threadgateHiddenReplies: mergeThreadgateHiddenReplies(threadgate?.record),
       moderationOpts: moderationOpts!,
     })
@@ -315,6 +319,7 @@ export function usePostThread({
     mergeThreadgateHiddenReplies,
     moderationOpts,
     apiView,
+    maxIndent,
   ])
 
   /*

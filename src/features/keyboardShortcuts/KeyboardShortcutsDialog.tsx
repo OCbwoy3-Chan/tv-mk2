@@ -76,8 +76,8 @@ function KeyboardShortcutsDialogInner() {
           </Toggle.Item>
           <Text style={[a.text_xs, t.atoms.text_contrast_medium]}>
             <Trans>
-              You can turn app shortcuts back on later in
-              Settings → Accessibility.
+              You can turn app shortcuts back on later in Settings →
+              Accessibility.
             </Trans>
           </Text>
         </View>
@@ -175,13 +175,22 @@ function KeyboardShortcutsDialogInner() {
               shortcutLabel={l`b or enter`}
               label={l`Open or toggle the selected item`}
             />
+            <ShortcutRow
+              shortcut={['⌘/ctrl', {separator: '+'}, l`enter`]}
+              shortcutLabel={l`command on Mac, or control on Windows and Linux, plus enter`}
+              label={l`Open the selected item in a new tab`}
+            />
           </ShortcutGroup>
 
           <ShortcutGroup title={l`Selected post`}>
             <ShortcutRow shortcut="p" label={l`View the author’s profile`} />
             <ShortcutRow
+              shortcut="i"
+              label={l`Open or close media, checking the quoted post second`}
+            />
+            <ShortcutRow
               shortcut="o"
-              label={l`Open the image, video, or embed`}
+              label={l`Open the quoted post, or media if there’s no quote`}
             />
             <ShortcutRow shortcut="r" label={l`Reply to the selected post`} />
             <ShortcutRow

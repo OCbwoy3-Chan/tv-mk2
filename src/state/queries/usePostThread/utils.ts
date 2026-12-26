@@ -53,6 +53,7 @@ export function getTraversalMetadata({
   const repliesUnhydrated = item.value.moreReplies || 0
   const metadata = {
     depth: item.depth,
+    indent: item.depth,
     /*
      * Unknown until after traversal
      */
@@ -113,6 +114,8 @@ export function storeTraversalMetadata(
 
 export function getThreadPostUI({
   depth,
+  indent,
+  parentMetadata,
   repliesCount,
   prevItemDepth,
   isLastChild,
@@ -133,7 +136,8 @@ export function getThreadPostUI({
       followsReadMoreUp ||
       (!!prevItemDepth && prevItemDepth !== 0 && prevItemDepth < depth),
     showChildReplyLine: depth < 0 || isReplyAndHasReplies,
-    indent: depth,
+    indent,
+    straightReply: depth > 1 && indent === parentMetadata?.indent,
     /*
      * If there are no slices below this one, or the next slice has a depth <=
      * than the depth of this post, it's the last child of the reply tree. It

@@ -103,6 +103,7 @@ export interface ComposerOpts {
   externalUri?: string
   /** Tile at-URI supplied by a compose intent. */
   tileUri?: string
+  topic?: app.bsky.feed.post.Topic
   /**
    * Outline tags from `app.bsky.feed.post` `tags` (e.g. when redrafting).
    */
@@ -456,7 +457,11 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
                       : 'other'
             }
             isRedraft={!!pendingTarget?.session.redraftOf}
-            canMove={!!pendingTarget && canMoveTo(pendingTarget.opts)}
+            canMove={
+              !!pendingTarget &&
+              !pendingTarget.summary?.hasPoll &&
+              canMoveTo(pendingTarget.opts)
+            }
             before={{
               replyTo: pendingTarget?.summary?.replyTo,
               quoteUri: pendingTarget?.summary?.quoteUri,
@@ -547,6 +552,7 @@ function bringsContent(opts: ComposerOpts) {
     opts.quoteUri ||
     opts.mention ||
     opts.text ||
+    opts.topic ||
     opts.tags?.length ||
     opts.imageUris?.length ||
     opts.videoUri ||
@@ -579,6 +585,7 @@ function canMoveTo(opts: ComposerOpts) {
     (opts.replyTo || opts.quote || opts.quoteUri) &&
     !opts.mention &&
     !opts.text &&
+    !opts.topic &&
     !opts.tags?.length &&
     !opts.imageUris?.length &&
     !opts.videoUri &&

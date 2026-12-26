@@ -267,6 +267,7 @@ describe('waiting for saves to reach the drafts list', () => {
       {
         $type: 'app.bsky.draft.defs#draftPost',
         text: 'hello',
+        topic: {value: 'Designsky'},
         labels: undefined,
       },
     ],
@@ -332,10 +333,18 @@ describe('waiting for saves to reach the drafts list', () => {
     })
   })
 
-  it('waits for the updated contents rather than accepting an existing draft ID', async () => {
+  it('waits for the updated topic before refreshing the draft list', async () => {
     const {hook, read} = setup()
     read.mockResolvedValueOnce({
-      drafts: [{...savedView, draft: {...draft, posts: [{text: 'old text'}]}}],
+      drafts: [
+        {
+          ...savedView,
+          draft: {
+            ...draft,
+            posts: [{...draft.posts[0], topic: {value: 'Old topic'}}],
+          },
+        },
+      ],
     })
     await act(() =>
       hook.result.current.mutateAsync({

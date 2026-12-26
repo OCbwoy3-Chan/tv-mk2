@@ -152,6 +152,7 @@ function clientsOf(ctx: ReturnType<typeof setup>) {
   return {
     appviewClient: ctx.appviewClient,
     chatClient: ctx.appviewClient,
+    includeTopics: false,
     pdsClient: ctx.pdsClient,
   }
 }

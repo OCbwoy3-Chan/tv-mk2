@@ -501,14 +501,6 @@
       "count": 1
     }
   },
-  "src/locale/linguiHook.ts": {
-    "typescript/no-explicit-any": {
-      "count": 3
-    },
-    "typescript/no-unsafe-member-access": {
-      "count": 1
-    }
-  },
   "src/logger/types.ts": {
     "typescript/no-redundant-type-constituents": {
       "count": 1
@@ -874,11 +866,6 @@
   },
   "src/view/com/composer/text-input/web/Autocomplete.tsx": {
     "typescript/no-unsafe-member-access": {
-      "count": 2
-    }
-  },
-  "src/view/com/feeds/ComposerPrompt.tsx": {
-    "typescript/no-explicit-any": {
       "count": 2
     }
   },

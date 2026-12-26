@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
+  <ShortName>tenna.party</ShortName>
+  <Description>Search tenna.party</Description>
+  <InputEncoding>UTF-8</InputEncoding>
+  <Image width="192" height="192" type="image/png">https://tenna.party/pwa/icon-192.png</Image>
+  <Url type="text/html" method="GET" template="https://tenna.party/search?q={searchTerms}"/>
+</OpenSearchDescription>

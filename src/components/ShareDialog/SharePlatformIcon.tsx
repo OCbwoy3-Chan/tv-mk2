@@ -187,6 +187,7 @@ export function useSharePlatformLabel(id: SharePlatformId): string {
         ? l({
             message: 'Messages',
             comment: 'Share target that opens the iPhone’s Messages app',
+            context: 'share target',
           })
         : l({
             message: 'SMS',
@@ -196,7 +197,9 @@ export function useSharePlatformLabel(id: SharePlatformId): string {
     case 'email':
       return l({
         message: 'Email',
-        comment: 'Share target that opens the email app',
+        comment:
+          'Share target that opens the email app, i.e. “send by email”, not “email address”',
+        context: 'share target',
       })
     default:
       return getSharePlatform(id).label

@@ -8,7 +8,6 @@ import {
   useState,
 } from 'react'
 import {
-  ActivityIndicator,
   AppState,
   Dimensions,
   LayoutAnimation,
@@ -59,6 +58,7 @@ import {List, type ListRef} from '#/view/com/util/List'
 import {LoadMoreRetryBtn} from '#/view/com/util/LoadMoreRetryBtn'
 import {type VideoFeedSourceContext} from '#/screens/VideoFeed/types'
 import {atoms as a, useLayoutBreakpoints, useTheme} from '#/alf'
+import {ActivityIndicator} from '#/components/ActivityIndicator'
 import {
   AgeAssuranceDismissibleFeedBanner,
   useInternalState as useAgeAssuranceBannerState,
@@ -180,7 +180,7 @@ type FeedRow =
   | {
       type: 'sliceViewFullThread'
       key: string
-      uri: string
+      root: FeedPostSliceItem
     }
   | {
       type: 'interstitialFollows'
@@ -912,7 +912,7 @@ let PostFeed = ({
                 arr.push({
                   type: 'sliceViewFullThread',
                   key: slice._reactKey + '-viewFullThread',
-                  uri: slice.items[0].uri,
+                  root: slice.items[0],
                 })
                 arr.push(
                   sliceItem({
@@ -1236,7 +1236,7 @@ let PostFeed = ({
           />
         )
       } else if (row.type === 'sliceViewFullThread') {
-        return <ViewFullThread uri={row.uri} />
+        return <ViewFullThread root={row.root} />
       } else if (row.type === 'videoGridRowPlaceholder') {
         return (
           <View>

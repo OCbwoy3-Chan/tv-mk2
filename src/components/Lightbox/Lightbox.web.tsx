@@ -36,6 +36,7 @@ import {Loader} from '#/components/Loader'
 import * as Menu from '#/components/Menu'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
+import {useKeyboardShortcutsPreference} from '#/features/keyboardShortcuts/preferences'
 
 export function Lightbox() {
   const {activeLightbox} = useLightbox()
@@ -71,6 +72,7 @@ function LightboxContainer({
   handleBackgroundPress: () => void
 }) {
   const {t: l} = useLingui()
+  const {enabled} = useKeyboardShortcutsPreference()
   FocusGuards.useFocusGuards()
   return (
     <Pressable
@@ -85,6 +87,22 @@ function LightboxContainer({
           role="dialog"
           aria-modal="true"
           aria-label={l`Image viewer`}
+          onKeyDown={event => {
+            if (
+              enabled &&
+              event.key.toLowerCase() === 'i' &&
+              !event.repeat &&
+              !event.defaultPrevented &&
+              !event.altKey &&
+              !event.ctrlKey &&
+              !event.metaKey &&
+              !event.shiftKey &&
+              event.currentTarget.contains(event.target as Node)
+            ) {
+              event.preventDefault()
+              handleBackgroundPress()
+            }
+          }}
           style={{position: 'absolute', inset: 0}}>
           {children}
         </div>

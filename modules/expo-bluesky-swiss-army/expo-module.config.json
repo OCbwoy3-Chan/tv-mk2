@@ -11,13 +11,15 @@
       "ExpoComposerEmojiLayoutModule",
       "ExpoBlueskyWidgetInfoModule",
       "ExpoBlueskyInstagramStoryModule"
-    ]
+    ],
+    "appDelegateSubscribers": ["EmojiFallbackAppDelegateSubscriber"]
   },
   "android": {
     "modules": [
       "expo.modules.blueskyswissarmy.applink.ExpoBlueskyAppLinkModule",
       "expo.modules.blueskyswissarmy.sharedprefs.ExpoBlueskySharedPrefsModule",
       "expo.modules.blueskyswissarmy.referrer.ExpoBlueskyReferrerModule",
+      "expo.modules.blueskyswissarmy.loadingindicator.WitchskyLoadingIndicatorModule",
       "expo.modules.blueskyswissarmy.visibilityview.ExpoBlueskyVisibilityViewModule",
       "expo.modules.blueskyswissarmy.platforminfo.ExpoPlatformInfoModule",
       "expo.modules.blueskyswissarmy.share.ExpoBlueskyShareModule",

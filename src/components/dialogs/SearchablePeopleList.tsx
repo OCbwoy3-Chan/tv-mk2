@@ -29,6 +29,7 @@ import {
   type ConvoWithDetails,
   parseConvoView,
 } from '#/components/dms/util'
+import {androidSelectionColors} from '#/components/forms/androidSelectionColors'
 import {useInteractionState} from '#/components/hooks/useInteractionState'
 import {MagnifyingGlass_Stroke2_Corner0_Rounded as Search} from '#/components/icons/MagnifyingGlass'
 import {TimesLarge_Stroke2_Corner0_Rounded as X} from '#/components/icons/Times'
@@ -697,6 +698,7 @@ function SearchInput({
       />
 
       <TextInput
+        {...androidSelectionColors(t.palette.primary_500)}
         ref={inputRef}
         placeholder={l`Search`}
         value={value}

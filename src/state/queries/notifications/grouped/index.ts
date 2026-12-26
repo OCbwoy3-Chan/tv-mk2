@@ -35,7 +35,6 @@ import {
   didOrHandleUriMatches,
   embedViewRecordToPostView,
   getEmbeddedPost,
-  useAutoPagination,
 } from '#/state/queries/util'
 import {useAppviewClient, useSession} from '#/state/session'
 import {useThreadgateHiddenReplyUris} from '#/state/threadgate-hidden-replies'
@@ -54,7 +53,7 @@ export type {
 type ProfileView = app.bsky.actor.defs.ProfileViewBasic
 type PostView = app.bsky.feed.defs.PostView
 
-const PAGE_SIZE = 30
+export const GROUPED_NOTIFICATIONS_PAGE_SIZE = 30
 
 const groupedNotificationsQueryKeyRoot = 'grouped-notifications'
 
@@ -150,8 +149,9 @@ export function useGroupedNotificationsQuery({
   enabled?: boolean
   /**
    * When set, overrides each notification's `isRead` with
-   * `indexedAt <= seenAt`. Useful when the screen has marked everything read
-   * but wants to keep showing what was new when it opened.
+   * `indexedAt < seenAt`, as the server does. Useful when the screen has
+   * marked everything read but wants to keep showing what was new when it
+   * opened.
    */
   seenAt?: Date
 }) {
@@ -166,7 +166,7 @@ export function useGroupedNotificationsQuery({
    */
   const seenAtMs = seenAt?.getTime()
 
-  const query = useInfiniteQuery({
+  return useInfiniteQuery({
     // Wait for moderation, so unmoderated rows never flash up
     enabled: enabled && !!moderationOpts,
     staleTime: STALE.INFINITY,
@@ -177,7 +177,7 @@ export function useGroupedNotificationsQuery({
         app.bsky.notification.getGroupedNotifications,
         {
           feed,
-          limit: PAGE_SIZE,
+          limit: GROUPED_NOTIFICATIONS_PAGE_SIZE,
           cursor: pageParam,
         },
       )
@@ -193,15 +193,6 @@ export function useGroupedNotificationsQuery({
       })
     },
   })
-
-  const itemCount =
-    query.data?.pages.reduce(
-      (count, page) => count + page.notifications.length,
-      0,
-    ) ?? 0
-  useAutoPagination(query, itemCount, PAGE_SIZE)
-
-  return query
 }
 
 type SelectArgs = NotificationModerationArgs & {
@@ -266,7 +257,7 @@ function selectNotification(
 ): NotificationView | undefined {
   const moderated = moderateNotification(notification, args)
   if (!moderated || args.seenAtMs === undefined) return moderated
-  const isRead = new Date(moderated.indexedAt).getTime() <= args.seenAtMs
+  const isRead = new Date(moderated.indexedAt).getTime() < args.seenAtMs
   return isRead === moderated.isRead ? moderated : {...moderated, isRead}
 }
 

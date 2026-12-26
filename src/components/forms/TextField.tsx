@@ -65,8 +65,7 @@ function getTabbableElements(container: HTMLElement) {
 }
 
 function focusTabSibling(from: HTMLElement, reverse: boolean) {
-  const root =
-    (from.closest('[role="dialog"]') as HTMLElement | null) ?? document.body
+  const root = from.closest<HTMLElement>('[role="dialog"]') ?? document.body
   const tabbables = getTabbableElements(root)
   const active = document.activeElement as HTMLElement | null
   let index = active ? tabbables.indexOf(active) : -1

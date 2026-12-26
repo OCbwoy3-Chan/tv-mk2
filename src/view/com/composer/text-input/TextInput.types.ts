@@ -23,6 +23,7 @@ export type TextInputRef = {
 
 export type TextInputProps = {
   ref: React.Ref<TextInputRef>
+  header?: React.ReactNode
   richtext: RichText
   bluemoji?: Record<string, BluemojiRef>
   bluemojiRepo?: string

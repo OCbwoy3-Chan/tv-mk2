@@ -1,4 +1,4 @@
-import {memo, useMemo, useState} from 'react'
+import {memo, useMemo, useRef, useState} from 'react'
 import {Text as RNText, View} from 'react-native'
 import {AtUri} from '@atproto/syntax'
 import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
@@ -41,14 +41,17 @@ import {useSession} from '#/state/session'
 import {type OnPostSuccessData} from '#/state/shell/composer'
 import {useMergedThreadgateHiddenReplies} from '#/state/threadgate-hidden-replies'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
+import {PostTopicCard} from '#/screens/PostThread/components/PostTopicCard'
 import {PostViewCount} from '#/screens/PostThread/components/PostViewCount'
 import {ThreadItemAnchorFollowButton} from '#/screens/PostThread/components/ThreadItemAnchorFollowButton'
 import {
   LINEAR_AVI_WIDTH,
   OUTER_SPACE,
+  READER_PART_PADDING,
   REPLY_LINE_WIDTH,
 } from '#/screens/PostThread/const'
-import {atoms as a, useTheme, web} from '#/alf'
+import {getReaderModeration} from '#/screens/PostThread/reader'
+import {atoms as a, tokens, useTheme, web} from '#/alf'
 import {Button} from '#/components/Button'
 import {DebugFieldDisplay} from '#/components/DebugFieldDisplay'
 import {CalendarClock_Stroke2_Corner0_Rounded as CalendarClockIcon} from '#/components/icons/Calendar'
@@ -62,6 +65,7 @@ import {type AppModerationCause} from '#/components/Pills'
 import {EditedLabel} from '#/components/Post/Edited'
 import {Embed, PostEmbedViewContext} from '#/components/Post/Embed'
 import {KnownLikers} from '#/components/Post/KnownLikers'
+import {PostTopic} from '#/components/Post/PostTopic'
 import {TranslatedPost} from '#/components/Post/Translated'
 import {useBridgedHtmlSegments} from '#/components/Post/useBridgedHtmlSegments'
 import {PostControls, PostControlsSkeleton} from '#/components/PostControls'
@@ -234,6 +238,9 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
   const feedItem = useFeedItemFeedback()
   const compactPosts = useCompactPosts()
   const isCompactPosts = !!compactPosts
+  // The first Reader block already includes its own top padding.
+  const authorGap = isCompactPosts ? tokens.space.sm : tokens.space.md
+  const readerInset = readerHeader ? READER_PART_PADDING : 0
   const avatarSize = isCompactPosts ? 34 : 42
   const sidePadding = isCompactPosts ? OUTER_SPACE - 2 : OUTER_SPACE
 
@@ -265,6 +272,10 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
   const nameStyle = useNameStyle(post.author.did)
   const isAllLowercaseDisplayName =
     displayName === displayName.toLowerCase() && /[a-z]/.test(displayName)
+  const topic =
+    record.topic && ax.features.enabled(Features.TopicsEnable)
+      ? record.topic.value
+      : undefined
   const isThreadAuthor = getThreadAuthor(post, record) === currentAccount?.did
 
   const likesMetricsDisplay = useLikesMetricsDisplay()
@@ -389,7 +400,12 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
               a.flex_row,
               hideDisplayNames ? a.align_center : a.align_start,
               isCompactPosts ? a.gap_sm : a.gap_md,
-              isCompactPosts ? a.pb_sm : a.pb_md,
+              {
+                paddingBottom:
+                  topic && !readerHeader
+                    ? tokens.space.sm
+                    : authorGap - readerInset,
+              },
             ]}>
             <View collapsable={false}>
               <PreviewableUserAvatar
@@ -482,12 +498,22 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
               />
             </View>
           </View>
-          {!readerHeader && (
+          {readerHeader ? (
+            <PostAlerts
+              modui={getReaderModeration(
+                moderation.ui('contentView'),
+                'author',
+              )}
+              view="compact"
+              style={isCompactPosts ? [a.pt_xs, a.pb_2xs] : [a.pt_2xs, a.pb_xs]}
+            />
+          ) : (
             <View style={[isCompactPosts ? a.pb_2xs : a.pb_sm]}>
               <ContentHider
                 modui={moderation.ui('contentView')}
                 ignoreMute
                 childContainerStyle={[isCompactPosts ? a.pt_2xs : a.pt_sm]}>
+                {topic && <PostTopic value={topic} />}
                 <PostAlerts
                   post={post}
                   modui={moderation.ui('contentView')}
@@ -538,6 +564,7 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
                 )}
                 <PostTags post={post} style={[a.pb_0]} />
               </ContentHider>
+              {topic && <PostTopicCard topic={topic} />}
               <>
                 <ExpandedPostDetails
                   post={item.value.post}
@@ -712,8 +739,40 @@ function ExpandedPostDetails({
     (via.length > VIA_MAX_LENGTH ||
       (viaMaxWidth !== undefined && widths.via > viaMaxWidth))
 
+  /*
+   * Only at very large font sizes, where the views and edited labels don't fit
+   * side by side even on their own line.
+   */
+  const wrapMetaItems = widths.available > 0 && widths.meta > widths.available
+
   function measure(part: keyof typeof widths, width: number) {
     setWidths(prev => (prev[part] === width ? prev : {...prev, [part]: width}))
+  }
+
+  const metaRowRef = useRef<React.ComponentRef<typeof View>>(null)
+  const editedRef = useRef<React.ComponentRef<typeof View>>(null)
+
+  /*
+   * The row's own width is capped at its parent's, so with an edited label the
+   * natural width comes from that label's right edge, which isn't. It's read
+   * from the row's onLayout because on web that only fires on size changes,
+   * and the label can move without resizing. Once the label has wrapped to a
+   * second line, keep the last value: the row wraps only while that is wider
+   * than the available space, and unwraps (and re-measures) by itself if the
+   * labels shrink.
+   */
+  function measureMetaRow(width: number) {
+    const row = metaRowRef.current
+    const edited = editedRef.current
+    if (!row || !edited) {
+      measure('meta', width)
+      return
+    }
+    edited.measureLayout(row, (x, y, editedWidth, editedHeight) => {
+      if (y < editedHeight) {
+        measure('meta', x + editedWidth)
+      }
+    })
   }
 
   const meta =
@@ -722,22 +781,32 @@ function ExpandedPostDetails({
         key="meta"
         style={[
           {maxWidth: '100%'},
-          wrapMeta && !wrapReply
+          (wrapMeta && !wrapReply) || wrapMetaItems
             ? {width: '100%'}
             : {marginLeft: hasMeta && !wrapMeta ? a.gap_md.gap : 0},
         ]}>
+        {/*
+         * Only wraps when it has a definite width. Yoga sizes a content-sized
+         * wrapping row to exactly its children's width, then a sub-pixel
+         * rounding difference can push the last child onto a second line.
+         */}
         <View
-          onLayout={e => measure('meta', e.nativeEvent.layout.width)}
+          ref={metaRowRef}
+          onLayout={e => measureMetaRow(e.nativeEvent.layout.width)}
           style={[
             a.flex_row,
-            a.flex_wrap,
             a.align_center,
             a.gap_md,
-            a.self_start,
-            {maxWidth: '100%'},
+            wrapMetaItems
+              ? [a.flex_wrap, {rowGap: a.gap_xs.gap}]
+              : a.self_start,
           ]}>
           {showViewCount && <PostViewCount key={post.uri} post={post} />}
-          {editedAt && <EditedLabel post={post} />}
+          {editedAt && (
+            <View ref={editedRef}>
+              <EditedLabel post={post} />
+            </View>
+          )}
         </View>
       </View>
     ) : null

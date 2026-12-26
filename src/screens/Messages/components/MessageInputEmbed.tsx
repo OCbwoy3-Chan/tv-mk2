@@ -25,7 +25,7 @@ import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {usePostQuery} from '#/state/queries/post'
 import {PostMeta} from '#/view/com/util/PostMeta'
-import {atoms as a, useTheme} from '#/alf'
+import {atoms as a, useTheme, web} from '#/alf'
 import {Button} from '#/components/Button'
 import * as ChatInvite from '#/components/dms/ChatInvite'
 import {TimesLarge_Stroke2_Corner0_Rounded as XIcon} from '#/components/icons/Times'
@@ -244,7 +244,7 @@ function MessageInputPostEmbed({
             a.mt_sm,
             a.mx_sm,
           ]}>
-          <View style={[a.flex_1, a.flex_row, a.gap_sm]}>
+          <View style={[a.flex_1, a.flex_row, a.gap_sm, web(a.z_20)]}>
             <PostMeta
               showAvatar
               author={post.author}

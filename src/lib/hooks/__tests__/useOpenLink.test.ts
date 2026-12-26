@@ -5,6 +5,7 @@ import {act, renderHook} from '@testing-library/react-native'
 
 import {useOpenLink} from '#/lib/hooks/useOpenLink'
 import {createProxiedUrl} from '#/lib/strings/url-helpers'
+import {useGoLinksEnabled} from '#/state/preferences/go-links-enabled'
 import {useInAppBrowser} from '#/state/preferences/in-app-browser'
 
 const mockMetric = jest.fn()
@@ -21,6 +22,10 @@ jest.mock('expo-web-browser', () => ({
   openBrowserAsync: jest.fn(),
   WebBrowserPresentationStyle: {FULL_SCREEN: 'fullScreen'},
   WebBrowserResultType: {CANCEL: 'cancel'},
+}))
+
+jest.mock('#/state/preferences/go-links-enabled', () => ({
+  useGoLinksEnabled: jest.fn(),
 }))
 
 jest.mock('#/state/preferences/in-app-browser', () => ({
@@ -74,6 +79,7 @@ beforeEach(() => {
   jest.clearAllMocks()
   mockWithinDialog = false
   mockIsNative = true
+  jest.mocked(useGoLinksEnabled).mockReturnValue(true)
   jest.mocked(useInAppBrowser).mockReturnValue(true)
   jest.mocked(AppLink.tryOpen).mockResolvedValue(false)
   jest.mocked(WebBrowser.openBrowserAsync).mockResolvedValue({
@@ -95,6 +101,15 @@ it('leaves callers that have not opted in on the existing browser flow', async (
     url,
     expect.anything(),
   )
+})
+
+it('opens the original URL after a link warning when redirects are off', async () => {
+  jest.mocked(useGoLinksEnabled).mockReturnValue(false)
+  jest.mocked(useInAppBrowser).mockReturnValue(false)
+  const openLink = renderOpenLink()
+  await openLink(url, undefined, true)
+
+  expect(Linking.openURL).toHaveBeenCalledWith(url)
 })
 
 it('stops after a successful handoff, before consent and proxy rewriting', async () => {

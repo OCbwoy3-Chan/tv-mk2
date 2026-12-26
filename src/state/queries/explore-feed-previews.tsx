@@ -20,6 +20,7 @@ import {
 import {cleanError} from '#/lib/strings/errors'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {STALE} from '#/state/queries'
+import {useExploreAppView} from '#/state/queries/explore-appview'
 import {
   type FeedPostSlice,
   type FeedPostSliceItem,
@@ -30,7 +31,6 @@ import {
   embedViewRecordToPostView,
   getEmbeddedPost,
 } from '#/state/queries/util'
-import {useAppviewClient} from '#/state/session'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 
@@ -109,7 +109,7 @@ export type FeedPreviewItem =
   | {
       type: 'preview:sliceViewFullThread'
       key: string
-      uri: string
+      root: FeedPostSliceItem
     }
 
 export function useFeedPreviews(
@@ -126,7 +126,7 @@ export function useFeedPreviews(
 
   const uris = feeds.map(feed => feed.uri)
   const {_} = useLingui()
-  const client = useAppviewClient()
+  const {request, appViewKey} = useExploreAppView()
   const queryClient = useQueryClient()
   const {data: preferences} = usePreferencesQuery()
   const userInterests = aggregateUserInterests(preferences)
@@ -146,23 +146,21 @@ export function useFeedPreviews(
   const query = useInfiniteQuery({
     enabled,
     staleTime: STALE.MINUTES.THREE,
-    queryKey: RQKEY(uris),
+    queryKey: [...RQKEY(uris), ...appViewKey],
     queryFn: async ({pageParam, signal}) => {
       const feed = feeds[pageParam]
       return queryClient.fetchQuery({
-        queryKey: FEED_RQKEY(feed.uri),
+        queryKey: [...FEED_RQKEY(feed.uri), ...appViewKey],
         staleTime: STALE.MINUTES.THREE,
         gcTime: STALE.MINUTES.THREE,
         queryFn: async () => {
-          const api = new CustomFeedAPI({
-            client,
-            feedParams: {feed: feed.uri},
-            userInterests,
-          })
-          const data = await api.fetch({
-            cursor: undefined,
-            limit: LIMIT,
-            signal,
+          const data = await request((client, fallback) => {
+            const api = new CustomFeedAPI({
+              client,
+              feedParams: {feed: feed.uri},
+              userInterests: fallback ? undefined : userInterests,
+            })
+            return api.fetch({cursor: undefined, limit: LIMIT, signal})
           })
           return {
             feed,
@@ -277,7 +275,7 @@ export function useFeedPreviews(
                 slices.push({
                   type: 'preview:sliceViewFullThread',
                   key: slice._reactKey + '-viewFullThread',
-                  uri: slice.items[0].uri,
+                  root: slice.items[0],
                 })
                 slices.push({
                   type: 'preview:sliceItem',

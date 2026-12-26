@@ -10,6 +10,7 @@ import {
   View,
   type ViewStyle,
 } from 'react-native'
+import Animated from 'react-native-reanimated'
 import {Image} from 'expo-image'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
@@ -23,6 +24,13 @@ import {type ComposerImage, cropImage} from '#/state/gallery'
 import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {atoms as a, tokens, useTheme} from '#/alf'
 import {Admonition} from '#/components/Admonition'
+import {ImageDrag} from '#/components/Composer/ImageDrag'
+import {
+  type ImageDragProps,
+  MAX_COLUMNS,
+  useImageDragStyle,
+  useImageLayout,
+} from '#/components/Composer/ImageDrag/shared'
 import * as Dialog from '#/components/Dialog'
 import {Check_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Check'
 import {Pencil_Stroke2_Corner0_Rounded as PencilIcon} from '#/components/icons/Pencil'
@@ -71,11 +79,12 @@ interface GalleryInnerProps extends GalleryProps {
 
 const GalleryInner = ({images, containerInfo, dispatch}: GalleryInnerProps) => {
   const {isMobile} = useWebMediaQueries()
+  const {tiles, drag, slots} = useImageLayout(images)
 
   const {altTextControlStyle, imageControlsStyle, imageStyle} = useMemo(() => {
     // Cap columns at 4 so tiles stay tappable when MAX_GALLERY_IMAGES is high;
     // n > 4 wraps to multiple rows via flexWrap on the gallery container.
-    const columns = Math.min(images.length, 4)
+    const columns = Math.min(images.length, MAX_COLUMNS)
     const side =
       images.length === 1
         ? 250
@@ -110,11 +119,28 @@ const GalleryInner = ({images, containerInfo, dispatch}: GalleryInnerProps) => {
   return images.length !== 0 ? (
     <>
       <View testID="selectedPhotosView" style={styles.gallery}>
-        {images.map(image => {
+        {tiles.map(({image, index}, layoutIndex) => {
           return (
             <GalleryItem
               key={image.source.id}
               image={image}
+              reorder={{
+                drag,
+                slots,
+                layoutIndex,
+                index,
+                count: images.length,
+                step: imageStyle.width + IMAGE_GAP,
+                onMove: to => {
+                  const target = images[to]
+                  if (!target || to === index) return
+                  dispatch({
+                    type: 'embed_move_image',
+                    id: image.source.id,
+                    targetId: target.source.id,
+                  })
+                },
+              }}
               altTextControlStyle={altTextControlStyle}
               imageControlsStyle={imageControlsStyle}
               imageStyle={imageStyle}
@@ -141,6 +167,7 @@ const GalleryInner = ({images, containerInfo, dispatch}: GalleryInnerProps) => {
 }
 
 type GalleryItemProps = {
+  reorder: Omit<ImageDragProps, 'onPress'>
   image: ComposerImage
   altTextControlStyle?: ViewStyle
   imageControlsStyle?: ViewStyle
@@ -151,6 +178,7 @@ type GalleryItemProps = {
 
 const GalleryItem = ({
   image,
+  reorder,
   altTextControlStyle,
   imageControlsStyle,
   imageStyle,
@@ -194,13 +222,14 @@ const GalleryItem = ({
     altTextControl.open()
   }
   useRegisterAltTextEditor(imageAltTextKey(image.source.id), onAltTextEdit)
+  const dragStyle = useImageDragStyle(reorder)
 
   return (
-    <View
+    <Animated.View
       ref={altBtnRef}
       // the alt text sheet zooms out of this view, so Fabric mustn't flatten it
       collapsable={false}
-      style={imageStyle}
+      style={[imageStyle, dragStyle]}
       // Fixes ALT and icons appearing with half opacity when the post is inactive
       renderToHardwareTextureAndroid>
       <TouchableOpacity
@@ -254,14 +283,6 @@ const GalleryItem = ({
           <TimesIcon width={16} style={{color: colors.white}} />
         </TouchableOpacity>
       </View>
-      <TouchableOpacity
-        accessibilityRole="button"
-        accessibilityLabel={_(msg`Add alt text`)}
-        accessibilityHint=""
-        onPress={onAltTextEdit}
-        style={styles.altTextHiddenRegion}
-      />
-
       <Image
         testID="selectedPhotoImage"
         style={[styles.image, imageStyle]}
@@ -277,6 +298,7 @@ const GalleryItem = ({
       />
 
       <MediaInsetBorder />
+      <ImageDrag {...reorder} onPress={onAltTextEdit} />
 
       <ImageAltTextDialog
         control={altTextControl}
@@ -290,7 +312,7 @@ const GalleryItem = ({
         image={image}
         onChange={onChange}
       />
-    </View>
+    </Animated.View>
   )
 }
 
@@ -337,13 +359,5 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     letterSpacing: 1,
-  },
-  altTextHiddenRegion: {
-    position: 'absolute',
-    left: 4,
-    right: 4,
-    bottom: 4,
-    top: 30,
-    zIndex: 1,
   },
 })

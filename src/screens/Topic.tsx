@@ -1,107 +1,39 @@
-import {useCallback, useMemo, useState} from 'react'
-import {type ListRenderItemInfo, View} from 'react-native'
+import {useState} from 'react'
+import {View} from 'react-native'
 import {useLingui} from '@lingui/react/macro'
-import {type NativeStackScreenProps} from '@react-navigation/native-stack'
 
 import {HITSLOP_10} from '#/lib/constants'
-import {useInitialNumToRender} from '#/lib/hooks/useInitialNumToRender'
-import {usePostViewTracking} from '#/lib/hooks/usePostViewTracking'
-import {type CommonNavigatorParams} from '#/lib/routes/types'
+import {makeTopicLink} from '#/lib/routes/links'
 import {shareUrl} from '#/lib/sharing'
-import {cleanError} from '#/lib/strings/errors'
 import {enforceLen} from '#/lib/strings/helpers'
-import {
-  getActiveAppViewPreset,
-  useCustomAppViewDid,
-  useCustomAppViewUrl,
-} from '#/state/preferences/custom-appview-did'
 import {useDisableInfiniteScroll} from '#/state/preferences/disable-infinite-scroll'
 import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
 import {useSearchPostsV2Query} from '#/state/queries/search-posts-v2'
 import {Pager} from '#/view/com/pager/Pager'
 import {TabBar} from '#/view/com/pager/TabBar'
-import {Post} from '#/view/com/post/Post'
-import {List} from '#/view/com/util/List'
-import {BlackskyTopic} from '#/screens/BlackskyTopic'
 import {atoms as a, web} from '#/alf'
 import {Button, ButtonIcon} from '#/components/Button'
 import {ArrowOutOfBoxModified_Stroke2_Corner2_Rounded as Share} from '#/components/icons/ArrowOutOfBox'
 import * as Layout from '#/components/Layout'
-import {ListFooter, ListMaybePlaceholder} from '#/components/Lists'
-import {usePaginatedList} from '#/components/Pagination'
-import {type app} from '#/lexicons'
+import {TopicPostList} from '#/components/Post/TopicPostList'
 
-const renderItem = ({
-  item,
-}: ListRenderItemInfo<app.bsky.feed.defs.PostView>) => {
-  return <Post post={item} />
-}
-
-const keyExtractor = (item: app.bsky.feed.defs.PostView, index: number) => {
-  return `${item.uri}-${index}`
-}
-
-export default function TopicScreen(
-  props: NativeStackScreenProps<CommonNavigatorParams, 'Topic'>,
-) {
-  const [did] = useCustomAppViewDid()
-  const [url] = useCustomAppViewUrl()
-  const {topic} = props.route.params
-  if (getActiveAppViewPreset(did, url) === 'blacksky' && /^\d+$/.test(topic)) {
-    return <BlackskyTopic key={topic} topicId={topic} />
-  }
-  return <SearchTopicScreen {...props} />
-}
-
-function SearchTopicScreen({
-  route,
-}: NativeStackScreenProps<CommonNavigatorParams, 'Topic'>) {
-  const {topic} = route.params
+/** Keep existing topic links usable when native topic feeds are disabled. */
+export function SearchTopicScreen({topic}: {topic: string}) {
   const {t: l} = useLingui()
-
   const enableSquareButtons = useEnableSquareButtons()
-
-  const headerTitle = useMemo(() => {
-    return enforceLen(decodeURIComponent(topic), 24, true, 'middle')
-  }, [topic])
-
-  const onShare = useCallback(() => {
-    const url = new URL('https://tenna.party')
-    url.pathname = `/topic/${topic}`
-    void shareUrl(url.toString())
-  }, [topic])
-
-  const [activeTab, setActiveTab] = useState(0)
-
-  const onPageSelected = (index: number) => {
-    setActiveTab(index)
+  const headerTitle = enforceLen(topic, 24, true, 'middle')
+  const onShare = () => {
+    void shareUrl(
+      new URL(makeTopicLink(topic), 'https://tenna.party').toString(),
+    )
   }
-
-  const sections = useMemo(() => {
-    return [
-      {
-        title: l`Top`,
-        component: (
-          <TopicScreenTab topic={topic} sort="top" active={activeTab === 0} />
-        ),
-      },
-      {
-        title: l`Latest`,
-        component: (
-          <TopicScreenTab
-            topic={topic}
-            sort="latest"
-            active={activeTab === 1}
-          />
-        ),
-      },
-    ]
-  }, [l, topic, activeTab])
+  const [activeTab, setActiveTab] = useState(0)
+  const sections = [l`Top`, l`Latest`]
 
   return (
     <Layout.Screen>
       <Pager
-        onPageSelected={onPageSelected}
+        onPageSelected={setActiveTab}
         renderTabBar={props => (
           <Layout.Center style={[a.z_10, web([a.sticky, {top: 0}])]}>
             <Layout.Header.Outer noBottomBorder>
@@ -123,13 +55,20 @@ function SearchTopicScreen({
                 </Button>
               </Layout.Header.Slot>
             </Layout.Header.Outer>
-            <TabBar items={sections.map(section => section.title)} {...props} />
+            <TabBar items={sections} {...props} />
           </Layout.Center>
         )}
         initialPage={0}>
-        {sections.map((section, i) => (
-          <View key={i}>{section.component}</View>
-        ))}
+        <View>
+          <TopicScreenTab topic={topic} sort="top" active={activeTab === 0} />
+        </View>
+        <View>
+          <TopicScreenTab
+            topic={topic}
+            sort="latest"
+            active={activeTab === 1}
+          />
+        </View>
       </Pager>
     </Layout.Screen>
   )
@@ -144,92 +83,12 @@ function TopicScreenTab({
   sort: 'top' | 'latest'
   active: boolean
 }) {
-  const {t: l} = useLingui()
-  const initialNumToRender = useInitialNumToRender()
-  const [isPTR, setIsPTR] = useState(false)
-  const trackPostView = usePostViewTracking('Topic')
-
   const paginated = useDisableInfiniteScroll()
-  const resultQuery = useSearchPostsV2Query({
+  const results = useSearchPostsV2Query({
     paginated,
-    query: decodeURIComponent(topic),
+    query: topic,
     sort,
     enabled: active,
   })
-  const pagination = usePaginatedList(resultQuery, paginated)
-  const {
-    data,
-    isFetched,
-    isFetchingNextPage,
-    isLoading,
-    isError,
-    error,
-    fetchNextPage,
-    hasNextPage,
-  } = resultQuery
-  const refetch = pagination.refresh
-
-  const posts = useMemo(() => {
-    return data?.pages.flatMap(page => page.posts) || []
-  }, [data])
-
-  const onRefresh = useCallback(async () => {
-    setIsPTR(true)
-    await refetch()
-    setIsPTR(false)
-  }, [refetch])
-
-  const onEndReached = useCallback(() => {
-    if (isFetchingNextPage || !hasNextPage || error) return
-    void fetchNextPage()
-  }, [isFetchingNextPage, hasNextPage, error, fetchNextPage])
-
-  return (
-    <>
-      {posts.length < 1 && !paginated ? (
-        <ListMaybePlaceholder
-          isLoading={isLoading || !isFetched}
-          isError={isError}
-          onRetry={refetch}
-          emptyType="results"
-          emptyMessage={l`We couldn't find any results for that topic.`}
-        />
-      ) : (
-        <List
-          key={pagination.key}
-          ref={pagination.ref}
-          ListHeaderComponent={pagination.header}
-          ListEmptyComponent={
-            <ListMaybePlaceholder
-              isLoading={isLoading || !isFetched}
-              isError={isError}
-              onRetry={refetch}
-              emptyType="results"
-              emptyMessage={l`We couldn't find any results for that topic.`}
-            />
-          }
-          data={posts}
-          renderItem={renderItem}
-          keyExtractor={keyExtractor}
-          refreshing={isPTR}
-          onRefresh={() => void onRefresh()}
-          onEndReached={paginated ? undefined : onEndReached}
-          onEndReachedThreshold={4}
-          onItemSeen={trackPostView}
-          desktopFixedHeight
-          ListFooterComponent={
-            pagination.footer ?? (
-              <ListFooter
-                isFetchingNextPage={isFetchingNextPage}
-                error={cleanError(error)}
-                onRetry={fetchNextPage}
-              />
-            )
-          }
-          initialNumToRender={initialNumToRender}
-          windowSize={11}
-        />
-      )}
-    </>
-  )
+  return <TopicPostList results={results} paginated={paginated} />
 }

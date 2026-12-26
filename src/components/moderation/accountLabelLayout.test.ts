@@ -30,7 +30,7 @@ it('fits interleaved labels with one avatar per source and no counter', () => {
 
 it('shows both sources for +2 when one is also visible inline', () => {
   expect(
-    layout(110, [
+    layout(103, [
       ['a', 300],
       ['b', 300],
       ['a', 30],
@@ -45,7 +45,7 @@ it('shows both sources for +2 when one is also visible inline', () => {
 
 it('repeats the avatar for +1 when the hidden label has the same source', () => {
   expect(
-    layout(103, [
+    layout(96, [
       ['a', 30],
       ['a', 300],
     ]),

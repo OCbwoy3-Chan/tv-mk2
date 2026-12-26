@@ -13,12 +13,9 @@ export const defaultFeatureGates = {
   [Features.AtmosphereScreenEnable]: false,
   
   [Features.PostViewCountsEnable]: true,
-  [Features.PostEditingEnable]: true,
-  [Features.PostEditingNuxEnable]: true,
   [Features.ShareDestinationsEnable]: true,
   [Features.PostImageEnable]: true,
   [Features.WebAppQrCardEnable]: true,
-  [Features.PostAtmosphereEmbedEnable]: true,
 
   // why is this even a thing
   // [Features.StarterPacksConfig]: Object.freeze({

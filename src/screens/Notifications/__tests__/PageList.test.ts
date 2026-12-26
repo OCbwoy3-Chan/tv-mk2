@@ -6,6 +6,7 @@ import {type NotificationView} from '#/state/queries/notifications/grouped/types
 import {Root} from '#/screens/Notifications/components/NotificationItem/Item/Root'
 import {
   buildRows,
+  followsSameAuthor,
   getPlaceholderRow,
 } from '#/screens/Notifications/components/PageList'
 
@@ -60,6 +61,39 @@ describe('buildRows', () => {
   function notification(id: string, indexedAt: string, isRead = true) {
     return {id, type: 'like', indexedAt, isRead} as unknown as NotificationView
   }
+
+  it('quiets consecutive post authors across kinds but not other rows or sections', () => {
+    function post(
+      type: 'reply' | 'mention' | 'quote',
+      did: string,
+      indexedAt = today,
+    ) {
+      return {type, indexedAt, post: {author: {did}}} as NotificationView
+    }
+    const rows = buildRows(
+      [
+        post('reply', 'alice'),
+        post('quote', 'alice'),
+        post('mention', 'alice'),
+        post('reply', 'bob'),
+        notification('like', today),
+        post('reply', 'bob'),
+        post('reply', 'bob', lastYear),
+      ],
+      'all',
+    )
+    expect(rows.map((_, index) => followsSameAuthor(rows, index))).toEqual([
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ])
+  })
 
   function layout(notifications: NotificationView[]) {
     return buildRows(notifications, 'all').map(row =>

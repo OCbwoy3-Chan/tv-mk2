@@ -46,6 +46,7 @@ import {PageText_Stroke2_Corner0_Rounded as PageTextIcon} from '#/components/ico
 import {Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
 import {useDevMode} from '#/storage/hooks/dev-mode'
+import {LongPressDelay} from './components/LongPressDelay'
 import {RunesScreenLayout} from './components/RunesScreenLayout'
 
 export function RunesExtraSettingsScreen() {
@@ -113,6 +114,7 @@ export function RunesExtraSettingsScreen() {
           <Toggle.Platform />
         </SettingsList.Item>
       </Toggle.Item>
+      <LongPressDelay />
       <Toggle.Item
         name="auto_like_on_repost"
         label={l`Auto-like what you repost`}

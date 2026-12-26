@@ -17,6 +17,7 @@ export function AvatarStack({
   backgroundColor,
   borderWidth = 1,
   overlap,
+  lastOnTop = false,
 }: {
   profiles: bsky.profile.AnyProfileView[]
   size?: number
@@ -24,6 +25,8 @@ export function AvatarStack({
   backgroundColor?: string
   borderWidth?: number
   overlap?: number
+  /** Stacks each avatar over the one before it, instead of under. */
+  lastOnTop?: boolean
 }) {
   const translation = overlap ?? size / 3
   const t = useTheme()
@@ -69,7 +72,7 @@ export function AvatarStack({
                 size > 32 ? 8 : 3,
                 999,
               ),
-              zIndex: 3 - i,
+              zIndex: lastOnTop ? i : 3 - i,
             },
           ]}>
           {item.profile && (

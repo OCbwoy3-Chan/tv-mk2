@@ -99,6 +99,7 @@ export function threadPost({
 
 export function readMore({
   depth,
+  indent,
   repliesUnhydrated,
   skippedIndentIndices,
   postData,
@@ -117,6 +118,7 @@ export function readMore({
     key: `readMore:${postData.uri}`,
     href,
     moreReplies: repliesUnhydrated,
+    indent,
     depth,
     skippedIndentIndices,
   }

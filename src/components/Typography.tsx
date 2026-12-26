@@ -4,7 +4,6 @@ import {LinearGradient} from 'expo-linear-gradient'
 import MaskedView from '@react-native-masked-view/masked-view'
 import createEmojiRegex from 'emoji-regex'
 
-import {logger} from '#/logger'
 import {UITextView} from '#/platform/ui-text-view'
 import {GradientName} from '#/screens/Settings/Deltas/Decorations/components/GradientName'
 import {
@@ -19,7 +18,6 @@ import {
   web,
 } from '#/alf'
 import {
-  childHasEmoji,
   normalizeTextStyles,
   renderChildrenWithEmoji,
   type TextProps,
@@ -83,15 +81,6 @@ export function Text({
     s.fontStyle = 'normal'
   }
 
-  if (__DEV__) {
-    if (!emoji && childHasEmoji(children)) {
-      logger.warn(
-        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions, @typescript-eslint/no-base-to-string
-        `Text: emoji detected but emoji not enabled: "${children}"\n\nPlease add <Text emoji />'`,
-      )
-    }
-  }
-
   const shared = {
     uiTextView: true,
     selectable,
@@ -112,7 +101,7 @@ export function Text({
     children,
     shared,
     emoji ?? false,
-    !!emoji && (Boolean(gradient) || 'backgroundImage' in s),
+    Boolean(gradient) || 'backgroundImage' in s,
   )
 
   if (

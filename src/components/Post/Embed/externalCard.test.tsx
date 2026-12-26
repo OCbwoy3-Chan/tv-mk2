@@ -50,12 +50,12 @@ jest.mock('#/view/com/util/PostMeta', () => ({}))
 jest.mock('#/screens/PostThread/components/ThreadItemPostNumber', () => ({}))
 jest.mock('#/analytics', () => ({
   useAnalytics: () => ({
-    features: {enabled: () => false, PostAtmosphereEmbedEnable: ''},
+    features: {enabled: () => false, AtmosphereScreenEnable: ''},
   }),
 }))
-jest.mock('./AtmosphereEmbed', () => ({
-  AtmosphereEmbed: () => null,
-  getAtmosphereEmbedContent: () => undefined,
+jest.mock('#/components/atmosphere/AtmospherePostEmbed', () => ({
+  AtmospherePostEmbed: () => null,
+  getAtmospherePostEmbedContent: () => undefined,
 }))
 jest.mock('./ChatInviteEmbed', () => ({}))
 jest.mock('./ExternalEmbed', () => ({}))
