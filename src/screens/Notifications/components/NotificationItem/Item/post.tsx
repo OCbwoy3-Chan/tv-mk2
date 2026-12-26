@@ -345,6 +345,7 @@ function ReplyContextPost({
   const previewNode =
     record && hasText && !isHidden ? (
       <RichText
+        enableToneIndicators
         value={
           new RichTextAPI({
             text: flattenLines(record.text),
@@ -496,6 +497,7 @@ export function PostBody({
         // Keeps "Show more" right under the text, without the hider's gap
         <View>
           <RichText
+            enableToneIndicators
             enableTags
             value={richText}
             authorHandle={post.author.handle}

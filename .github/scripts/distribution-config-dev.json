@@ -8,7 +8,7 @@
     }
   },
   "app": {
-    "name": "tenna.party",
+    "name": "tenna.party (development)",
     "bundleIdentifier": "party.tenna.dev",
     "developerName": "Kris",
     "localizedDescription": "IF YOU SEE THIS, THE CI IS BROKEN! FUCK GITHUB!",

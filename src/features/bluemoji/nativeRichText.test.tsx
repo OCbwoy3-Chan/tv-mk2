@@ -6,6 +6,10 @@ import {item} from '#/features/bluemoji/__tests__/fixtures'
 import {detectBluemojiFacets} from '#/features/bluemoji/util'
 
 jest.unmock('multiformats/cid')
+jest.mock('#/deltas/feat/ToneIndicator', () => ({ToneIndicator: () => null}))
+jest.mock('#/deltas/preferences', () => ({
+  useDeltasPreferences: () => ({showToneIndicators: true}),
+}))
 jest.mock('#/env', () => ({IS_NATIVE: true}))
 jest.mock('#/alf', () => ({
   atoms: {text_sm: {fontSize: 14}},

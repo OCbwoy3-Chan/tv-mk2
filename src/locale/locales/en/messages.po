@@ -200,6 +200,11 @@ msgstr "{0, plural, one {# label applied to your post} other {# labels applied t
 msgid "{0, plural, one {# label applied} other {# labels applied}}"
 msgstr "{0, plural, one {# label applied} other {# labels applied}}"
 
+#. placeholder {0}: causes.length
+#: src/components/moderation/ModerationLabels.tsx:112
+msgid "{0, plural, one {# label} other {# labels}}"
+msgstr "{0, plural, one {# label} other {# labels}}"
+
 #. placeholder {0}: headerPost.likeCount
 #: src/screens/Post/PostLikedBy.tsx:31
 msgid "{0, plural, one {# like} other {# likes}}"
@@ -778,6 +783,10 @@ msgstr "{count, plural, one {Show # new post} other {Show # new posts}}"
 msgid "{count, plural, other {#+ requests to join}}"
 msgstr "{count, plural, other {#+ requests to join}}"
 
+#: src/components/moderation/ModerationLabels.tsx:173
+msgid "{count}, including warnings"
+msgstr "{count}, including warnings"
+
 #: src/components/dms/DateDivider.tsx:61
 msgid "{date} at {time}"
 msgstr "{date} at {time}"
@@ -1346,6 +1355,10 @@ msgstr "+{0}"
 msgid "+{computedTotal}"
 msgstr ""
 
+#: src/components/moderation/ModerationLabels.tsx:163
+msgid "+{hiddenCount}"
+msgstr "+{hiddenCount}"
+
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/web-controls/VideoControls.tsx:571
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/web-controls/VideoControls.tsx:669
 msgid "+5"
@@ -1863,6 +1876,11 @@ msgstr ""
 msgctxt "moderation-inbox-setting"
 msgid "Account labeling notifications"
 msgstr "Account labeling notifications"
+
+#. placeholder {0}: summary.join(', ')
+#: src/components/moderation/ModerationLabels.tsx:228
+msgid "Account labels: {0}"
+msgstr "Account labels: {0}"
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:783
 #: src/view/com/profile/ProfileMenu.tsx:243
@@ -2405,6 +2423,10 @@ msgstr ""
 #: src/screens/Moderation/index.tsx:513
 msgid "Advanced"
 msgstr ""
+
+#: src/deltas/feat/toneIndicators.ts:4
+msgid "affectionate"
+msgstr "affectionate"
 
 #: src/components/ageAssurance/AgeAssuranceBadge.tsx:45
 msgid "Age Assurance"
@@ -4643,6 +4665,10 @@ msgstr ""
 msgid "Click to retry failed message"
 msgstr ""
 
+#: src/deltas/feat/toneIndicators.ts:6
+msgid "clickbait"
+msgstr "clickbait"
+
 #. Visible label of the button that dismisses the GIF picker error dialog.
 #: src/ageAssurance/components/RedirectOverlay.tsx:268
 #: src/ageAssurance/components/RedirectOverlay.tsx:274
@@ -5326,6 +5352,10 @@ msgstr ""
 #: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:202
 msgid "Copy URI"
 msgstr "Copy URI"
+
+#: src/deltas/feat/toneIndicators.ts:5
+msgid "copypasta"
+msgstr "copypasta"
 
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:41
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:108
@@ -7914,6 +7944,10 @@ msgstr ""
 msgid "Failed to verify handle. Please try again."
 msgstr ""
 
+#: src/deltas/feat/toneIndicators.ts:7
+msgid "fake"
+msgstr "fake"
+
 #: src/components/moderation/ReportDialog/utils/useReportOptions.ts:47
 msgid "Fake account or bot"
 msgstr ""
@@ -8679,6 +8713,15 @@ msgstr "Generate new invite link"
 msgid "Generate new link"
 msgstr "Generate new link"
 
+#: src/deltas/feat/toneIndicators.ts:8
+#: src/deltas/feat/toneIndicators.ts:9
+msgid "genuine"
+msgstr "genuine"
+
+#: src/deltas/feat/toneIndicators.ts:10
+msgid "genuine question"
+msgstr "genuine question"
+
 #: src/screens/Profile/components/GermButton.tsx:88
 #: src/screens/Profile/components/GermButton.tsx:265
 msgid "Germ DM"
@@ -9076,6 +9119,14 @@ msgstr "Guests will see that it's cancelled. Their responses stay, and you can r
 msgid "Hacking or system attacks"
 msgstr ""
 
+#: src/screens/Settings/Deltas/index.tsx:56
+msgid "Haha... it's... colder than I thought."
+msgstr "Haha... it's... colder than I thought."
+
+#: src/deltas/feat/toneIndicators.ts:11
+msgid "half joking"
+msgstr "half joking"
+
 #: src/state/shell/progress-guide.tsx:219
 #: src/state/shell/progress-guide.tsx:229
 msgid "Half way there!"
@@ -9467,6 +9518,10 @@ msgstr ""
 #: src/view/com/composer/event/EventEditor.tsx:232
 msgid "Hybrid"
 msgstr "Hybrid"
+
+#: src/deltas/feat/toneIndicators.ts:12
+msgid "hyperbole"
+msgstr "hyperbole"
 
 #: src/components/contacts/screens/GetContacts.tsx:269
 msgid "I consent to Bluesky using my contacts for mutual friend discovery and to retain hashed data for matching until I opt out."
@@ -10230,9 +10285,18 @@ msgstr ""
 msgid "Labels can be added when editing a post, but not removed."
 msgstr "Labels can be added when editing a post, but not removed."
 
+#: src/components/moderation/LabelsDialog.tsx:71
+#: src/components/moderation/LabelsDialog.tsx:86
+msgid "Labels on this account"
+msgstr "Labels on this account"
+
 #: src/components/moderation/LabelsOnMeDialog.tsx:78
 msgid "Labels on your account"
 msgstr ""
+
+#: src/components/moderation/LabelsDialog.tsx:176
+msgid "Labels you applied"
+msgstr "Labels you applied"
 
 #: src/components/Gallery/Storybook.tsx:215
 msgid "Landscape frame"
@@ -11044,6 +11108,11 @@ msgstr "Love GIFs"
 msgid "Luna"
 msgstr "Luna"
 
+#: src/deltas/feat/toneIndicators.ts:15
+#: src/deltas/feat/toneIndicators.ts:16
+msgid "lyrics"
+msgstr "lyrics"
+
 #: src/components/dialogs/EmailDialog/index.tsx:42
 msgid "Make adjustments to email settings for your account"
 msgstr ""
@@ -11145,6 +11214,10 @@ msgstr "Marked all chats as read"
 #: src/view/shell/bottom-bar/BottomBar.tsx:534
 msgid "Marked all requests as read"
 msgstr "Marked all requests as read"
+
+#: src/view/com/composer/Composer.tsx:2118
+msgid "Masked mentions might not send push notifications or appear in the mentioned user's notifications."
+msgstr "Masked mentions might not send push notifications or appear in the mentioned user's notifications."
 
 #: src/components/dialogs/EmailDialog/screens/VerificationReminder.tsx:90
 #: src/components/dialogs/EmailDialog/screens/VerificationReminder.tsx:97
@@ -11815,6 +11888,15 @@ msgstr ""
 msgid "Need to report a copyright violation, legal request, or regulatory compliance issue?"
 msgstr ""
 
+#: src/deltas/feat/toneIndicators.ts:23
+#: src/deltas/feat/toneIndicators.ts:24
+msgid "negative connotation"
+msgstr "negative connotation"
+
+#: src/deltas/feat/toneIndicators.ts:25
+msgid "neutral connotation"
+msgstr "neutral connotation"
+
 #: src/screens/Settings/components/ChangeHandleDialog.tsx:593
 msgid "Nevermind, create a handle for me"
 msgstr ""
@@ -12386,9 +12468,17 @@ msgstr ""
 msgid "Nobody has reposted this yet. Maybe you should be the first!"
 msgstr ""
 
+#: src/deltas/feat/toneIndicators.ts:22
+msgid "nobody here"
+msgstr "nobody here"
+
 #: src/screens/StarterPack/Wizard/StepProfiles.tsx:113
 msgid "Nobody was found. Try searching for someone else."
 msgstr ""
+
+#: src/screens/Settings/Deltas/index.tsx:56
+msgid "Noelle"
+msgstr "Noelle"
 
 #: src/deltas/feat/avatarDecorations/nameGradients.ts:215
 msgid "Non-binary"
@@ -12397,6 +12487,11 @@ msgstr "Non-binary"
 #: src/components/moderation/ReportDialog/utils/useReportOptions.ts:78
 msgid "Non-consensual intimate imagery"
 msgstr ""
+
+#: src/deltas/feat/toneIndicators.ts:44
+#: src/deltas/feat/toneIndicators.ts:45
+msgid "non-sexual intent"
+msgstr "non-sexual intent"
 
 #: src/lib/moderation/useGlobalLabelStrings.ts:37
 msgid "Non-sexual Nudity"
@@ -12425,6 +12520,10 @@ msgstr "None of these words"
 msgid "Normal"
 msgstr "Normal"
 
+#: src/deltas/feat/toneIndicators.ts:21
+msgid "not a vent"
+msgstr "not a vent"
+
 #: src/features/inviteFriends/InviteScannerScreen.web.tsx:31
 msgid "Not available on this platform"
 msgstr "Not available on this platform"
@@ -12438,14 +12537,34 @@ msgstr ""
 msgid "Not followed by anyone you’re following"
 msgstr "Not followed by anyone you’re following"
 
+#: src/deltas/feat/toneIndicators.ts:26
+msgid "not forced"
+msgstr "not forced"
+
 #: src/Navigation.tsx:431
 #: src/view/screens/Profile.tsx:161
 msgid "Not Found"
 msgstr ""
 
+#: src/deltas/feat/toneIndicators.ts:27
+msgid "not mad"
+msgstr "not mad"
+
+#: src/deltas/feat/toneIndicators.ts:28
+msgid "not passive aggressive"
+msgstr "not passive aggressive"
+
 #: src/components/dialogs/nuxs/DraftsAnnouncement.tsx:131
 msgid "Not ready to hit post? Keep your best ideas in Drafts until the timing is just right."
 msgstr ""
+
+#: src/deltas/feat/toneIndicators.ts:30
+msgid "not serious"
+msgstr "not serious"
+
+#: src/deltas/feat/toneIndicators.ts:29
+msgid "not subposting"
+msgstr "not subposting"
 
 #: src/features/tiles/components/AddTileButton.tsx:138
 msgid "Not sure what this is? Then there is nothing you need to do here."
@@ -12847,6 +12966,10 @@ msgstr "Open chat"
 msgid "Open chat member options for {displayName}"
 msgstr "Open chat member options for {displayName}"
 
+#: src/components/MinimizedComposerPrompt.tsx:308
+msgid "Open composer"
+msgstr "Open composer"
+
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/index.tsx:52
 msgid "Open content"
 msgstr "Open content"
@@ -13151,6 +13274,10 @@ msgstr ""
 #: src/view/com/composer/Composer.tsx:2905
 msgid "Opens alt text for the first media that's missing it"
 msgstr "Opens alt text for the first media that's missing it"
+
+#: src/screens/Settings/Deltas/index.tsx:275
+msgid "Opens an alert after five taps"
+msgstr "Opens an alert after five taps"
 
 #: src/view/com/composer/photos/OpenCameraBtn.tsx:83
 msgid "Opens camera on device"
@@ -13492,6 +13619,10 @@ msgstr "Pass / Unsure"
 msgid "Pass on this statement"
 msgstr "Pass on this statement"
 
+#: src/deltas/feat/toneIndicators.ts:32
+msgid "passive aggressive"
+msgstr "passive aggressive"
+
 #: src/components/dialogs/LegacyAuthRequiredDialog.tsx:122
 #: src/components/dialogs/LegacyAuthRequiredDialog.tsx:128
 #: src/screens/Login/LoginForm.tsx:611
@@ -13747,6 +13878,10 @@ msgstr ""
 #: src/screens/ProfileList/components/Header.tsx:76
 msgid "Pinned to your feeds"
 msgstr ""
+
+#: src/deltas/feat/toneIndicators.ts:31
+msgid "platonic"
+msgstr "platonic"
 
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/VideoEmbedInnerNative.tsx:204
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/web-controls/VideoControls.tsx:864
@@ -14117,6 +14252,11 @@ msgstr "Portrait, square, and landscape frames as plain children. The frames, no
 #: src/screens/Settings/AppearanceSettings/ThemeEditorColors.tsx:51
 msgid "Positive"
 msgstr "Positive"
+
+#: src/deltas/feat/toneIndicators.ts:33
+#: src/deltas/feat/toneIndicators.ts:34
+msgid "positive connotation"
+msgstr "positive connotation"
 
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:36
 msgid "Post"
@@ -14501,6 +14641,11 @@ msgstr ""
 msgid "Privacy violation of a minor"
 msgstr ""
 
+#: src/screens/Settings/Deltas/index.tsx:57
+#: src/screens/Settings/Deltas/index.tsx:58
+msgid "Proceed"
+msgstr "Proceed"
+
 #: src/view/com/composer/Composer.tsx:3896
 msgid "Processing GIF..."
 msgstr ""
@@ -14688,6 +14833,10 @@ msgstr "question mark"
 #: src/screens/Settings/Deltas/index.tsx:121
 msgid "Quirks"
 msgstr "Quirks"
+
+#: src/deltas/feat/toneIndicators.ts:35
+msgid "quote"
+msgstr "quote"
 
 #: src/components/MinimizedComposerPrompt.tsx:260
 #: src/components/MinimizedComposerPrompt.tsx:308
@@ -16082,10 +16231,19 @@ msgstr "Reverse the order"
 msgid "Reviewed, no action taken"
 msgstr "Reviewed, no action taken"
 
+#: src/deltas/feat/toneIndicators.ts:39
+#: src/deltas/feat/toneIndicators.ts:40
+msgid "rhetorical"
+msgstr "rhetorical"
+
 #. Accessibility label for the icon-only pill that filters the GIF picker to sad/crying GIFs.
 #: src/features/gifPicker/components/GifCategoryPills.tsx:75
 msgid "Sad GIFs"
 msgstr "Sad GIFs"
+
+#: src/deltas/feat/toneIndicators.ts:38
+msgid "sarcastic"
+msgstr "sarcastic"
 
 #. Share menu toggle that adds the post to saved posts
 #: src/components/dialogs/BirthDateSettings.tsx:218
@@ -16920,6 +17078,10 @@ msgstr "Sent at {0}"
 msgid "Sent to our phone number verification provider Plivo"
 msgstr ""
 
+#: src/deltas/feat/toneIndicators.ts:41
+msgid "serious"
+msgstr "serious"
+
 #: src/components/dialogs/ServerInput.tsx:135
 #: src/screens/Login/components/HostingProviderDialog.tsx:208
 msgid "Server address"
@@ -17054,6 +17216,11 @@ msgstr ""
 #: src/view/com/composer/labels/LabelsBtn.tsx:191
 msgid "Sexual activity or erotic nudity."
 msgstr ""
+
+#: src/deltas/feat/toneIndicators.ts:46
+#: src/deltas/feat/toneIndicators.ts:47
+msgid "sexual intent"
+msgstr "sexual intent"
 
 #: src/lib/moderation/useGlobalLabelStrings.ts:33
 msgid "Sexually Suggestive"
@@ -17289,6 +17456,10 @@ msgstr ""
 msgid "Show account status"
 msgstr "Show account status"
 
+#: src/components/moderation/ModerationLabels.tsx:229
+msgid "Show all account labels and their sources"
+msgstr "Show all account labels and their sources"
+
 #: src/features/tiles/screens/AppsScreen.tsx:273
 msgid "Show all minis"
 msgstr "Show all minis"
@@ -17490,6 +17661,14 @@ msgstr "Show the catalog pet"
 #: src/features/tiles/screens/AppsScreen.tsx:287
 msgid "Show the minis in {name}"
 msgstr "Show the minis in {name}"
+
+#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:22
+msgid "Show tone indicators"
+msgstr "Show tone indicators"
+
+#: src/screens/Settings/Deltas/AppQuirksSettingsScreen.tsx:26
+msgid "Show tooltips for tone indicators like <0/> in posts."
+msgstr "Show tooltips for tone indicators like <0/> in posts."
 
 #: src/lib/moderation/useLabelBehaviorDescription.ts:61
 msgid "Show warning"
@@ -18570,6 +18749,10 @@ msgstr ""
 msgid "Teach our algorithm what you like"
 msgstr ""
 
+#: src/deltas/feat/toneIndicators.ts:37
+msgid "teasing"
+msgstr "teasing"
+
 #: src/lib/interests.ts:73
 msgid "Tech"
 msgstr ""
@@ -18799,6 +18982,10 @@ msgstr "The content you reported has been restored after another review. If you�
 #: src/view/screens/CopyrightPolicy.tsx:29
 msgid "The Copyright Policy has been moved to <0/>"
 msgstr ""
+
+#: src/deltas/components/FeatureGateChanges.tsx:39
+msgid "The currently selected changes will be applied when you press \"Update\"."
+msgstr "The currently selected changes will be applied when you press \"Update\"."
 
 #: src/state/shell/progress-guide.tsx:225
 msgid "The Discover feed now knows what you like"
@@ -19774,6 +19961,10 @@ msgstr ""
 msgid "Threads Preferences"
 msgstr ""
 
+#: src/deltas/feat/toneIndicators.ts:42
+msgid "threat"
+msgstr "threat"
+
 #: src/components/moderation/ReportDialog/utils/useReportOptions.ts:132
 msgid "Threats or incitement"
 msgstr ""
@@ -19874,6 +20065,10 @@ msgstr ""
 #: src/features/tokimeki/components/TokimekiPollEmbed.tsx:252
 msgid "TOKIMEKI Poll"
 msgstr "TOKIMEKI Poll"
+
+#: src/deltas/feat/ToneIndicator.tsx:48
+msgid "Tone indicator {text}: {meaning}"
+msgstr "Tone indicator {text}: {meaning}"
 
 #: src/components/contacts/screens/VerifyNumber.tsx:127
 msgid "Too many attempts. Please wait a few minutes and try again."
@@ -20995,6 +21190,10 @@ msgstr ""
 msgid "Verifying..."
 msgstr ""
 
+#: src/components/PdsDialog.tsx:277
+msgid "Version"
+msgstr "Version"
+
 #. placeholder {0}: env.APP_VERSION
 #: src/screens/Settings/AboutSettings.tsx:158
 #: src/screens/Settings/AboutSettings.tsx:187
@@ -21505,6 +21704,15 @@ msgstr ""
 #: src/screens/Settings/AppearanceSettings/ThemeEditorColors.tsx:52
 msgid "Warning"
 msgstr "Warning"
+
+#. placeholder {0}: strings.name
+#: src/components/moderation/LabelsDialog.tsx:226
+msgid "Warning: {0}"
+msgstr "Warning: {0}"
+
+#: src/components/moderation/ModerationLabels.tsx:170
+msgid "Warning: {name}"
+msgstr "Warning: {name}"
 
 #: src/features/liveNow/components/LiveStatusDialog.tsx:207
 #: src/features/liveNow/components/LiveStatusDialog.tsx:216
@@ -23683,6 +23891,11 @@ msgstr "Combine reposts into a horizontal carousel"
 msgid "Community meetup"
 msgstr "Community meetup"
 
+#: src/screens/Settings/RunesSettings/DisplaySettings.tsx:150
+#: src/screens/Settings/RunesSettings/DisplaySettings.tsx:156
+msgid "Compact account labels"
+msgstr "Compact account labels"
+
 #: src/screens/Settings/RunesSettings/DisplaySettings.tsx:130
 #: src/screens/Settings/RunesSettings/DisplaySettings.tsx:136
 msgid "Compact posts"
@@ -24030,6 +24243,10 @@ msgstr "Eurodeltas"
 #: src/screens/Signup/index.tsx:71
 msgid "Eurosky"
 msgstr "Eurosky"
+
+#: src/screens/Settings/Deltas/EuroskySettingsScreen.tsx:49
+msgid "Eurosky Larp Mode"
+msgstr "Eurosky Larp Mode"
 
 #: src/features/events/components/ProfileEvents.tsx:153
 msgid "Events you host or RSVP to show up here. Only you can see this tab."
@@ -24389,6 +24606,10 @@ msgstr "Input the URL of the Slingshot instance to use"
 msgid "Input up to 6 characters to use as a TID suffix"
 msgstr "Input up to 6 characters to use as a TID suffix"
 
+#: src/deltas/feat/toneIndicators.ts:13
+msgid "inside joke"
+msgstr "inside joke"
+
 #: src/screens/Profile/Header/ProfileHeaderStandard.tsx:287
 #: src/screens/Profile/Header/ProfileHeaderStandard.tsx:301
 msgid "Joined {dateJoined}"
@@ -24399,6 +24620,10 @@ msgstr "Joined {dateJoined}"
 #: src/screens/Profile/Header/ProfileHeaderStandard.tsx:292
 msgid "Joined {dateJoinedExact}"
 msgstr "Joined {dateJoinedExact}"
+
+#: src/deltas/feat/toneIndicators.ts:14
+msgid "joking"
+msgstr "joking"
 
 #: src/screens/Settings/LanguageSettings.tsx:55
 msgid "Kagi Translate"
@@ -24439,6 +24664,10 @@ msgstr "Kin:"
 #: src/screens/Settings/AppearanceSettings/shared.tsx:87
 msgid "Kitty"
 msgstr "Kitty"
+
+#: src/screens/Settings/Deltas/index.tsx:274
+msgid "Kris"
+msgstr "Kris"
 
 #: src/components/PdsDialog.tsx:269
 msgid "Learn more about PDSes"
@@ -24487,6 +24716,10 @@ msgstr "Light theme update available"
 msgid "Light themes"
 msgstr "Light themes"
 
+#: src/deltas/feat/toneIndicators.ts:17
+msgid "light-hearted"
+msgstr "light-hearted"
+
 #: src/components/PostControls/index.tsx:510
 msgid "Like as"
 msgstr "Like as"
@@ -24503,6 +24736,14 @@ msgstr "Liked as @{0}"
 #: src/screens/Settings/RunesSettings/ImpressionsSettings.tsx:391
 msgid "Lite"
 msgstr "Lite"
+
+#: src/deltas/feat/toneIndicators.ts:18
+msgid "literal"
+msgstr "literal"
+
+#: src/deltas/feat/toneIndicators.ts:19
+msgid "little upset"
+msgstr "little upset"
 
 #: src/screens/Settings/RunesSettings/DisplaySettings.tsx:302
 #: src/screens/Settings/RunesSettings/DisplaySettings.tsx:308
@@ -24562,6 +24803,10 @@ msgstr "Menus"
 #: src/screens/Settings/AppearanceSettings/ThemeEditorColors.tsx:42
 msgid "Metadata and hints"
 msgstr "Metadata and hints"
+
+#: src/deltas/feat/toneIndicators.ts:20
+msgid "metaphorical"
+msgstr "metaphorical"
 
 #: src/screens/Settings/RunesSettings/InfrastructureSettings.tsx:164
 #: src/screens/Settings/RunesSettings/InfrastructureSettings.tsx:170
@@ -24909,6 +25154,10 @@ msgstr "Redraft"
 msgid "Redraft this post?"
 msgstr "Redraft this post?"
 
+#: src/deltas/feat/toneIndicators.ts:36
+msgid "reference"
+msgstr "reference"
+
 #: src/features/tiles/components/TileFrame.web.tsx:177
 #: src/features/tiles/components/TileFrame.web.tsx:182
 msgid "Reload the page"
@@ -25061,6 +25310,10 @@ msgstr "Revert theme update"
 msgid "Roblox"
 msgstr "Roblox"
 
+#: src/deltas/feat/toneIndicators.ts:43
+msgid "romantic"
+msgstr "romantic"
+
 #: src/deltas/feat/avatarDecorations/nameGradients.ts:47
 msgid "Rose"
 msgstr "Rose"
@@ -25198,6 +25451,13 @@ msgstr "Set"
 msgid "Settings sync"
 msgstr "Settings sync"
 
+#: src/deltas/DeltasNavigation.tsx:120
+#: src/screens/Settings/Deltas/FeatureGatesSettings.tsx:32
+#: src/screens/Settings/Deltas/index.tsx:207
+#: src/screens/Settings/Deltas/index.tsx:212
+msgid "Settings updater"
+msgstr "Settings updater"
+
 #: src/features/themes/ThemeCard.tsx:218
 #: src/screens/Theme.tsx:489
 msgid "Share theme"
@@ -25292,6 +25552,10 @@ msgstr "Shows the full client name"
 #: src/screens/Event/EventHeader.tsx:297
 msgid "Shows the full description"
 msgstr "Shows the full description"
+
+#: src/deltas/feat/ToneIndicator.tsx:49
+msgid "Shows the meaning in a tooltip"
+msgstr "Shows the meaning in a tooltip"
 
 #: src/screens/Settings/RunesSettings/BadgesSettings.tsx:338
 msgid "Shows the trusted verifiers you act as"

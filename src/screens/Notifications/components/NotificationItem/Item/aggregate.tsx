@@ -42,6 +42,7 @@ export function PostPreview({
   if (record?.text.trim()) {
     return (
       <RichText
+        enableToneIndicators
         value={new RichTextAPI({text: record.text, facets: record.facets})}
         authorHandle={post.author.handle}
         numberOfLines={4}

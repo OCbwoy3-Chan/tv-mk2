@@ -1,5 +1,7 @@
-import {View} from 'react-native'
+import {useRef} from 'react'
+import {Alert, View} from 'react-native'
 import {Image} from 'expo-image'
+import {useVideoPlayer} from 'expo-video'
 import {Trans, useLingui} from '@lingui/react/macro'
 import {type NativeStackScreenProps} from '@react-navigation/native-stack'
 
@@ -19,10 +21,12 @@ import {ShieldCheck_Stroke2_Corner0_Rounded as ShieldCheckIcon} from '#/componen
 import {Star_Stroke2_Corner0_Rounded as StarIcon} from '#/components/icons/Star'
 import {UserCircle_Stroke2_Corner0_Rounded as UserCircleIcon} from '#/components/icons/UserCircle'
 import {createStaticClick, InlineLinkText, Link} from '#/components/Link'
+import {Pressable} from '#/components/Pressable'
 import {Text} from '#/components/Typography'
 import {type DeltasNavigatorParams} from '#/deltas/DeltasNavigation'
 import {useEurodeltasAvailable} from '#/deltas/eurodeltas/petQueries'
 import {useVipStatusQuery} from '#/deltas/lib/vipEntitlement'
+import {IS_WEB} from '#/env'
 import {DeltasSubItem} from './components/SettingsSubItem'
 
 type Props = NativeStackScreenProps<DeltasNavigatorParams>
@@ -36,6 +40,25 @@ export function DeltasSettingsScreen({ }: Props) {
     const showEurodeltas = useEurodeltasAvailable();
     const user = useSession();
     const { data: hasVip, isLoading } = useVipStatusQuery(user.currentAccount?.did);
+    const krisTapCount = useRef(0)
+    const jinglePlayer = useVideoPlayer(
+        IS_WEB ? null : require('#/../assets/weird-route-jingle.mp3'),
+    )
+
+    const playJingle = () => {
+        jinglePlayer.replay()
+    }
+
+    const onKrisPress = () => {
+        krisTapCount.current += 1
+        if (krisTapCount.current === 5) {
+            krisTapCount.current = 0
+            Alert.alert(l`Noelle`, l`Haha... it's... colder than I thought.`, [
+                {text: l`Proceed`, onPress: playJingle},
+                {text: l`Proceed`, onPress: playJingle},
+            ])
+        }
+    }
 
     return (
         <RunesScreenLayout titleText="Deltas">
@@ -246,17 +269,22 @@ export function DeltasSettingsScreen({ }: Props) {
                 </View>
             </View>
             <View style={[a.pt_lg]}>
-                <Image
-                    source={require('#/../assets/kris_overworld_splat.png')}
-                    accessible={false}
-                    accessibilityIgnoresInvertColors
-                    resizeMode="contain"
-                    style={[
-                        { width: 70, height: 60 },
-                        a.self_center,
-                        a.mt_md
-                    ]}
-                />
+                <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={l`Kris`}
+                    accessibilityHint={l`Opens an alert after five taps`}
+                    disabled={IS_WEB}
+                    testID="deltasKris"
+                    onPress={onKrisPress}
+                    style={[a.self_center, a.mt_md]}>
+                    <Image
+                        source={require('#/../assets/kris_overworld_splat.png')}
+                        accessible={false}
+                        accessibilityIgnoresInvertColors
+                        resizeMode="contain"
+                        style={{width: 70, height: 60}}
+                    />
+                </Pressable>
                 <Text style={[a.text_xs, a.pt_lg, a.px_3xl, t.atoms.text_contrast_low, a.text_center]}>
                     every day i wake up to some bullshit on atproto
                 </Text>

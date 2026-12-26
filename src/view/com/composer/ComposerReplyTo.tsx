@@ -145,6 +145,7 @@ export function ComposerReplyTo({
           <View style={[a.flex_row, a.gap_md]}>
             <View style={[a.flex_1, a.flex_grow]}>
               <RichText
+                enableToneIndicators
                 value={new RichTextAPI({
                   text: replyTo.text,
                   facets: replyTo.facets,

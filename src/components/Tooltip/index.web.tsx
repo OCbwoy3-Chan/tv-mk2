@@ -69,7 +69,8 @@ export function Target({
   children,
   style,
 }: {
-  children: React.ReactNode
+  children?: React.ReactNode
+  point?: {x: number; y: number}
   style?: React.ComponentProps<typeof View>['style']
 }) {
   return (

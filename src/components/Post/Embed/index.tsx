@@ -691,6 +691,7 @@ export function QuoteEmbed({
       ) : null}
       {richText?.text ? (
         <RichText
+          enableToneIndicators
           value={richText}
           style={a.text_md}
           numberOfLines={20}

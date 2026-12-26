@@ -270,6 +270,7 @@ function MessageInputPostEmbed({
             />
             {rt.text && (
               <RichText
+                enableToneIndicators
                 enableTags
                 testID="postText"
                 value={rt}

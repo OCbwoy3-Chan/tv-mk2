@@ -1357,6 +1357,7 @@ function ExpandableRichTextView({
         expanded ? [a.align_start] : a.flex_row,
       ]}>
       <RichText
+        enableToneIndicators
         value={value}
         style={[a.text_sm, a.flex_1, a.leading_relaxed]}
         authorHandle={authorHandle}

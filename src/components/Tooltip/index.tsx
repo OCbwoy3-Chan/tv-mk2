@@ -214,8 +214,11 @@ export function Outer({
 export function Target({
   children,
   style,
+  point,
 }: {
-  children: React.ReactNode
+  children?: React.ReactNode
+  /** Anchor to a touch position when an inline text fragment has no measurable view. */
+  point?: {x: number; y: number}
   style?: React.ComponentProps<typeof View>['style']
 }) {
   const {shouldMeasure, setTargetMeasurements} = useContext(TargetContext)
@@ -226,9 +229,25 @@ export function Target({
   const {width, height} = useSafeAreaFrame()
 
   useEffect(() => {
-    if (!shouldMeasure || !hasLaidOut) return
+    if (!shouldMeasure) return
+    if (point) {
+      if (containerRef?.current) {
+        containerRef.current.measure((_x, _y, _width, _height, x, y) => {
+          setTargetMeasurements({
+            x: point.x - x,
+            y: point.y - y,
+            width: 1,
+            height: 1,
+          })
+        })
+      } else {
+        setTargetMeasurements({...point, width: 1, height: 1})
+      }
+      return
+    }
     /*
-     * Once opened, measure the dimensions and position of the target
+     * Inline views inside Text may never emit onLayout. Measure when opened
+     * and retry if the target subsequently lays out.
      */
 
     if (containerRef?.current) {
@@ -250,12 +269,15 @@ export function Target({
   }, [
     shouldMeasure,
     setTargetMeasurements,
+    point,
     hasLaidOut,
     containerRef,
     keyboardIsOpen,
     width,
     height,
   ])
+
+  if (point) return null
 
   return (
     <View

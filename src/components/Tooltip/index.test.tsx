@@ -78,7 +78,11 @@ function Fixture({
   )
 }
 
-function setup({maxWidth, modal}: {maxWidth?: number; modal?: boolean} = {}) {
+function setup({
+  maxWidth,
+  modal,
+  emitLayout = true,
+}: {maxWidth?: number; modal?: boolean; emitLayout?: boolean} = {}) {
   const result = render(
     <Fixture visible={false} maxWidth={maxWidth} modal={modal} />,
   )
@@ -86,7 +90,9 @@ function setup({maxWidth, modal}: {maxWidth?: number; modal?: boolean} = {}) {
   jest
     .spyOn(target.instance as React.ComponentRef<typeof View>, 'measure')
     .mockImplementation(callback => callback(0, 0, 100, 20, 40, 100))
-  fireEvent(target, 'layout', {nativeEvent: {layout: {width: 100, height: 20}}})
+  if (emitLayout) {
+    fireEvent(target, 'layout', {nativeEvent: {layout: {width: 100, height: 20}}})
+  }
   result.rerender(<Fixture visible maxWidth={maxWidth} modal={modal} />)
   expect(result.getByLabelText('Explanation')).toBeTruthy()
   return result
@@ -102,6 +108,11 @@ function finishAnimation() {
 beforeEach(() => {
   jest.clearAllMocks()
   mockCompletions.length = 0
+})
+
+it('opens for an inline target that does not emit a layout event', () => {
+  const result = setup({emitLayout: false})
+  expect(result.getByLabelText('Explanation')).toBeTruthy()
 })
 
 it.each([
@@ -168,4 +179,19 @@ it.each([
 ])('uses a bubble width of $expected', ({maxWidth, expected}) => {
   const result = setup({maxWidth})
   expect(result.getByLabelText('Explanation')).toHaveStyle({width: expected})
+})
+
+it('opens a tooltip at a touch position without rendering an inline view', () => {
+  const result = render(
+    <Portal.Provider>
+      <Tooltip.Outer visible onVisibleChange={mockOnVisibleChange}>
+        <Tooltip.Target point={{x: 40, y: 100}} />
+        <Tooltip.Content label="Explanation">
+          <Text>Tooltip contents</Text>
+        </Tooltip.Content>
+      </Tooltip.Outer>
+      <Portal.Outlet />
+    </Portal.Provider>,
+  )
+  expect(result.getByLabelText('Explanation')).toBeTruthy()
 })

@@ -1,11 +1,11 @@
 import {Children} from 'react'
-import createEmojiRegex from 'emoji-regex'
-import {UITextView} from '#/platform/ui-text-view'
 import {
   type StyleProp,
   type TextProps as RNTextProps,
   type TextStyle,
+  type ViewProps,
 } from 'react-native'
+import createEmojiRegex from 'emoji-regex'
 
 import {
   type Alf,
@@ -15,6 +15,7 @@ import {
   type MutableTextStyle,
 } from '#/alf'
 import {IS_IOS, IS_NATIVE, IS_WEB} from '#/env'
+import {UITextView} from '#/platform/ui-text-view'
 
 /**
  * Ensures that `lineHeight` defaults to a relative value of `1`, or applies
@@ -53,7 +54,7 @@ export function normalizeTextStyles(
   return s
 }
 
-export type TextProps = RNTextProps & {
+export type TextProps = RNTextProps & Pick<ViewProps, 'onTouchStart'> & {
   /** Paint the text with a horizontal gradient. */
   gradient?: {colors: string[]; segmented?: boolean}
   /**
