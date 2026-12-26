@@ -26,6 +26,8 @@ import {Admonition} from '#/components/Admonition'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import * as TextField from '#/components/forms/TextField'
+import {Pencil_Stroke2_Corner2_Rounded as PencilIcon} from '#/components/icons/Pencil'
+import {PlusSmall_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import {InlineLinkText} from '#/components/Link'
 import {Loader} from '#/components/Loader'
 import * as Prompt from '#/components/Prompt'
@@ -45,9 +47,16 @@ import {
   useSetOwnProfileLinksCache,
   useWriteProfileLinks,
 } from '#/features/profileLinks'
+import {
+  PILL_DASHED_BORDER,
+  PILL_LEFT,
+  PILL_RIGHT_GRIP,
+  PILL_RIGHT_TEXT,
+  PILL_VERTICAL,
+} from '#/features/profileLinks/pillSize'
 import {type app} from '#/lexicons'
-
-const PRONOUNS_MAX_GRAPHEMES = 20
+import {PRONOUN_SUGGESTIONS, PronounsDialog} from './PronounsDialog'
+import {describePronounsChange} from './pronounSuggestions'
 
 export function EditProfileDialog({
   profile,
@@ -126,7 +135,7 @@ function DialogInner({
   onPressCancel: () => void
   isPresented: boolean
 }) {
-  const {t: l} = useLingui()
+  const {t: l, i18n} = useLingui()
   const t = useTheme()
   const ax = useAnalytics()
   const control = Dialog.useDialogContext()
@@ -159,6 +168,7 @@ function DialogInner({
   const [description, setDescription] = useState(initialDescription)
   const initialPronouns = profile.pronouns || ''
   const [pronouns, setPronouns] = useState(initialPronouns)
+  const pronounsControl = Dialog.useDialogControl()
   const [websiteTransferred, setWebsiteTransferred] = useState(false)
   const [userBanner, setUserBanner] = useState<string | undefined | null>(
     profile.banner,
@@ -270,7 +280,7 @@ function DialogInner({
         updates: {
           displayName: displayName.trimEnd(),
           description: description.trimEnd(),
-          pronouns: pronouns.trim().toLowerCase() || undefined,
+          ...(pronouns !== initialPronouns && {pronouns: pronouns.trim()}),
           ...(websiteTransferred && {website: undefined}),
           ...(written && {
             links: written.refs.length ? written.refs : undefined,
@@ -279,6 +289,14 @@ function DialogInner({
         newUserAvatar,
         newUserBanner,
       })
+      const pronounsChange = describePronounsChange(
+        initialPronouns,
+        pronouns,
+        PRONOUN_SUGGESTIONS.map(s => i18n._(s)),
+      )
+      if (pronounsChange) {
+        ax.metric('profile:pronouns:save', pronounsChange)
+      }
       if (nextLinks && written) {
         logProfileLinkChanges(
           ax,
@@ -304,11 +322,13 @@ function DialogInner({
     displayName,
     description,
     pronouns,
+    initialPronouns,
     websiteTransferred,
     newUserAvatar,
     newUserBanner,
     setImageError,
     l,
+    i18n,
     editedLinks,
     linksDirty,
     storedLinks,
@@ -320,10 +340,6 @@ function DialogInner({
   const displayNameTooLong = isOverMaxGraphemeCount({
     text: displayName,
     maxCount: MAX_DISPLAY_NAME,
-  })
-  const pronounsTooLong = isOverMaxGraphemeCount({
-    text: pronouns,
-    maxCount: PRONOUNS_MAX_GRAPHEMES,
   })
   const descriptionTooLong = isOverMaxGraphemeCount({
     text: description,
@@ -535,29 +551,64 @@ function DialogInner({
           <TextField.LabelText>
             <Trans>Pronouns</Trans>
           </TextField.LabelText>
-          <TextField.Root isInvalid={pronounsTooLong}>
-            <Dialog.Input
-              defaultValue={pronouns}
-              onChangeText={setPronouns}
-              label={l`Pronouns`}
-              placeholder={l`e.g. she/her`}
-              testID="editProfilePronounsInput"
-            />
-          </TextField.Root>
-          {pronounsTooLong && (
-            <Text
-              style={[
-                a.text_sm,
-                a.mt_xs,
-                a.font_bold,
-                {color: t.palette.negative_400},
-              ]}>
-              <Plural
-                value={PRONOUNS_MAX_GRAPHEMES}
-                other="The maximum number of characters is #."
-              />
-            </Text>
-          )}
+          {/*
+           * A pill that opens a sheet, rather than a full field, so pronouns
+           * stay optional and out of the way. It matches the link pills.
+           */}
+          <View style={[a.flex_row]}>
+            <Button
+              testID="editProfilePronounsBtn"
+              label={pronouns ? l`Edit pronouns: ${pronouns}` : l`Add pronouns`}
+              size="small"
+              color="secondary"
+              // unset, it matches the dashed "Add link" pill
+              variant={pronouns ? 'solid' : 'outline'}
+              onPress={() => pronounsControl.open()}
+              style={
+                pronouns
+                  ? {
+                      paddingVertical: PILL_VERTICAL,
+                      // starts with text, ends in a pencil sized like the drag grip
+                      paddingLeft: PILL_RIGHT_TEXT,
+                      paddingRight: PILL_RIGHT_GRIP,
+                    }
+                  : {
+                      // the outline variant draws a hairline on native; this wants a full point
+                      borderStyle: 'dashed',
+                      borderWidth: PILL_DASHED_BORDER,
+                      borderColor: t.palette.contrast_600,
+                      // less the border, so it's the same size as the solid pills
+                      paddingVertical: PILL_VERTICAL - PILL_DASHED_BORDER,
+                      paddingLeft: PILL_LEFT - PILL_DASHED_BORDER,
+                      paddingRight: PILL_RIGHT_TEXT - PILL_DASHED_BORDER,
+                    }
+              }>
+              {pronouns ? (
+                <>
+                  <ButtonText numberOfLines={1} style={t.atoms.text}>
+                    {pronouns}
+                  </ButtonText>
+                  {/* sized and colored like the drag grip on the link pills */}
+                  <PencilIcon
+                    width={14}
+                    style={[{marginLeft: -2}, t.atoms.text_contrast_low]}
+                  />
+                </>
+              ) : (
+                <>
+                  <ButtonIcon icon={PlusIcon} />
+                  <ButtonText style={{marginLeft: -2}}>
+                    <Trans>Add pronouns</Trans>
+                  </ButtonText>
+                </>
+              )}
+            </Button>
+          </View>
+          <PronounsDialog
+            control={pronounsControl}
+            pronouns={pronouns}
+            onSave={setPronouns}
+          />
         </View>
 
         {linksEnabled && links && (
