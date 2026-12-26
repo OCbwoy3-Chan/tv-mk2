@@ -177,10 +177,7 @@ export function AppsScreen(
                             Trending
                           </Trans>
                         </SectionTitleText>
-                        <TrendingTiles
-                          hidden={hidden}
-                          onPreview={onPreview}
-                        />
+                        <TrendingTiles hidden={hidden} onPreview={onPreview} />
                       </>
                     ) : null}
                     {categories.map(c => (
@@ -387,11 +384,8 @@ function InstalledTiles({onPreview}: {onPreview: (uri: string) => void}) {
         <Trans>
           The minis you install are public: like your follows, they are part of
           your account's data, which anyone can read.
-        </Trans>
-        {' '}
-        <Trans>
-          Unlike Eurosky, tenna.party does not care about an arbitrary blue checkmark.
-        </Trans>
+        </Trans>{' '}
+        <Trans>You don't have to be verified to make them.</Trans>
       </Text>
     </View>
   )
