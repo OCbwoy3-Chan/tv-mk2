@@ -5,11 +5,11 @@ import {
 } from '@atproto/api'
 import {useQuery} from '@tanstack/react-query'
 
-import {useDeltasPreferences} from '#/deltas/preferences'
 import {PUBLIC_BSKY_SERVICE} from '#/lib/constants'
-import {createServiceClient} from '#/lib/lexClient'
 import {useDeferredEnable} from '#/lib/hooks/useDeferredEnable'
+import {createServiceClient} from '#/lib/lexClient'
 import {STALE} from '#/state/queries'
+import {useDeltasPreferences} from '#/deltas/preferences'
 import {type AnyProfileView} from '#/types/bsky/profile'
 import {useConstellationInstance} from '../preferences/constellation-instance'
 import {
@@ -234,8 +234,8 @@ export function useDeerVerificationLookup({
   const instance = useConstellationInstance()
   const localTrusted = useDeerVerificationTrusted()
   const trustAppView = useDeerVerificationTrustAppView()
-  const {euroskyDefaultVerifiers} = useDeltasPreferences()
-  const active = Boolean((enabled || euroskyDefaultVerifiers) && profile)
+  const {trustEuroskyVerifiers} = useDeltasPreferences()
+  const active = Boolean((enabled || trustEuroskyVerifiers) && profile)
   const deferredEnabled = useDeferredEnable(active)
 
   const euroskyVerifiers = useQuery({
@@ -246,13 +246,13 @@ export function useDeerVerificationLookup({
       const members = await getAllListMembers(client, EUROSKY_VERIFIER_LIST)
       return members.map(member => member.subject.did)
     },
-    enabled: euroskyDefaultVerifiers && !!profile,
-    subscribed: euroskyDefaultVerifiers && !!profile,
+    enabled: trustEuroskyVerifiers && !!profile,
+    subscribed: trustEuroskyVerifiers && !!profile,
     staleTime: STALE.HOURS.ONE,
     retry: 2,
   })
   const trusted = new Set(enabled ? localTrusted : undefined)
-  if (euroskyDefaultVerifiers) {
+  if (trustEuroskyVerifiers) {
     trusted.add(EUROSKY_VERIFIER_LIST_CREATOR)
     for (const did of euroskyVerifiers.data ?? []) trusted.add(did)
   }
@@ -305,7 +305,7 @@ export function useDeerVerificationLookup({
   return {
     state: verificationState,
     isPending:
-      (euroskyDefaultVerifiers && euroskyVerifiers.isPending) ||
+      (trustEuroskyVerifiers && euroskyVerifiers.isPending) ||
       (constellationTrusted.size > 0 && linkedRecords.isPending) ||
       (trustTenna && tennaRecords.isPending),
   }

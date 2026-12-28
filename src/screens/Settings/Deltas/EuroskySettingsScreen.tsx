@@ -1,17 +1,16 @@
+import { View } from 'react-native'
 import { Trans, useLingui } from '@lingui/react/macro'
 
+import { useSession } from '#/state/session'
 import { DeltasSettingItem } from '#/screens/Settings/Deltas/components/DeltasSettingItem'
 import { RunesScreenLayout } from '#/screens/Settings/RunesSettings/components/RunesScreenLayout'
+import { atoms as a, useTheme } from '#/alf'
 import { EuroskyIcon } from '#/components/icons/services/Eurosky'
 import { ShieldCheck_Stroke2_Corner0_Rounded as ShieldCheckIcon } from '#/components/icons/Shield'
 import { Star_Stroke2_Corner0_Rounded as StarIcon } from '#/components/icons/Star'
-import { TILES_AVAILABLE } from '#/features/tiles/availability'
 import { Text } from '#/components/Typography'
-import { View } from 'react-native'
-import { atoms as a, useTheme } from '#/alf'
-import { useDeltasPreferences } from '#/deltas/preferences'
 import { useDeltasEntitlementQuery } from '#/deltas/lib/deltasEntitlement'
-import { useSession } from '#/state/session'
+import { TILES_AVAILABLE } from '#/features/tiles/availability'
 
 export function EuroskySettingsScreen() {
   const { t: l } = useLingui()
@@ -32,14 +31,6 @@ export function EuroskySettingsScreen() {
           value: 'euroskyMigrationMode',
           icon: EuroskyIcon,
           info: l`Eurosky-exclusive features you want here. Don't worry, we ported them.`,
-        }}
-      />
-      <DeltasSettingItem
-        setting={{
-          type: 'toggle',
-          value: 'euroskyDefaultVerifiers',
-          label: l`Trust default Eurosky verifiers`,
-          icon: ShieldCheckIcon,
         }}
       />
       {canLarp && <DeltasSettingItem

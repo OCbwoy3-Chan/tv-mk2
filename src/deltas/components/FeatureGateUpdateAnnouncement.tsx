@@ -4,16 +4,18 @@ import {Trans, useLingui} from '@lingui/react/macro'
 
 import {SHARP_CORNERS} from '#/lib/shapes'
 import {useEnableSquareButtons} from '#/state/preferences/enable-square-buttons'
-import {atoms as a, web} from '#/alf'
+import {atoms as a, useTheme, web} from '#/alf'
 import {themes} from '#/alf/themes'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {Text} from '#/components/Typography'
 import {useSetDeltasPreference} from '#/deltas/preferences'
 import {navigate} from '#/Navigation'
+import { DeltasSettingsUpdateNote } from '../defaultFeatureGates'
 
 export function FeatureGateUpdateAnnouncement({onClose}: {onClose: () => void}) {
   const {t: l} = useLingui()
+  const t = useTheme();
   const shape = useEnableSquareButtons()
   const control = Dialog.useDialogControl()
   const setPreference = useSetDeltasPreference()
@@ -52,8 +54,12 @@ export function FeatureGateUpdateAnnouncement({onClose}: {onClose: () => void}) 
             <Trans>tenna.party updated</Trans>
           </Text>
           <Text style={[a.text_md, a.leading_snug, a.text_center]}>
-            <Trans>You have pending feature gate changes. You can disable this in settings.</Trans>
+            <Trans>You have pending settings changes. You can disable this in settings.</Trans>
           </Text>
+          <Text style={[a.text_sm, t.atoms.text_contrast_low, a.leading_snug, a.text_center]}>
+            <DeltasSettingsUpdateNote />
+          </Text>
+          
         </View>
         <View style={[a.px_xl, a.pt_sm, a.gap_sm, a.flex_row, a.flex_1]}>
           <View style={[a.flex_1, a.pr_xs]}>

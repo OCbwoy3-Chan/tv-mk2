@@ -1,10 +1,28 @@
+import {Trans, useLingui} from '@lingui/react/macro'
+
 import * as persisted from '#/state/persisted'
 import {DEFAULT_FEATURE_VALUES} from '#/analytics/features'
 import {Features} from '#/analytics/features/types'
+import {InlineLinkText} from '#/components/Link'
+import {type DeltasPreferences} from '#/deltas/preferences'
 import {device} from '#/storage'
 
-export const LAST_UPDATE_NOTE = 'disabled "known likers" + other shit. i\'m sorry.'
-export const FEATURE_GATES_REVISION = 'dec18-2026-1'
+export const LAST_UPDATE_NOTE = <DeltasSettingsUpdateNote />
+export const FEATURE_GATES_REVISION = 'dec29-2026-1'
+
+export function DeltasSettingsUpdateNote() {
+  const {t: l} = useLingui()
+
+  return (
+    <Trans>
+      I kinda had to <InlineLinkText
+        to="/profile/did:plc:durcipmx2rwgzzagbiumobs5/post/3n5qyxs4j7k2k"
+        label={l`The post`}>
+        enable Eurosky's verifiers
+      </InlineLinkText> by default. - Kris
+    </Trans>
+  )
+}
 
 export const defaultFeatureGates = {
   // keep this false by default
@@ -23,6 +41,10 @@ export const defaultFeatureGates = {
   // }),
 } satisfies Partial<Record<Features, unknown>>
 
+export const defaultSettings = {
+  trustEuroskyVerifiers: true,
+} satisfies Partial<DeltasPreferences>
+
 export function getFeatureGateChanges(overrides?: Record<string, boolean>) {
   const current: Record<string, boolean> = {
     ...DEFAULT_FEATURE_VALUES,
@@ -33,9 +55,7 @@ export function getFeatureGateChanges(overrides?: Record<string, boolean>) {
     .filter(({before, after}) => before !== after)
 }
 
-export async function applyDefaultFeatureGates(
-  changes: Record<string, boolean>,
-) {
+export function applyDefaultFeatureGates(changes: Record<string, boolean>) {
   const preferences = persisted.readLatest('deltasPreferences')
   if (
     preferences?.defaultFeatureGatesUpdateRevision === FEATURE_GATES_REVISION
@@ -47,8 +67,21 @@ export async function applyDefaultFeatureGates(
     ...device.get(['featureGateOverrides']),
     ...changes,
   })
+}
+
+export async function applyDefaultSettings(
+  changes: Partial<DeltasPreferences>,
+) {
+  const preferences = persisted.readLatest('deltasPreferences')
+  if (
+    preferences?.defaultFeatureGatesUpdateRevision === FEATURE_GATES_REVISION
+  ) {
+    return
+  }
+
   await persisted.write('deltasPreferences', {
     ...preferences,
+    ...changes,
     defaultFeatureGatesUpdateRevision: FEATURE_GATES_REVISION,
   })
 }

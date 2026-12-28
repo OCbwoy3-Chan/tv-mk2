@@ -10,6 +10,8 @@ import {Text} from '#/components/Typography'
 import {FeatureGateChanges} from '#/deltas/components/FeatureGateChanges'
 import {
   applyDefaultFeatureGates,
+  applyDefaultSettings,
+  defaultSettings,
   FEATURE_GATES_REVISION,
   LAST_UPDATE_NOTE,
 } from '#/deltas/defaultFeatureGates'
@@ -20,7 +22,7 @@ import {
 import { Admonition } from '#/components/Admonition'
 
 export function DeltasFeatureGatesSettingsScreen() {
-  const {t: l, i18n} = useLingui()
+  const {t: l} = useLingui()
   const t = useTheme()
   const {defaultFeatureGatesUpdateRevision, featureGateUpdatesEnabled} =
     useDeltasPreferences()
@@ -51,21 +53,24 @@ export function DeltasFeatureGatesSettingsScreen() {
         <View style={[a.flex_1, a.gap_sm]}>
           <Text style={[a.font_bold]}>
             {updateAvailable
-              ? l`Feature gate update available`
-              : l`Feature gates are up to date`}
+              ? l`Settings update available`
+              : l`Settings are up to date`}
           </Text>
           <Text style={t.atoms.text_contrast_medium}>
             {updateAvailable
               ? `${defaultFeatureGatesUpdateRevision || l`None`} → ${FEATURE_GATES_REVISION}`
               : FEATURE_GATES_REVISION}
           </Text>
-          {updateAvailable && <Text>{i18n._(LAST_UPDATE_NOTE)}</Text>}
+          {updateAvailable && <Text>{LAST_UPDATE_NOTE}</Text>}
         </View>
       </SettingsList.Item>
       {updateAvailable && (
         <FeatureGateChanges
-          onApply={changes => {
-            void applyDefaultFeatureGates(changes)
+          onApply={(changes, enableEuroskyVerifiers) => {
+            applyDefaultFeatureGates(changes)
+            void applyDefaultSettings(
+              enableEuroskyVerifiers ? defaultSettings : {},
+            )
           }}
         />
       )}

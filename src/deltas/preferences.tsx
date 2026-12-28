@@ -4,7 +4,7 @@ import {type z} from 'zod'
 import * as persisted from '#/state/persisted'
 import {type deltasPreferencesZodSchema} from '#/deltas/preferencesSchema'
 
-type DeltasPreferences = {
+export type DeltasPreferences = {
   defaultFeatureGatesUpdateRevision: string
   featureGateUpdatesEnabled: boolean
   showBlockedMessages: boolean
@@ -21,7 +21,7 @@ type DeltasPreferences = {
   tileHiddenWordCheck: boolean
   atmochiCompanionEnabled: boolean
   euroskyMigrationMode: boolean
-  euroskyDefaultVerifiers: boolean
+  trustEuroskyVerifiers: boolean
   euroskyNotifWorkaround: boolean
   euroskyLarpMode: boolean
 
@@ -54,7 +54,7 @@ const defaults: DeltasPreferences = {
   tileHiddenWordCheck: true,
   atmochiCompanionEnabled: false,
   euroskyMigrationMode: false,
-  euroskyDefaultVerifiers: false,
+  trustEuroskyVerifiers: true,
   euroskyNotifWorkaround: false,
   euroskyLarpMode: false,
 
@@ -76,8 +76,14 @@ export function resolveDeltasPreferences(
   return {
     ...defaults,
     ...Object.fromEntries(
-      Object.entries(value ?? {}).filter(([, v]) => v != null),
+      Object.entries(value ?? {}).filter(
+        ([key, v]) => key !== 'euroskyDefaultVerifiers' && v != null,
+      ),
     ),
+    trustEuroskyVerifiers:
+      value?.trustEuroskyVerifiers ??
+      value?.euroskyDefaultVerifiers ??
+      defaults.trustEuroskyVerifiers,
   }
 }
 

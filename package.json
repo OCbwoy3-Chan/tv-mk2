@@ -62,7 +62,7 @@
     "android:prod": "./scripts/runLocalAndroidProductionBuild.sh",
     "android:profile": "BSKY_PROFILE=1 ./scripts/runLocalAndroidProductionBuild.sh",
     "ios": "expo run:ios",
-    "web": "expo start --web",
+    "web": "EXPO_NO_METRO_LAZY=1 expo start --web",
     "use-build-number": "./scripts/useBuildNumberEnv.sh",
     "use-build-number-with-bump": "./scripts/useBuildNumberEnvWithBump.sh",
     "build-web": "EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH=${EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH:-1} EXPO_UNSTABLE_TREE_SHAKING=${EXPO_UNSTABLE_TREE_SHAKING:-1} expo export --platform web --source-maps && node ./scripts/post-web-build.js && node ./scripts/build-pwa.js",

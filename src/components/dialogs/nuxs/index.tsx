@@ -40,7 +40,9 @@ import {useAnalytics} from '#/analytics'
 import {FeatureGateUpdateAnnouncement} from '#/deltas/components/FeatureGateUpdateAnnouncement'
 import {
   applyDefaultFeatureGates,
+  applyDefaultSettings,
   defaultFeatureGates,
+  defaultSettings,
   FEATURE_GATES_REVISION,
 } from '#/deltas/defaultFeatureGates'
 import {useDeltasPreferences} from '#/deltas/preferences'
@@ -107,7 +109,8 @@ export function NuxDialogs() {
   useEffect(() => {
     if (shouldInitializeFeatureGates) {
       setInitializingFeatureGates(true)
-      void applyDefaultFeatureGates(defaultFeatureGates).finally(() => {
+      applyDefaultFeatureGates(defaultFeatureGates)
+      void applyDefaultSettings(defaultSettings).finally(() => {
         setInitializingFeatureGates(false)
       })
     }

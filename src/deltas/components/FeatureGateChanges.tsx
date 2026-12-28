@@ -8,18 +8,24 @@ import {Button, ButtonText} from '#/components/Button'
 import * as Toggle from '#/components/forms/Toggle'
 import {Text} from '#/components/Typography'
 import {getFeatureGateChanges} from '#/deltas/defaultFeatureGates'
+import {useDeltasPreferences} from '#/deltas/preferences'
 import {device, useStorage} from '#/storage'
 
 export function FeatureGateChanges({
   onApply,
 }: {
-  onApply: (changes: Record<string, boolean>) => void
+  onApply: (
+    changes: Record<string, boolean>,
+    enableEuroskyVerifiers: boolean,
+  ) => void
 }) {
   const {t: l} = useLingui()
   const t = useTheme()
   const [overrides] = useStorage(device, ['featureGateOverrides'])
   const [excluded, setExcluded] = useState<string[]>([])
   const changes = getFeatureGateChanges(overrides)
+  const {trustEuroskyVerifiers} = useDeltasPreferences()
+  const [enableEuroskyVerifiers, setEnableEuroskyVerifiers] = useState(true)
 
   function update() {
     onApply(
@@ -28,12 +34,13 @@ export function FeatureGateChanges({
           .filter(({gate}) => !excluded.includes(gate))
           .map(({gate, after}) => [gate, after]),
       ),
+      !trustEuroskyVerifiers && enableEuroskyVerifiers,
     )
   }
 
   return (
     <>
-      {changes.length > 0 && (
+      {(changes.length > 0 || !trustEuroskyVerifiers) && (
         <SettingsList.Item>
           <Text style={t.atoms.text_contrast_medium}>
             <Trans>The currently selected changes will be applied when you press "Update".</Trans>
@@ -70,10 +77,29 @@ export function FeatureGateChanges({
           </SettingsList.Item>
         </Toggle.Item>
       ))}
-      {!changes.length && (
+      {!trustEuroskyVerifiers && (
+        <Toggle.Item
+          name="trustEuroskyVerifiers"
+          label={l`Enable trusted Eurosky verifiers`}
+          value={enableEuroskyVerifiers}
+          onChange={setEnableEuroskyVerifiers}>
+          <SettingsList.Item>
+            <View style={[a.flex_1, a.gap_2xs]}>
+              <Text>
+                <Trans>Trusted Eurosky verifiers</Trans>
+              </Text>
+              <Text style={t.atoms.text_contrast_medium}>
+                <Trans>Off → On</Trans>
+              </Text>
+            </View>
+            <Toggle.Platform />
+          </SettingsList.Item>
+        </Toggle.Item>
+      )}
+      {!changes.length && trustEuroskyVerifiers && (
         <SettingsList.Item>
           <Text>
-            <Trans>There are no feature gate changes.</Trans>
+            <Trans>There are no settings changes.</Trans>
           </Text>
         </SettingsList.Item>
       )}

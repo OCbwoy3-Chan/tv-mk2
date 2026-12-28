@@ -2,7 +2,7 @@ import {z} from 'zod'
 
 export const deltasPreferencesZodSchema = z
   .object({
-    // FEATURE GATES REVISION. DO NOT CHANGE. UPDATE defaultFeatureGates.ts instead
+    // FEATURE GATES REVISION. DO NOT CHANGE. UPDATE defaultFeatureGates.tsx instead
     defaultFeatureGatesUpdateRevision: z.string().optional(),
     featureGateUpdatesEnabled: z.boolean().optional(),
     
@@ -24,6 +24,7 @@ export const deltasPreferencesZodSchema = z
     atmochiCompanionEnabled: z.boolean().optional(),
     euroskyMigrationMode: z.boolean().optional(),
     euroskyDefaultVerifiers: z.boolean().optional(),
+    trustEuroskyVerifiers: z.boolean().optional(),
     euroskyNotifWorkaround: z.boolean().optional(),
     euroskyLarpMode: z.boolean().optional(),
 
